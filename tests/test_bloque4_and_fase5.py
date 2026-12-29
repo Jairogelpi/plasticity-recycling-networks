@@ -79,6 +79,7 @@ def test_lean4_cprncheck_executable_and_figures_exist() -> None:
         "fig5_amdahl_utility_frontier.png",
         "fig6_v2_pytorch_suite.png",
         "fig7_v3_native_transformer.png",
+        "fig8_v3_cifar100_and_lm11m.png",
     ]
     for name in expected_figs:
         p = fig_dir / name

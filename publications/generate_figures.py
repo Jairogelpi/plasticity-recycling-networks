@@ -365,6 +365,63 @@ def make_fig7_v3_native_transformer() -> None:
     plt.close(fig)
 
 
+def make_fig8_v3_cifar100_and_lm11m() -> None:
+    cif = load_json("experiments/v3_gpu/v3_gpu_split_cifar100_results.json")["methods"]
+    lm = load_json("experiments/v3_gpu/v3_gpu_native_llm_30m_results.json")
+    lmm = lm["methods"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3))
+
+    # Panel A: Real Split-CIFAR-100 (100 RGB classes, ResNet-18 -> 512d)
+    c_labels = ["CPRN v3\n(10/10 CROWN)", "WSN\n(Huffman)", "PackNet\n(PyTorch)", "Dense\nAdam", "ReDo /\nCBP"]
+    c_keys = ["CPRN_v3_GPU_CROWN", "WSN_Huffman_PyTorch_GPU", "PackNet_PyTorch_GPU", "Dense_Adam_PyTorch_GPU", "ReDo_CBP_PyTorch_GPU"]
+    c_acc = [cif[k]["mean_accuracy"] * 100.0 for k in c_keys]
+    c_kb = [cif[k]["B_total_bytes_continual_head"] / 1024.0 for k in c_keys]
+    bars = axes[0].bar(c_labels, c_acc, color=["#0d6e6e", "#9333ea", "#d97706", "#64748b", "#dc2626"])
+    axes[0].set_ylim(0, 105)
+    axes[0].set_ylabel("Mean Accuracy Across 10 Tasks (%)")
+    axes[0].set_title("A. Real Split-CIFAR-100 (100 Classes, ResNet-18)")
+    for b, acc, kb in zip(bars, c_acc, c_kb):
+        axes[0].text(b.get_x() + b.get_width() / 2, acc + 2.0, f"{acc:.1f}%\n({kb:.0f} KB)", ha="center", fontsize=7.6, fontweight="bold")
+
+    # Panel B: Real 11.53M 6-Layer Causal LM Perplexity Across 4 Continual Corpora (lower is better)
+    doms = ["Narrative_Stories", "Wikipedia_Encyclopedic", "Python_Source_Code", "Scientific_Formal"]
+    d_short = ["TinyStories", "WikiText-2", "Python", "Scientific"]
+    x = np.arange(len(doms))
+    w = 0.26
+    p_cprn = [lmm["Native_CPRN_LM_30M"]["per_domain_ppl"][d] for d in doms]
+    p_pack = [lmm["Frozen_MLP_Adapter_LM_30M"]["per_domain_ppl"][d] for d in doms]
+    p_std = [lmm["Standard_Sequential_LM_30M"]["per_domain_ppl_final"][d] for d in doms]
+    axes[1].bar(x - w, p_cprn, width=w, color="#0d6e6e", label="Native CPRN 11.5M (27.8 MB, Wiped)")
+    axes[1].bar(x, p_pack, width=w, color="#d97706", label="Frozen MLP Adapters (65.6 MB)")
+    axes[1].bar(x + w, p_std, width=w, color="#dc2626", label="Standard Sequential (Forgets: 352 PPL!)")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(d_short)
+    axes[1].set_ylabel("Validation Perplexity (lower is better)")
+    axes[1].set_title("B. 11.53M 6-Layer Causal LM (4 Real Corpora)")
+    axes[1].legend(fontsize=7.3, loc="upper right")
+
+    # Panel C: Per-Layer GELU CROWN Upper Bound on 11.53M LM (STD Post-hoc vs Native CPRN: -92.3%)
+    std_c = lm["std_posthoc_certs"]
+    cprn_c = lm["sample_cprn_certs"]["layers"]
+    ls = [f"L{r['layer']}" for r in std_c]
+    x3 = np.arange(len(ls))
+    w3 = 0.35
+    axes[2].bar(x3 - w3 / 2, [r["delta_upper_crown"] for r in std_c], width=w3, color="#dc2626", label="STD Post-Hoc (3/6 Cert.)")
+    axes[2].bar(x3 + w3 / 2, [r["delta_upper_crown"] for r in cprn_c], width=w3, color="#0d6e6e", label="Native CPRN (24/24 Cert., -92.3%)")
+    axes[2].axhline(0.35, color="#1b6ca8", ls="--", lw=1.5, label="Contract ε = 0.35")
+    axes[2].set_xticks(x3)
+    axes[2].set_xticklabels(ls)
+    axes[2].set_ylabel("Sound GELU CROWN Bound (384-d Box)")
+    axes[2].set_title("C. 11.53M LM CROWN Collapse (13× Tighter, 5.88× Speedup)")
+    axes[2].legend(fontsize=7.5, loc="upper left")
+
+    fig.suptitle("v3 Scale-Up: Real Split-CIFAR-100 (100 RGB Classes) & 11.53M-Parameter 6-Layer Causal Language Model", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig8_v3_cifar100_and_lm11m.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -373,6 +430,7 @@ def main() -> None:
     make_fig5_amdahl_frontier()
     make_fig6_v2_pytorch_suite()
     make_fig7_v3_native_transformer()
+    make_fig8_v3_cifar100_and_lm11m()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

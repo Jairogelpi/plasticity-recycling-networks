@@ -1,0 +1,44 @@
+{
+  "benchmark": "v3_gpu_split_cifar100_10tasks",
+  "hardware": "CPU (8 threads)",
+  "dataset": "CIFAR-100 (100 classes, 32x32x3 RGB -> Pretrained ResNet-18 512d)",
+  "methods": {
+    "CPRN_v3_GPU_CROWN": {
+      "mean_accuracy": 0.8218,
+      "task10_plasticity_acc": 0.873,
+      "forgetting": 0.0,
+      "crown_certified": "10/10",
+      "negative_control_false_accepts": "0/10",
+      "B_total_bytes_continual_head": 343016,
+      "accuracy_per_MB": 2.4,
+      "elapsed_seconds": 3.76
+    },
+    "PackNet_PyTorch_GPU": {
+      "mean_accuracy": 0.7877,
+      "task10_plasticity_acc": 0.794,
+      "forgetting": 0.0,
+      "B_total_bytes_continual_head": 713272,
+      "accuracy_per_MB": 1.1,
+      "elapsed_seconds": 4.13
+    },
+    "WSN_Huffman_PyTorch_GPU": {
+      "mean_accuracy": 0.8155,
+      "task10_plasticity_acc": 0.86,
+      "forgetting": 0.0,
+      "B_total_bytes_continual_head": 692569,
+      "accuracy_per_MB": 1.18,
+      "elapsed_seconds": 11.76
+    },
+    "ReDo_CBP_PyTorch_GPU": {
+      "mean_accuracy": 0.174,
+      "forgetting": 0.6927,
+      "B_total_bytes_continual_head": 535592
+    },
+    "Dense_Adam_PyTorch_GPU": {
+      "mean_accuracy": 0.1791,
+      "forgetting": 0.6834,
+      "B_total_bytes_continual_head": 535592
+    }
+  },
+  "total_wall_seconds": 76.85
+}
