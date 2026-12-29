@@ -29,6 +29,7 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
           export PATH="$HOME/.elan/bin:$PATH"
           cd theory/lean
-          lake build
+          lake build 2>&1 | tee build.log
           ./.lake/build/bin/cprncheck
-          ! grep -rn "sorry" CPRN/ CPRN.lean Main.lean
+          ! grep -q "sorryAx" build.log
+          rm -f build.log

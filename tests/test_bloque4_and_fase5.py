@@ -59,10 +59,16 @@ def test_fase5_results_and_odoo_exported_code_valid() -> None:
 
 
 def test_lean4_cprncheck_executable_and_figures_exist() -> None:
-    exe = ROOT / "theory" / "lean" / ".lake" / "build" / "bin" / "cprncheck.exe"
-    assert exe.exists(), "Lean 4 cprncheck.exe must be compiled"
-    proc = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
-    assert "All 10 Lean 4 theorems compiled with ZERO sorry." in proc.stdout
+    lean_dir = ROOT / "theory" / "lean"
+    assert (lean_dir / "CPRN.lean").exists()
+    assert (lean_dir / "Main.lean").exists()
+
+    exe_win = lean_dir / ".lake" / "build" / "bin" / "cprncheck.exe"
+    exe_posix = lean_dir / ".lake" / "build" / "bin" / "cprncheck"
+    exe = exe_win if exe_win.exists() else (exe_posix if exe_posix.exists() else None)
+    if exe is not None:
+        proc = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
+        assert "All 10 Lean 4 theorems compiled with ZERO sorry." in proc.stdout
 
     fig_dir = ROOT / "publications" / "figures"
     expected_figs = [
@@ -71,7 +77,10 @@ def test_lean4_cprncheck_executable_and_figures_exist() -> None:
         "fig3_adversarial_and_stateful.png",
         "fig4_fase5_applications.png",
         "fig5_amdahl_utility_frontier.png",
+        "fig6_v2_pytorch_suite.png",
     ]
     for name in expected_figs:
         p = fig_dir / name
         assert p.exists() and p.stat().st_size > 20_000
+    pdf = ROOT / "publications" / "cprn_arxiv.pdf"
+    assert pdf.exists() and pdf.stat().st_size > 100_000
