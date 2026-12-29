@@ -1,0 +1,48 @@
+{
+  "preset": "50m",
+  "hardware": "Tesla T4",
+  "params": 51082752,
+  "cprn_mean_ppl": 1055.5,
+  "cprn_per_domain_ppl": {
+    "Narrative_Stories": 324.86,
+    "Wikipedia_Encyclopedic": 1749.59,
+    "Python_Source_Code": 101.66,
+    "Scientific_Formal": 2045.91
+  },
+  "std_mean_ppl": 1073.35,
+  "std_per_domain_ppl": {
+    "Narrative_Stories": 839.7,
+    "Wikipedia_Encyclopedic": 1659.95,
+    "Python_Source_Code": 139.83,
+    "Scientific_Formal": 1653.92
+  },
+  "cprn_attn_upper": 3.1578,
+  "std_attn_upper": 31.6215,
+  "cprn_mlp_upper": 0.0231,
+  "std_mlp_upper": 0.3334,
+  "negative_control_false_accepts": "0/64",
+  "kv_cache_reduction_x": 4.0,
+  "gpu_prefill_speedup_x": 1.69,
+  "gpu_decode_speedup_x": 0.95,
+  "gpu_end_to_end_toks_speedup_x": 0.96,
+  "std_gen": {
+    "batch_size": 16,
+    "prompt_len": 64,
+    "new_tokens_per_seq": 64,
+    "prefill_ms": 7.21,
+    "decode_ms": 274.45,
+    "total_ms": 281.66,
+    "decode_tokens_per_sec": 3731.1,
+    "end_to_end_tokens_per_sec": 3635.6
+  },
+  "cprn_gen": {
+    "batch_size": 16,
+    "prompt_len": 64,
+    "new_tokens_per_seq": 64,
+    "prefill_ms": 4.26,
+    "decode_ms": 288.67,
+    "total_ms": 292.93,
+    "decode_tokens_per_sec": 3547.3,
+    "end_to_end_tokens_per_sec": 3495.7
+  }
+}
