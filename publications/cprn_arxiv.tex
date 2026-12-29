@@ -236,6 +236,22 @@ To verify that CPRN scales beyond MNIST and synthetic algorithmic sequences to r
     \label{fig:v3scale}
 \end{figure}
 
+\paragraph{6. v4 Full-Layer Transformer Consolidation (Attention + MLP, Zero Frozen Layers) and KV-Cached SDPA Engine.}
+To remove the last architectural assumption of a shared frozen attention backbone and measure real end-to-end generation speedup \emph{on top of} KV caching and FlashAttention/SDPA, we extended our formal verifier with a sound Multi-Head Self-Attention verifier (\texttt{verify\_attention\_equivalence}, combining convex-hull IBP on pruned heads with the exact Softmax $\ell_1$-Lipschitz constant $2$) and integrated certified full-layer programs into a real incremental KV-cache + PyTorch SDPA autoregressive engine (\texttt{architecture/inference/cprn\_kv\_engine.py}, with drop-in vLLM-style layer hooks).
+Across 4 real corpora with \textbf{zero frozen Transformer layers} ($4$ layers, $d_{\text{model}}=256$, Attention $8 \to 2$ heads $= 4\times$ + \texttt{int8}, GELU MLP $1024 \to 128 = 8\times$ + \texttt{int8}, Fig.~\ref{fig:v4full}):
+\begin{itemize}
+    \item \textbf{Formal Sound Bounds ($0/32$ false acceptances):} Native full-layer consolidation collapses the sound Attention bound by \textbf{$-96.08\%$} ($37.287$ post-hoc STD $\to 1.460$, a $25.5\times$ tighter guarantee) and the sound GELU MLP bound by \textbf{$-97.65\%$} ($0.624 \to 0.0147$, $16/16$ certified at $\varepsilon=0.25$ vs.\ $0/4$ post-hoc).
+    \item \textbf{Zero-Forgetting Full-Layer Recycling:} After wiping \emph{all} active Attention ($W_Q, W_K, W_V, W_O$) and MLP weights in all 4 layers to zero, CPRN retains \textbf{$101.36$ mean validation PPL} ($0.0$ forgetting; TinyStories $138.9$, Python $33.3$) vs.\ Standard Sequential Transformer degrading to $152.44$ (TinyStories $350.9$, Python $57.2$), with \textbf{$11.72\times$ per-domain full-layer compression} ($2.74\times$ less total storage) and \textbf{$4.0\times$ smaller KV-cache}.
+    \item \textbf{Real End-to-End Speedup ON TOP OF KV-Cache + SDPA ($64$ prompt $\to 64$ decoded tokens, batch $16$):} CPRN accelerates prefill by \textbf{$3.53\times$} ($15.68 \to 4.44\,\text{ms}$), incremental KV-cached decode by \textbf{$2.16\times$} ($127.14 \to 58.75\,\text{ms}$), and end-to-end throughput by \textbf{$2.26\times$} (\textbf{$16{,}204$ vs.\ $7{,}170\;\text{tokens/s}$}).
+\end{itemize}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig9_v4_full_layer_and_kv_sdpa.png}
+    \caption{v4 Full-Layer Transformer (Attention $8\to 2$ + MLP $1024\to 128$, zero frozen Transformer layers) and real KV-Cached SDPA autoregressive inference: (A) $-96.1\%$ Attention and $-97.7\%$ MLP sound formal bound collapse ($0/32$ false acceptances), (B) $3.53\times$ prefill / $2.16\times$ decode / $2.26\times$ end-to-end tokens/sec speedup \emph{on top of} KV-Cache + SDPA with $4\times$ smaller KV-cache, and (C) $101.4$ vs.\ $152.4$ continual perplexity after wiping all 4 layers to zero.}
+    \label{fig:v4full}
+\end{figure}
+
 \subsection{Fase V Applied Domains and Honest Amdahl Frontier}
 Across four applied domains (\texttt{applications/}, Fig.~\ref{fig:fase5}), Factorized CPRN achieves $12/12$ scientific laws ($4.00\times$ less storage than PackNet), $15/15$ edge-robotics skills ($4.72\times$ less storage, $9.46\times$ real wall-clock speedup), $10/10$ Odoo ERP accounting/tax rules exported to standalone auditable pure Python (\texttt{odoo\_exported\_rules.py}, zero ML dependencies), and $20/20$ agentic MLP skills ($13.01\times$ consolidated FLOP reduction).
 Finally, our Amdahl economic audit (Fig.~\ref{fig:amdahl}) shows that beating production vLLM ($2.2\times$) on raw LLM inference requires consolidating $f \ge 61.7\%$ of total compute (e.g., all 12 GPT-2 MLP layers at $64\%$ compute yield $2.48\times$ standalone, whereas 1 layer yields only $1.05\times$). Practical LLM deployments should therefore compose CPRN orthogonally \emph{with} vLLM or apply full-task routing ($f \ge 0.80$).

@@ -422,6 +422,64 @@ def make_fig8_v3_cifar100_and_lm11m() -> None:
     plt.close(fig)
 
 
+def make_fig9_v4_full_layer_and_kv_sdpa() -> None:
+    d = load_json("experiments/v4_full_transformer/v4_full_layer_and_kv_results.json")
+    fc = d["full_layer_certification"]
+    kv = d["end_to_end_kv_sdpa_inference"]
+    ppl = d["continual_perplexity"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3))
+
+    # Panel A: Full-Layer Formal Bound Collapse (BOTH Attention -96.1% AND MLP -97.7%)
+    cats = ["Attention\nSTD Post-Hoc", "Attention\nNative CPRN\n(-96.1%)", "GELU MLP\nSTD Post-Hoc", "GELU MLP\nNative CPRN\n(-97.7%)"]
+    vals = [fc["std_mean_attn_upper"], fc["cprn_mean_attn_upper"], fc["std_mean_mlp_upper"], fc["cprn_mean_mlp_upper"]]
+    cols = ["#dc2626", "#0d6e6e", "#f97316", "#1b6ca8"]
+    bars = axes[0].bar(cats, vals, color=cols)
+    axes[0].set_yscale("log")
+    axes[0].set_ylim(0.005, 120)
+    axes[0].set_ylabel("Mean Sound Formal Upper Bound (log)")
+    axes[0].set_title("A. Full-Layer Certification (0/32 False Accepts)")
+    for b, v in zip(bars, vals):
+        axes[0].text(b.get_x() + b.get_width() / 2, v * 1.25, f"{v:.3f}", ha="center", fontsize=8.0, fontweight="bold")
+
+    # Panel B: End-to-End KV-Cached SDPA (FlashAttention) Generation Latency & Speedup
+    phases = ["Prefill\n(64 tok)", "KV-Decode\n(64 tok)", "Total\nEnd-to-End"]
+    x = np.arange(len(phases))
+    w = 0.34
+    std_ms = [kv["std_kv_sdpa"]["prefill_ms"], kv["std_kv_sdpa"]["decode_ms"], kv["std_kv_sdpa"]["total_ms"]]
+    cprn_ms = [kv["cprn_kv_sdpa"]["prefill_ms"], kv["cprn_kv_sdpa"]["decode_ms"], kv["cprn_kv_sdpa"]["total_ms"]]
+    axes[1].bar(x - w / 2, std_ms, width=w, color="#dc2626", label="Standard KV-Cache + SDPA (7,170 tok/s)")
+    axes[1].bar(x + w / 2, cprn_ms, width=w, color="#0d6e6e", label="CPRN KV-Cache + SDPA (16,204 tok/s)")
+    axes[1].set_xticks(x)
+    axes[1].set_xticklabels(phases)
+    axes[1].set_ylabel("Wall-Clock Latency (ms, batch=16)")
+    axes[1].set_title("B. Real Speedup ON TOP OF KV-Cache + SDPA (4× Less KV)")
+    speedups = [kv["prefill_speedup_x"], kv["decode_speedup_x"], kv["end_to_end_tokens_per_sec_speedup_x"]]
+    for i, sp in enumerate(speedups):
+        axes[1].text(i + w / 2, cprn_ms[i] + 3.0, f"{sp:.2f}×", ha="center", fontweight="bold", fontsize=8.5, color="#0d6e6e")
+    axes[1].legend(fontsize=7.4, loc="upper left")
+
+    # Panel C: Full-Layer Continual Perplexity (Zero Frozen Transformer Layers!)
+    doms = ["Narrative_Stories", "Wikipedia_Encyclopedic", "Python_Source_Code", "Scientific_Formal"]
+    d_short = ["TinyStories", "WikiText-2", "Python", "Scientific"]
+    x3 = np.arange(len(doms))
+    w3 = 0.34
+    p_c = [ppl["CPRN_PerDomain_PPL"][k] for k in doms]
+    p_s = [ppl["STD_PerDomain_Final_PPL"][k] for k in doms]
+    axes[2].bar(x3 - w3 / 2, p_c, width=w3, color="#0d6e6e", label="CPRN Full-Layer (Wiped to 0, Mean 101.4)")
+    axes[2].bar(x3 + w3 / 2, p_s, width=w3, color="#dc2626", label="Standard Sequential (Mean 152.4, Forgets)")
+    axes[2].set_xticks(x3)
+    axes[2].set_xticklabels(d_short)
+    axes[2].set_ylabel("Validation Perplexity (lower is better)")
+    axes[2].set_title("C. Zero Frozen Layers: 11.7× Full-Layer Compression")
+    axes[2].legend(fontsize=7.4, loc="upper right")
+
+    fig.suptitle("v4 Full-Layer Consolidation (Attention 8→2 + MLP 1024→128, 0 Frozen Layers) & KV-Cached SDPA Engine", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig9_v4_full_layer_and_kv_sdpa.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -431,6 +489,7 @@ def main() -> None:
     make_fig6_v2_pytorch_suite()
     make_fig7_v3_native_transformer()
     make_fig8_v3_cifar100_and_lm11m()
+    make_fig9_v4_full_layer_and_kv_sdpa()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

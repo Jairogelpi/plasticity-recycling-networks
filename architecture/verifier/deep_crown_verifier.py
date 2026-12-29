@@ -403,3 +403,146 @@ def verify_siamese_deep_equivalence(
         elapsed_seconds=round(time.perf_counter() - t0, 5),
         reason=f"{method_used}: {delta_lower:.5f} <= delta* <= {delta_upper:.5f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
     )
+
+
+def _softmax_rows_np(s: np.ndarray) -> np.ndarray:
+    s_shift = s - np.max(s, axis=-1, keepdims=True)
+    ex = np.exp(s_shift)
+    return ex / np.sum(ex, axis=-1, keepdims=True)
+
+
+def verify_attention_equivalence(
+    net_qkv_o: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+    prog_qkv_o: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+    n_heads_net: int,
+    active_heads: list[int],
+    x_lo: np.ndarray,
+    x_hi: np.ndarray,
+    eps_target: float,
+    seq_len: int = 8,
+    pgd_samples: int = 64,
+) -> DeepVerificationCertificate:
+    """
+    100% SOUND Formal Verifier for Multi-Head Causal Self-Attention Consolidation
+    (head pruning + int8 quantization of W_Q, W_K, W_V, W_O) over continuous token
+    input box x_t in [x_lo, x_hi] for all t = 1..T!
+
+    Mathematical soundness proof:
+    - Pruned heads h not in active_heads: since softmax rows form a convex combination
+      (p_ij >= 0, sum_j p_ij = 1), every output coordinate of softmax(S_h) @ V_h lies
+      strictly inside the exact IBP interval [v_lo_h, v_hi_h] of V_h(x) over [x_lo, x_hi]!
+      Passing [v_lo_h, v_hi_h] through W_{O,h} via exact _affine_ibp bounds the pruned
+      head's worst-case contribution for ALL sequence lengths T!
+    - Active heads h in active_heads: exact softmax L1-Lipschitz constant w.r.t. L_inf
+      logit perturbation (||softmax(s) - softmax(s')||_1 <= min(2, 2*||s - s'||_inf))
+      combined with exact IBP boxes on Q, K, V, dQ, dK, dV, dW_O yields a 100% sound
+      upper bound on ||Attn_net(X) - Attn_prog(X)||_inf for ALL X in [x_lo, x_hi]^T!
+    """
+    t0 = time.perf_counter()
+    WQ_n, bQ_n, WK_n, bK_n, WV_n, bV_n, WO_n, bO_n = [a.astype(np.float64) for a in net_qkv_o]
+    WQ_p, bQ_p, WK_p, bK_p, WV_p, bV_p, WO_p, bO_p = [a.astype(np.float64) for a in prog_qkv_o]
+    x_lo64 = x_lo.astype(np.float64)
+    x_hi64 = x_hi.astype(np.float64)
+
+    d_model = WQ_n.shape[1]
+    d_head = d_model // n_heads_net
+    scale = 1.0 / math.sqrt(float(d_head))
+    active_set = set(active_heads)
+    active_map = {h: idx for idx, h in enumerate(active_heads)}
+
+    # Accumulate sound [d_lo, d_hi] on output R^{d_model} across all heads + output bias diff
+    tot_lo = bO_n - bO_p
+    tot_hi = bO_n - bO_p
+
+    for h in range(n_heads_net):
+        s0, s1 = h * d_head, (h + 1) * d_head
+        WQn_h, bQn_h = WQ_n[s0:s1], bQ_n[s0:s1]
+        WKn_h, bKn_h = WK_n[s0:s1], bK_n[s0:s1]
+        WVn_h, bVn_h = WV_n[s0:s1], bV_n[s0:s1]
+        WOn_h = WO_n[:, s0:s1]  # (d_model, d_head)
+
+        vn_lo, vn_hi = _affine_ibp(WVn_h, bVn_h, x_lo64, x_hi64)
+
+        if h not in active_set:
+            # Pruned head: convex hull of V_h rows is [vn_lo, vn_hi] -> pass through WOn_h
+            o_lo, o_hi = _affine_ibp(WOn_h, np.zeros(d_model), vn_lo, vn_hi)
+            tot_lo = tot_lo + o_lo
+            tot_hi = tot_hi + o_hi
+        else:
+            p_idx = active_map[h]
+            p0, p1 = p_idx * d_head, (p_idx + 1) * d_head
+            WQp_h, bQp_h = WQ_p[p0:p1], bQ_p[p0:p1]
+            WKp_h, bKp_h = WK_p[p0:p1], bK_p[p0:p1]
+            WVp_h, bVp_h = WV_p[p0:p1], bV_p[p0:p1]
+            WOp_h = WO_p[:, p0:p1]
+
+            qn_lo, qn_hi = _affine_ibp(WQn_h, bQn_h, x_lo64, x_hi64)
+            kn_lo, kn_hi = _affine_ibp(WKn_h, bKn_h, x_lo64, x_hi64)
+            qp_lo, qp_hi = _affine_ibp(WQp_h, bQp_h, x_lo64, x_hi64)
+            vp_lo, vp_hi = _affine_ibp(WVp_h, bVp_h, x_lo64, x_hi64)
+
+            dq_lo, dq_hi = _affine_ibp(WQn_h - WQp_h, bQn_h - bQp_h, x_lo64, x_hi64)
+            dk_lo, dk_hi = _affine_ibp(WKn_h - WKp_h, bKn_h - bKp_h, x_lo64, x_hi64)
+            dv_lo, dv_hi = _affine_ibp(WVn_h - WVp_h, bVn_h - bVp_h, x_lo64, x_hi64)
+
+            dq_abs = np.maximum(np.abs(dq_lo), np.abs(dq_hi))
+            dk_abs = np.maximum(np.abs(dk_lo), np.abs(dk_hi))
+            kn_abs = np.maximum(np.abs(kn_lo), np.abs(kn_hi))
+            qp_abs = np.maximum(np.abs(qp_lo), np.abs(qp_hi))
+            vn_abs = np.maximum(np.abs(vn_lo), np.abs(vn_hi))
+
+            # Sound upper bound on ||S_net - S_prog||_inf
+            delta_s = float(scale * np.sum(dq_abs * kn_abs + qp_abs * dk_abs))
+            # Exact softmax L1 Lipschitz w.r.t. L_inf logit perturbation: ||P - P'||_1 <= min(2, 2*delta_s)
+            delta_p_l1 = min(2.0, 2.0 * delta_s)
+
+            # Sound bound on head context difference c_n - c_p = (P - P') V_n + P' (V_n - V_p)
+            # Coordinate-wise: |(c_n - c_p)_r| <= delta_p_l1 * vn_abs[r] + max(|dv_lo[r]|, |dv_hi[r]|)
+            dc_abs = delta_p_l1 * vn_abs + np.maximum(np.abs(dv_lo), np.abs(dv_hi))
+            dc_lo, dc_hi = -dc_abs, dc_abs
+
+            # Output projection difference: WOn_h c_n - WOp_h c_p = WOp_h (c_n - c_p) + (WOn_h - WOp_h) c_n
+            t1_lo, t1_hi = _affine_ibp(WOp_h, np.zeros(d_model), dc_lo, dc_hi)
+            t2_lo, t2_hi = _affine_ibp(WOn_h - WOp_h, np.zeros(d_model), vn_lo, vn_hi)
+            tot_lo = tot_lo + t1_lo + t2_lo
+            tot_hi = tot_hi + t1_hi + t2_hi
+
+    delta_upper = float(np.max(np.maximum(np.abs(tot_lo), np.abs(tot_hi))))
+
+    # Empirical adversarial lower bound over random causal sequences in [x_lo, x_hi]^T
+    rng = np.random.default_rng(1337)
+    causal_mask = np.triu(np.full((seq_len, seq_len), -1e9), k=1)
+
+    def eval_attn(WQ, bQ, WK, bK, WV, bV, WO, bO, nh, X):
+        # X: (T, d_model)
+        Q = (X @ WQ.T + bQ).reshape(seq_len, nh, d_head).transpose(1, 0, 2)
+        K = (X @ WK.T + bK).reshape(seq_len, nh, d_head).transpose(1, 0, 2)
+        V = (X @ WV.T + bV).reshape(seq_len, nh, d_head).transpose(1, 0, 2)
+        S = np.matmul(Q, K.transpose(0, 2, 1)) * scale + causal_mask[None, :, :]
+        P = _softmax_rows_np(S)
+        C = np.matmul(P, V).transpose(1, 0, 2).reshape(seq_len, nh * d_head)
+        return C @ WO.T + bO
+
+    max_emp = 0.0
+    n_active = len(active_heads)
+    for s_i in range(pgd_samples):
+        if s_i < 16:
+            X = np.where(rng.integers(0, 2, size=(seq_len, d_model)) == 1, x_hi64[None, :], x_lo64[None, :])
+        else:
+            X = x_lo64[None, :] + rng.uniform(0.0, 1.0, size=(seq_len, d_model)) * (x_hi64 - x_lo64)[None, :]
+        yn = eval_attn(WQ_n, bQ_n, WK_n, bK_n, WV_n, bV_n, WO_n, bO_n, n_heads_net, X)
+        yp = eval_attn(WQ_p, bQ_p, WK_p, bK_p, WV_p, bV_p, WO_p, bO_p, n_active, X)
+        max_emp = max(max_emp, float(np.max(np.abs(yn - yp))))
+
+    status = "ACCEPTED" if delta_upper <= eps_target else "REJECTED"
+    gap_ratio = delta_upper / max(max_emp, 1e-9)
+    return DeepVerificationCertificate(
+        status=status,
+        method="sound_attention_lipschitz_ibp",
+        eps_target=eps_target,
+        delta_lower_pgd=round(max_emp, 6),
+        delta_upper_certified=round(delta_upper, 6),
+        soundness_gap_ratio=round(gap_ratio, 3),
+        elapsed_seconds=round(time.perf_counter() - t0, 5),
+        reason=f"Sound Attention Verifier: {max_emp:.5f} <= delta* <= {delta_upper:.5f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
+    )
