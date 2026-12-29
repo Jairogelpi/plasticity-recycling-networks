@@ -1,0 +1,198 @@
+{
+  "scenarios": [
+    {
+      "name": "LLM Frontera (ChatGPT/Claude + Prompt Caching 3x)",
+      "domain": "Frontier LLM API",
+      "f": 0.4,
+      "Sc": 10.0,
+      "r_route": 0.05,
+      "rival_speedup": 3.0,
+      "consolidation_cost_calls": 50000.0,
+      "horizon_calls": 1000000.0,
+      "ideal_amdahl_speedup": 1.5625,
+      "realistic_cprn_speedup": 1.4493,
+      "net_speedup_vs_rival_asymptotic": 0.4831,
+      "min_f_to_tie_rival": 0.7963,
+      "breakeven_calls_vs_rival": null,
+      "total_cost_ratio_at_horizon": 2.22,
+      "verdict": "NO_VIABLE_COMPUTE: rival optimizado ya es mas barato por llamada incluso a N -> inf"
+    },
+    {
+      "name": "LLM Abierto (Qwen/Llama + vLLM Prefix Cache + SpecDec 2.2x) - Conservador",
+      "domain": "Open-Weight LLM (vLLM)",
+      "f": 0.5,
+      "Sc": 10.0,
+      "r_route": 0.04,
+      "rival_speedup": 2.2,
+      "consolidation_cost_calls": 200000.0,
+      "horizon_calls": 10000000.0,
+      "ideal_amdahl_speedup": 1.8182,
+      "realistic_cprn_speedup": 1.6949,
+      "net_speedup_vs_rival_asymptotic": 0.7704,
+      "min_f_to_tie_rival": 0.6505,
+      "breakeven_calls_vs_rival": null,
+      "total_cost_ratio_at_horizon": 1.342,
+      "verdict": "NO_VIABLE_COMPUTE: rival optimizado ya es mas barato por llamada incluso a N -> inf"
+    },
+    {
+      "name": "LLM Abierto (Qwen/Llama + vLLM 2.2x) - Dominio Estructurado (f=0.80)",
+      "domain": "Open-Weight LLM (Structured Workload)",
+      "f": 0.8,
+      "Sc": 15.0,
+      "r_route": 0.03,
+      "rival_speedup": 2.2,
+      "consolidation_cost_calls": 200000.0,
+      "horizon_calls": 10000000.0,
+      "ideal_amdahl_speedup": 3.9474,
+      "realistic_cprn_speedup": 3.5294,
+      "net_speedup_vs_rival_asymptotic": 1.6043,
+      "min_f_to_tie_rival": 0.6166,
+      "breakeven_calls_vs_rival": 1168141.6,
+      "total_cost_ratio_at_horizon": 0.6673,
+      "verdict": "VIABLE_ECONOMICO: ahorro neto 33.3% sobre rival optimizado"
+    },
+    {
+      "name": "Robotica Autonoma en Borde (Hardware Fijo, Control Continuo)",
+      "domain": "Edge Robotics",
+      "f": 0.75,
+      "Sc": 12.0,
+      "r_route": 0.02,
+      "rival_speedup": 1.5,
+      "consolidation_cost_calls": 500000.0,
+      "horizon_calls": 50000000.0,
+      "ideal_amdahl_speedup": 3.2,
+      "realistic_cprn_speedup": 3.0075,
+      "net_speedup_vs_rival_asymptotic": 2.005,
+      "min_f_to_tie_rival": 0.3855,
+      "breakeven_calls_vs_rival": 1496259.4,
+      "total_cost_ratio_at_horizon": 0.5138,
+      "verdict": "VIABLE_ECONOMICO: ahorro neto 48.6% sobre rival optimizado"
+    },
+    {
+      "name": "Automatizacion Empresarial (Odoo - Flujos Repetitivos Auditables)",
+      "domain": "Enterprise (Odoo)",
+      "f": 0.85,
+      "Sc": 20.0,
+      "r_route": 0.02,
+      "rival_speedup": 2.0,
+      "consolidation_cost_calls": 100000.0,
+      "horizon_calls": 2000000.0,
+      "ideal_amdahl_speedup": 5.1948,
+      "realistic_cprn_speedup": 4.7059,
+      "net_speedup_vs_rival_asymptotic": 2.3529,
+      "min_f_to_tie_rival": 0.5474,
+      "breakeven_calls_vs_rival": 347826.1,
+      "total_cost_ratio_at_horizon": 0.525,
+      "verdict": "VIABLE_ECONOMICO: ahorro neto 47.5% sobre rival optimizado"
+    },
+    {
+      "name": "IA Cientifica (Leyes Fisicas / Sistemas Dinamicos Reutilizables)",
+      "domain": "Scientific Discovery",
+      "f": 0.85,
+      "Sc": 25.0,
+      "r_route": 0.01,
+      "rival_speedup": 1.4,
+      "consolidation_cost_calls": 50000.0,
+      "horizon_calls": 5000000.0,
+      "ideal_amdahl_speedup": 5.4348,
+      "realistic_cprn_speedup": 5.1546,
+      "net_speedup_vs_rival_asymptotic": 3.6819,
+      "min_f_to_tie_rival": 0.308,
+      "breakeven_calls_vs_rival": 96101.0,
+      "total_cost_ratio_at_horizon": 0.2856,
+      "verdict": "VIABLE_ECONOMICO: ahorro neto 71.4% sobre rival optimizado"
+    }
+  ],
+  "amdahl_grid": [
+    {
+      "f": 0.2,
+      "Sc": 5.0,
+      "ideal_speedup": 1.1905,
+      "with_3pct_router": 1.1494
+    },
+    {
+      "f": 0.2,
+      "Sc": 10.0,
+      "ideal_speedup": 1.2195,
+      "with_3pct_router": 1.1765
+    },
+    {
+      "f": 0.2,
+      "Sc": 20.0,
+      "ideal_speedup": 1.2346,
+      "with_3pct_router": 1.1905
+    },
+    {
+      "f": 0.5,
+      "Sc": 5.0,
+      "ideal_speedup": 1.6667,
+      "with_3pct_router": 1.5873
+    },
+    {
+      "f": 0.5,
+      "Sc": 10.0,
+      "ideal_speedup": 1.8182,
+      "with_3pct_router": 1.7241
+    },
+    {
+      "f": 0.5,
+      "Sc": 20.0,
+      "ideal_speedup": 1.9048,
+      "with_3pct_router": 1.8018
+    },
+    {
+      "f": 0.7,
+      "Sc": 5.0,
+      "ideal_speedup": 2.2727,
+      "with_3pct_router": 2.1277
+    },
+    {
+      "f": 0.7,
+      "Sc": 10.0,
+      "ideal_speedup": 2.7027,
+      "with_3pct_router": 2.5
+    },
+    {
+      "f": 0.7,
+      "Sc": 20.0,
+      "ideal_speedup": 2.9851,
+      "with_3pct_router": 2.7397
+    },
+    {
+      "f": 0.8,
+      "Sc": 5.0,
+      "ideal_speedup": 2.7778,
+      "with_3pct_router": 2.5641
+    },
+    {
+      "f": 0.8,
+      "Sc": 10.0,
+      "ideal_speedup": 3.5714,
+      "with_3pct_router": 3.2258
+    },
+    {
+      "f": 0.8,
+      "Sc": 20.0,
+      "ideal_speedup": 4.1667,
+      "with_3pct_router": 3.7037
+    },
+    {
+      "f": 0.9,
+      "Sc": 5.0,
+      "ideal_speedup": 3.5714,
+      "with_3pct_router": 3.2258
+    },
+    {
+      "f": 0.9,
+      "Sc": 10.0,
+      "ideal_speedup": 5.2632,
+      "with_3pct_router": 4.5455
+    },
+    {
+      "f": 0.9,
+      "Sc": 20.0,
+      "ideal_speedup": 6.8966,
+      "with_3pct_router": 5.7143
+    }
+  ]
+}

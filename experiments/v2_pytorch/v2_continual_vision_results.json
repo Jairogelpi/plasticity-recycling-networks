@@ -1,0 +1,158 @@
+{
+  "benchmark": "v2_pytorch_permuted_mnist_10tasks",
+  "dataset": "MNIST_28x28_real",
+  "d_in": 784,
+  "n_tasks": 10,
+  "methods": {
+    "CPRN_PyTorch_CROWN_Recycled": {
+      "mean_accuracy": 0.9005,
+      "task10_plasticity_acc": 0.9125,
+      "forgetting": 0.0,
+      "crown_certified_rate": "10/10",
+      "negative_control_false_accepts": "0/10",
+      "B_total_bytes": 372392,
+      "B_programs_only_bytes": 219072,
+      "accuracy_per_MB": 2.42,
+      "elapsed_seconds": 6.36,
+      "per_task_acc": [
+        0.9,
+        0.902,
+        0.899,
+        0.9085,
+        0.884,
+        0.897,
+        0.9005,
+        0.898,
+        0.9035,
+        0.9125
+      ]
+    },
+    "PackNet_PyTorch": {
+      "mean_accuracy": 0.8738,
+      "task10_plasticity_acc": 0.828,
+      "forgetting": 0.0,
+      "B_total_bytes": 809240,
+      "accuracy_per_MB": 1.08,
+      "elapsed_seconds": 9.92,
+      "per_task_acc": [
+        0.87,
+        0.9015,
+        0.8785,
+        0.8735,
+        0.883,
+        0.8845,
+        0.881,
+        0.8755,
+        0.862,
+        0.828
+      ]
+    },
+    "WSN_PyTorch_Huffman": {
+      "mean_accuracy": 0.8966,
+      "task10_plasticity_acc": 0.8945,
+      "forgetting": 0.0,
+      "B_total_bytes": 783729,
+      "huffman_masks_bytes": 165049,
+      "accuracy_per_MB": 1.14,
+      "elapsed_seconds": 16.43,
+      "per_task_acc": [
+        0.9045,
+        0.912,
+        0.8975,
+        0.8965,
+        0.8905,
+        0.89,
+        0.8935,
+        0.8915,
+        0.8955,
+        0.8945
+      ]
+    },
+    "ReDo_CBP_PyTorch": {
+      "mean_accuracy": 0.569,
+      "task10_plasticity_acc": 0.921,
+      "forgetting": 0.3908,
+      "B_total_bytes": 610600,
+      "elapsed_seconds": 3.69
+    },
+    "Dense_Adam_PyTorch": {
+      "mean_accuracy": 0.5903,
+      "task10_plasticity_acc": 0.926,
+      "forgetting": 0.3692,
+      "B_total_bytes": 610600
+    }
+  },
+  "crown_certificates": [
+    {
+      "task": 0,
+      "delta_lower": 0.23816,
+      "delta_upper": 0.506017,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 1,
+      "delta_lower": 0.124267,
+      "delta_upper": 0.433823,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 2,
+      "delta_lower": 0.238108,
+      "delta_upper": 0.406252,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 3,
+      "delta_lower": 0.319535,
+      "delta_upper": 0.60032,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 4,
+      "delta_lower": 0.709261,
+      "delta_upper": 0.821693,
+      "status": "ACCEPTED",
+      "bytes": 13920
+    },
+    {
+      "task": 5,
+      "delta_lower": 0.210858,
+      "delta_upper": 0.6618,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 6,
+      "delta_lower": 0.336535,
+      "delta_upper": 0.597035,
+      "status": "ACCEPTED",
+      "bytes": 13920
+    },
+    {
+      "task": 7,
+      "delta_lower": 0.186616,
+      "delta_upper": 0.469331,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 8,
+      "delta_lower": 0.226603,
+      "delta_upper": 0.376761,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    },
+    {
+      "task": 9,
+      "delta_lower": 0.175901,
+      "delta_upper": 0.384677,
+      "status": "ACCEPTED",
+      "bytes": 23904
+    }
+  ],
+  "total_wall_seconds": 47.34
+}

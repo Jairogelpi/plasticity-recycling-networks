@@ -1,0 +1,20 @@
+{
+  "inv": "INV-22_Edge_Robotics_Control",
+  "n_skills": 15,
+  "cprn": {
+    "skills_solved_r2_ge_085": 15,
+    "mean_final_r2_after_wipe": 0.9785,
+    "composed_skills": 11,
+    "recycled_skills": 4,
+    "max_certified_safety_bound": 0.04876,
+    "total_bytes": 1539,
+    "flops_speedup_vs_dense64": 11.29,
+    "batch10k_wall_ms_dense64": 6.928,
+    "batch10k_wall_ms_cprn_sym": 0.732
+  },
+  "packnet": {
+    "skills_solved_r2_ge_085": 15,
+    "mean_final_r2": 0.9764,
+    "total_bytes": 7260
+  }
+}

@@ -1,0 +1,34 @@
+name: CPRN CI (Python Tests + Lean 4 Proofs)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  python-tests:
+    name: Python Unit & Negative-Control Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+      - name: Run pytest suite (v1 + v2 CROWN & Symbolic)
+        run: |
+          uv run --python 3.12 --with numpy --with sympy --with z3-solver --with pytest pytest tests -v
+
+  lean4-proofs:
+    name: Lean 4 Machine-Checked Theorems (0 sorry)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and build Lean 4 proofs
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd theory/lean
+          lake build
+          ./.lake/build/bin/cprncheck
+          ! grep -rn "sorry" CPRN/ CPRN.lean Main.lean

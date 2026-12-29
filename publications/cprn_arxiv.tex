@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{subcaption}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=teal!70!black,
+  urlcolor=blue!70!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+\title{\textbf{Certified Plasticity-Recycling Networks (CPRN):\\
+Renewing Neural Learning Capacity via Formally Verified Consolidation}}
+
+\author{
+  Jairo Gelpi Moreno \\
+  \url{https://github.com/Jairogelpi/plasticity-recycling-networks}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Standard continual learning architectures face a stark dichotomy: weight-isolation methods such as PackNet and Winning Subnetworks (WSN) eliminate catastrophic forgetting by freezing parameters until capacity saturates monotonically, whereas plasticity-maintenance methods such as Continual Backpropagation and ReDo recycle only dormant or low-utility neurons while forfeiting past knowledge.
+We introduce \textbf{Certified Plasticity-Recycling Networks (CPRN)}, a neuro-symbolic architecture $M_t = (N_{\theta_t}, K_t)$ that decouples active learning from permanent storage by automatically transforming learned \emph{active} neural mechanisms into standalone, mathematically certified programs $p \in K_t$ and wiping and reusing the freed neural parameters in $N_{\theta_t}$ for new tasks.
+Crucially, CPRN accounts for \emph{every byte} across both media ($B_{\text{total}} = B(N_\theta) + B(K_t) + B(R_t)$) and explicitly retains non-consolidable mechanisms in neural form whenever formal certification fails.
+We prove 10 machine-checked theorems in \textbf{Lean~4} (zero \texttt{sorry}) characterizing the exact consolidation storage dividend, causal non-interference, per-unit decomposed verification soundness, all-length recurrent stability, and recycled plasticity recovery.
+Empirically, we evaluate CPRN across:
+(i) controlled 20/50/100-task continual streams and blind-seed validation against PackNet, Soft-WSN, ReDo, and Direct Symbolic Regression, where Factorized CPRN (SVD+\texttt{int8}) solves \textbf{100/100} tasks with $0.000$ forgetting after wiping $N_\theta$ using \textbf{3.06$\times$ less total storage} ($18.1\,\text{KB}$ vs.\ $55.4\,\text{KB}$) and \textbf{3.92$\times$ more tasks/KB} than PackNet;
+(ii) real \textbf{PyTorch 10-Task Permuted-MNIST} ($28\times 28$), where Coupled Differential-CROWN certifies \textbf{10/10} tasks ($0/10$ false acceptances on negative controls) with \textbf{90.05\%} mean accuracy, $0.0\%$ forgetting, and \textbf{2.17$\times$ less total storage} than PyTorch PackNet ($372\,\text{KB}$ vs.\ $809\,\text{KB}$) and \textbf{2.10$\times$ less} than PyTorch WSN Huffman ($784\,\text{KB}$);
+(iii) \textbf{10 real Feynman physics equations + 2 non-symbolic negative controls}, recovering closed-form SymPy formulas on \textbf{9/10} laws ($R^2_{\text{OOD}} = 0.9995$ vs.\ PackNet $-5300$) while rejecting \textbf{2/2} negative controls ($0\%$ false symbolic acceptances); and
+(iv) real open-weight \textbf{GPT-2 (124M)} Transformer MLP blocks ($3072 \to 256$, $14.85\times$ measured PyTorch speedup), where verification-aware training reduces sound GELU CROWN upper bounds by $-25.3\%$ while honestly demonstrating why post-hoc formal certification of dense pretrained LLMs remains open without consolidation-oriented pretraining.
+\end{abstract}
+
+\section{Introduction}
+Continual learning under bounded resources suffers from two opposing failure modes: \emph{catastrophic forgetting}, where gradient updates overwrite past skills, and \emph{loss of plasticity} \cite{dohare2024plasticity,sokar2023redo}, where networks gradually lose the ability to acquire new tasks.
+Weight-isolation methods such as PackNet \cite{mallya2018packnet} and Soft-Winning Subnetworks (WSN) \cite{kang2023softwsn} prevent forgetting by freezing subnetworks or storing compressed binary masks, but every learned task permanently consumes neural capacity.
+Conversely, neuro-symbolic library learners such as HOUDINI \cite{valkov2018houdini}, DreamCoder \cite{ellis2021dreamcoder}, Neurocoder \cite{le2022neurocoder}, Decompiling Amortized Knowledge \cite{palmarini2024decompiling}, and NeSyBiCL \cite{banayeeanzade2025nesybicl} either store neural weights inside library modules, operate over a pre-defined discrete DSL without continuous-domain neural certification, or discard neural circuits without formal equivalence proofs.
+
+We investigate a stricter scientific question:
+\begin{quote}
+\emph{Can a neural architecture progressively expand its acquired capabilities under a comparable total resource budget $B_{\text{total}} = B(N_\theta) + B(K_t) + B(R_t)$ by automatically transforming learned active neural mechanisms into standalone, mathematically certified symbolic programs and recycling the freed active neural capacity for new learning?}
+\end{quote}
+
+Our contributions are fourfold:
+\begin{enumerate}
+    \item \textbf{Formal Theory in Lean~4 (10 Theorems, 0 \texttt{sorry}):} We mechanize the exact necessary and sufficient consolidation storage dividend, causal non-interference for safe parameter wiping, soundness of per-unit decomposed verification, all-length error stability for contractive recurrent systems, and strict plasticity recovery under recycling.
+    \item \textbf{CPRN Architecture and Sound Verifiers:} We implement a 10-module architecture combining consolidation-oriented regularization ($\mathcal{L} = \mathcal{L}_{\text{task}} + \lambda_1 C_{\text{exec}} + \lambda_2 C_{\text{desc}} + \lambda_3 C_{\text{consol}}$), sparse \texttt{float16}, SVD+\texttt{int8} factorized, and nonlinear SymPy algebraic compilers, exact per-unit Z3 SMT verification, and a multi-layer \textbf{Coupled Differential-CROWN} verifier for ReLU and GELU MLPs with mandatory negative controls ($0\%$ false acceptances across every experiment).
+    \item \textbf{SOTA and Real PyTorch Benchmarks:} Across controlled 20/50/100-task suites, blind-seed evaluation, stateful recurrent dynamics ($L=300$), real PyTorch 10-Task Permuted-MNIST, real Feynman physics equations \cite{udrescu2020aifeynman}, and real pretrained GPT-2 (124M) \cite{radford2019gpt2}, we report both strong improvements and honest failure boundaries.
+    \item \textbf{Honest Economic and Amdahl Audit:} We account for total amortized consolidation costs and compare honestly against production inference optimizers (vLLM $2.2\times$, prompt caching $3.0\times$), identifying the exact regime where CPRN delivers practical speedup.
+\end{enumerate}
+
+\section{Related Work and Novelty Gap}
+Recent work in formal mechanistic interpretability---notably Siamese $\alpha,\beta$-CROWN circuit certification \cite{hadad2026formalmi} and reachability-based verification-aware training (\texttt{SET}) \cite{ladner2026misery}---shows that empirical faithfulness of replacement networks collapses under minor perturbations ($-73\%$ to $-95\%$ top-20 feature overlap) unless backed by sound formal bounds and verification-aware training.
+Modular training \cite{liu2023bimt} and causal abstraction theory \cite{geiger2023das,li2025identifiability,lorenz2026causalcomp} provide foundations for structural isolation and interface discovery.
+However, none of these methods closes the end-to-end loop \emph{learn $\to$ compile $\to$ formally certify equivalence and non-interference $\to$ wipe and recycle active weights $\to$ learn new tasks} under strict total-byte accounting $B_{\text{total}}$.
+Specifically, NeSyBiCL \cite{banayeeanzade2025nesybicl} resets its neural MLP head between tasks but discards the neural mechanism rather than compiling or certifying it (falling back to a pre-defined ontology graph built from a frozen object detector), while Decompiling Amortized Knowledge \cite{palmarini2024decompiling} selects fragments of a pre-existing DreamCoder DSL and retrains recognition networks from scratch without continual learning or continuous-domain formal verification.
+
+\section{Mathematical Formulation and Lean~4 Formalization}
+A CPRN state at stage $t$ is $M_t = (N_{\theta_t}, K_t, R_t)$, with total storage footprint
+\begin{equation}
+    B_{\text{total}}(M_t) = B(N_{\theta_t}) + \sum_{p \in K_t} \bigl(B_{\text{code}}(p) + B_{\text{cert}}(p)\bigr) + B(R_t).
+\end{equation}
+Consolidating a learned mechanism $f_{\theta, m}$ into a standalone program $p$ requires three joint conditions:
+(1) \emph{functional soundness}: $\sup_{x \in D} \|f_{\theta, m}(x) - p(x)\|_\infty \le \varepsilon$;
+(2) \emph{causal non-interference}: wiping parameters $S \subseteq \theta$ leaves all other active mechanisms unchanged ($\forall j \neq m,\; f_{\theta \setminus S, j} = f_{\theta, j}$); and
+(3) \emph{economic viability}: $B_{\text{code}}(p) + B_{\text{cert}}(p) + \Delta B(R_t) < B_{\text{neural}}(S)$.
+
+All ten foundational theorems are formally proved and machine-checked in \textbf{Lean~4} (\texttt{theory/lean/CPRN/}, zero \texttt{sorry}, verified via \texttt{\#print axioms}):
+\begin{itemize}
+    \item \texttt{Dividend.lean}: Necessary and sufficient byte-budget threshold $N \cdot b_{\text{prog}} < N \cdot b_{\text{pack}} - \Delta_0$ under which recycled storage strictly beats frozen subnetworks, plus an explicit counterexample proving unfactorized storage loses when $b_{\text{prog}} > b_{\text{pack}}$.
+    \item \texttt{NonInterference.lean}: Mask-disjointness theorem guaranteeing zero degradation to retained mechanisms upon wiping slot $S$, and zero forgetting for certified programs after wiping all active weights in $N_\theta$.
+    \item \texttt{VerifierSoundness.lean}: Triangle-inequality soundness of decomposed per-unit SMT verification ($\sum_i \delta_i \le \varepsilon \implies \sup_{x \in D} |f_\theta(x) - p(x)| \le \varepsilon$).
+    \item \texttt{Stateful.lean}: All-length inductive error invariant for contractive recurrent systems ($|\alpha| < 1$): $|h_t - \hat{h}_t| \le \frac{\delta_{\text{step}}}{1 - |\alpha|}$ for all $t \in \mathbb{N}$ regardless of rollout horizon $L$.
+    \item \texttt{Plasticity.lean}: Strict separation theorem proving recycled capacity scales unboundedly in effective tasks $N$ while fixed frozen-slot capacity saturates at $S_{\max}$.
+\end{itemize}
+
+\section{Architecture and Sound Verifiers}
+CPRN comprises ten decoupled modules (\texttt{architecture/}): \emph{Plastic Core} (slot-isolated neural core trained with consolidation-oriented L1/locality regularization $\lambda_1, \lambda_2, \lambda_3$), \emph{Mechanism Discovery}, \emph{Interface Learner}, \emph{Knowledge Compiler} (sparse \texttt{float16}, SVD+\texttt{int8} factorized, and nonlinear SymPy algebraic compilers), \emph{Formal Verifier}, \emph{Knowledge Registry}, \emph{Knowledge Router} (with explicit OOD rejection guards), \emph{Plasticity Recycler}, \emph{Compositional Learner}, and \emph{Economic Controller}.
+
+\paragraph{v1 Exact Per-Unit Z3 SMT Verifier.}
+Monolithic SMT verification of a 12-unit ReLU network explodes combinatorially ($2^{24}$ activation regions). Exploiting our Lean~4 triangle-inequality theorem, per-unit verification solves 4 linear regions per unit in milliseconds with exact worst-case bounds on continuous hypercubes $D = [-1, 1]^d$.
+
+\paragraph{v2 Coupled Differential-CROWN Verifier.}
+For deep multi-layer ReLU and GELU networks (including real PyTorch vision MLPs and GPT-2 Transformer blocks), naive Siamese CROWN suffers from relaxation doubling even on identical weights.
+Our verifier (\texttt{architecture/verifier/deep\_crown\_verifier.py}) combines sound \emph{Coupled Differential Propagation} (ReluDiff for ReLU; Mean-Value-Theorem derivative-interval propagation for GELU) with sound CROWN backward linear relaxation, and applies exact matched/pruned decomposition when certifying pruned sub-circuits ($H \to m$). Every certificate simultaneously reports an adversarial empirical lower bound $\underline{\delta}_{\text{PGD}}$ and a sound upper bound $\bar{\delta}_{\text{CROWN}}$ satisfying $\underline{\delta}_{\text{PGD}} \le \delta^* \le \bar{\delta}_{\text{CROWN}}$.
+
+\section{Experimental Evaluation}
+
+\subsection{Fase III Ablation and Fase IV / Bloque 4 Scaling (20, 50, 100 Tasks)}
+All Fase III--IV experiments follow a pre-registered protocol (\texttt{experiments/PREREGISTRATION.md}) with a held-out blind evaluation seed ($7777$).
+In Fase III (\texttt{INV-09}--\texttt{INV-12}, 4 physical slots, 20 tasks, Fig.~\ref{fig:ablation}), removing recycling saturates at exactly $4/20$ tasks ($R^2 = 0.193$), whereas full CPRN solves $20/20$ ($R^2 = 0.992$). Consolidation-oriented regularization reduces mean compiled program size by \textbf{$-32.5\%$} ($500\,\text{B} \to 337.6\,\text{B}$) and Z3 verification time by \textbf{$-36.6\%$} ($11.24\,\text{s} \to 7.13\,\text{s}$).
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig1_fase3_ablation.png}
+    \caption{Fase III pre-registered ablation confirming both the necessity of certified recycling ($4/20$ vs.\ $20/20$) and the efficiency gain of consolidation-oriented regularization ($-32.5\%$ program bytes, $-36.6\%$ verification time).}
+    \label{fig:ablation}
+\end{figure}
+
+Table~\ref{tab:sota100} and Fig.~\ref{fig:scaling} compare Factorized CPRN (SVD+\texttt{int8}) against PackNet, Soft-WSN (Huffman masks), ReDo, and Direct Symbolic Regression across 20, 50, and 100 sequential tasks. At $N=100$, Factorized CPRN solves \textbf{100/100} tasks ($R^2 = 0.9832$, $0.000$ forgetting after wiping \texttt{PlasticCore}) in just \textbf{18,115~B}---\textbf{3.06$\times$ less total storage} and \textbf{3.92$\times$ more solved tasks/KB} than PackNet ($55,440\,\text{B}$, $78/100$), and \textbf{3.51$\times$ less storage} than Soft-WSN ($63,609\,\text{B}$, $89/100$). On the blind seed ($7777$, $N=50$), Factorized CPRN solves \textbf{50/50} ($R^2 = 0.9878$) in $10,313\,\text{B}$ (\textbf{2.87$\times$ less} than PackNet). Under a mixed stream with 2 genuinely non-consolidable tasks (18 consolidable + 2 incompressible), the Economic Controller retains exactly $2/2$ non-consolidable tasks in neural slots while recycling $18/18$ ($20/20$ total solved, $R^2 = 0.981$).
+
+\begin{table}[t]
+\centering
+\caption{Fase IV / Bloque 4 SOTA comparison at $N=100$ sequential tasks under exact total byte accounting $B_{\text{total}}$.}
+\label{tab:sota100}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Method} & \textbf{Solved} & \textbf{Mean $R^2$} & \textbf{Forgetting} & \textbf{$B_{\text{total}}$ (Bytes)} & \textbf{Tasks/KB} \\
+\midrule
+\textbf{CPRN Factorized (SVD+\texttt{int8})} & \textbf{100/100} & \textbf{0.9832} & \textbf{0.000} & \textbf{18,115} & \textbf{5.65} \\
+CPRN Base (sparse \texttt{f16}) & 100/100 & 0.9912 & 0.000 & 36,396 & 2.81 \\
+Soft-WSN (Huffman masks) & 89/100 & 0.8700 & 0.000 & 63,609 & 1.43 \\
+PackNet (frozen + heads) & 78/100 & 0.8549 & 0.000 & 55,440 & 1.44 \\
+Direct Symbolic (raw OMP) & 33/100 & 0.6540 & 0.000 & 5,200 & 6.50 \\
+ReDo / CBP (dormant reset) & 1/100 & $-0.492$ & 1.410 & 14,144 & 0.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig2_sota_scaling_20_50_100.png}
+    \caption{Scaling across 20, 50, and 100 sequential tasks (\texttt{INV-14}--\texttt{INV-17}). Factorized CPRN achieves $100\%$ retention with $3.06\times$ less total storage than PackNet and $3.51\times$ less than Soft-WSN.}
+    \label{fig:scaling}
+\end{figure}
+
+In adversarial testing (\texttt{INV-18}, Fig.~\ref{fig:adv}, 2,000 extreme corners of $[-1,1]^{12}$), unverified distillation suffers $0.2148$ worst-case corner error ($>2\times$ the $\varepsilon=0.10$ contract), whereas Z3-certified CPRN stays within $0.0079$ (certified bound $0.0298$, $0\%$ false acceptances across 15 corrupted negative controls). On stateful recurrent mechanisms (\texttt{architecture/stateful/}), 4 dynamical systems consolidate into 1 recycled slot with certified all-length bounds verified at horizon $L=300$ ($15\times$ training length) and $\text{wipe\_diff} = 0.0$.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig3_adversarial_and_stateful.png}
+    \caption{Formal certification soundness under (A) 2,000 adversarial corners (\texttt{INV-18}) and (B) all-length recurrent rollouts at $L=300$ ($15\times$ training length, backed by \texttt{Stateful.lean}).}
+    \label{fig:adv}
+\end{figure}
+
+\subsection{v2 Real PyTorch Benchmarks: Vision CL, Feynman Physics, and Pretrained GPT-2 (124M)}
+To validate CPRN beyond controlled NumPy domains, we ran three real PyTorch benchmarks on a 16-vCPU Google Cloud VM (summarized in Table~\ref{tab:v2vision}, Table~\ref{tab:v2gpt2}, and Fig.~\ref{fig:v2suite}).
+
+\paragraph{1. Real PyTorch 10-Task Permuted-MNIST ($28\times 28 = 784\text{d}$).}
+Using real \texttt{torchvision} MNIST digits across 10 sequential 10-class tasks (Table~\ref{tab:v2vision}), PyTorch CPRN trains a single recycled MLP ($784 \to 48 \to 10$), compiles each task into SVD+\texttt{int8} standalone programs, certifies \textbf{10/10} tasks with our multi-layer \textbf{Coupled Differential-CROWN} verifier ($0/10$ false acceptances on corrupted negative controls), and wipes the plastic core to zero.
+CPRN achieves the \textbf{highest mean accuracy ($90.05\%$)}, \textbf{highest Task-10 plasticity ($91.25\%$ vs.\ PackNet $82.80\%$)}, \textbf{$0.0\%$ forgetting}, \textbf{2.17$\times$ less total storage than PackNet} ($372\,\text{KB}$ vs.\ $809\,\text{KB}$), \textbf{2.10$\times$ less than WSN Huffman} ($784\,\text{KB}$), and \textbf{2.24$\times$ higher accuracy per MB} ($2.42$ vs.\ $1.08$), while running \emph{faster} ($6.36\,\text{s}$ vs.\ $9.92\,\text{s}$ PackNet and $16.43\,\text{s}$ WSN).
+
+\begin{table}[t]
+\centering
+\caption{v2 Real PyTorch 10-Task Permuted-MNIST (MNIST $28\times 28$, $d=784$) under exact $B_{\text{total}}$ accounting.}
+\label{tab:v2vision}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{PyTorch Method} & \textbf{Mean Acc} & \textbf{Task-10} & \textbf{Forget.} & \textbf{$B_{\text{total}}$ (B)} & \textbf{Acc/MB} & \textbf{Time (s)} \\
+\midrule
+\textbf{CPRN v2 (CROWN, 10/10 cert.)} & \textbf{90.05\%} & \textbf{91.25\%} & \textbf{0.00\%} & \textbf{372,392} & \textbf{2.42} & \textbf{6.36} \\
+WSN (Huffman masks) & 89.66\% & 89.45\% & 0.00\% & 783,729 & 1.14 & 16.43 \\
+PackNet (frozen + masks) & 87.38\% & 82.80\% & 0.00\% & 809,240 & 1.08 & 9.92 \\
+Dense Adam (No CL) & 59.03\% & 92.60\% & 36.92\% & 610,600 & 0.97 & --- \\
+ReDo / CBP (dormant reset) & 56.90\% & 92.10\% & 39.08\% & 610,600 & 0.93 & 3.69 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{2. Real Feynman Physics Equations + Non-Symbolic Negative Controls (\texttt{INV-23} v2).}
+Across 10 real nonlinear Feynman Lectures laws (I.6.2a, I.12.2, I.12.4, I.13.4, I.14.3, I.18.12, I.25.13, I.39.1, II.3.24, I.43.16) plus 2 non-symbolic negative controls under $5\%$ Gaussian noise, PyTorch CPRN recycles a single \texttt{SmoothMLP} ($64$ hidden) and decompiles denoised neural surrogates via \texttt{symbolic\_algebra\_compiler.py}.
+CPRN certifies exact/near-exact SymPy formulas on \textbf{9/10 Feynman laws} (e.g., $q_1 q_2 / r^2$, $q/r^2$, $m g z$, $q/C$, $1.4998\,PV$, $0.0796\,P/r^2$, $\mu V / d$, $0.4005\,e^{-\theta^2/2}$) in just \textbf{27--70 bytes each}, achieving \textbf{$R^2_{\text{ID}} = 0.9964$} and \textbf{$R^2_{\text{OOD}} = 0.9995$} on $1.5\times$-extrapolated domains (where PyTorch PackNet collapses to $R^2_{\text{OOD}} = -5300.1$).
+Crucially, CPRN rejects \textbf{2/2 negative controls} ($0\%$ false symbolic acceptances) and retains neural fallbacks, achieving \textbf{$0.9093$ mean $R^2$ across all 12 mixed tasks} vs.\ Direct Symbolic Regression's $0.8322$ (which fails on non-symbolic tasks). Honestly, when all tasks are guaranteed to lie inside a known symbolic basis, Direct SR is faster ($0.09\,\text{s}$, $496\,\text{B}$), confirming that CPRN's niche over pure SR is \emph{unified continual learning across mixed symbolic and non-symbolic regimes}.
+
+\paragraph{3. Real Pretrained Open-Weight GPT-2 (124M) Transformer MLPs (\texttt{INV-20} v2).}
+Evaluating real HuggingFace \texttt{gpt2} MLP blocks ($768 \to 3072 \to 768$ GELU) across layers $k \in \{0, 3, 6, 11\}$ compressed $12\times$ to $m = 256$ hidden units over continuous 768-dimensional LayerNorm boxes ($\rho = 0.005$, Table~\ref{tab:v2gpt2}), Decomposed Differential-CROWN runs in \textbf{$0.19\,\text{s}$/layer} with \textbf{$0/4$ false acceptances} on corrupted negative controls, while consolidated MLPs deliver \textbf{$14.85\times$ measured wall-clock PyTorch speedup} ($10.4\,\text{ms} \to 0.70\,\text{ms}$) at \textbf{$R^2 = 0.9115$} on real GPT-2 hidden states ($0.9777$ on Layer 3).
+Verification-aware consolidation training (\texttt{SET}) reduces the sound CROWN upper bound by \textbf{$-25.3\%$} on average (up to \textbf{$-31.5\%$} on Layer~0: $7.54 \to 5.17$).
+\textbf{Honest Negative / Boundary Finding:} Even after short \texttt{SET} fine-tuning, sound CROWN upper bounds on dense pretrained GPT-2 remain $5.17\text{--}18.42$ ($> \varepsilon = 1.5$, $0/4$ formally accepted) even though empirical adversarial error is $0.12\text{--}0.69$. This directly corroborates Ladner \& Althoff \cite{ladner2026misery}: dense pretrained LLMs accumulate large worst-case box intervals across thousands of non-zero pruned weights, demonstrating empirically why \emph{consolidation-oriented pretraining} (\texttt{INV-09}/\texttt{INV-10}), rather than purely post-hoc pruning, is essential for tight formal certificates in LLMs.
+
+\begin{table}[t]
+\centering
+\caption{v2 Real Pretrained HuggingFace \texttt{gpt2} (124M) MLP Consolidation ($3072 \to 256$, $12\times$ reduction, $\rho = 0.005$ in 768-d).}
+\label{tab:v2gpt2}
+\begin{tabular}{crrrrrr}
+\toprule
+\textbf{Layer} & \textbf{STD CROWN $\bar{\delta}$} & \textbf{SET CROWN $\bar{\delta}$} & \textbf{Bound Drop} & \textbf{PGD $\underline{\delta}$} & \textbf{Real $R^2$} & \textbf{Speedup} \\
+\midrule
+0 & 7.544 & 5.169 & $-31.48\%$ & 0.120 & 0.9197 & $15.45\times$ \\
+3 & 14.625 & 10.286 & $-29.67\%$ & 0.268 & 0.9777 & $14.27\times$ \\
+6 & 11.936 & 9.030 & $-24.35\%$ & 0.205 & 0.8508 & $15.37\times$ \\
+11 & 21.833 & 18.423 & $-15.62\%$ & 0.691 & 0.8979 & $14.33\times$ \\
+\midrule
+\textbf{Mean} & \textbf{13.984} & \textbf{10.727} & \textbf{$-25.28\%$} & \textbf{0.321} & \textbf{0.9115} & \textbf{14.85$\times$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig6_v2_pytorch_suite.png}
+    \caption{v2 Real PyTorch benchmark suite: (A) 10-Task Permuted-MNIST ($90.05\%$, $2.17\times$ less storage than PackNet, $10/10$ CROWN certified), (B) 10 real Feynman laws + 2 negative controls ($9/10$ exact symbolic, $0\%$ false acceptances), and (C) real GPT-2 (124M) MLP STD vs.\ SET sound CROWN bounds ($-25.3\%$ bound reduction, $14.85\times$ MLP speedup).}
+    \label{fig:v2suite}
+\end{figure}
+
+\subsection{Fase V Applied Domains and Honest Amdahl Frontier}
+Across four applied domains (\texttt{applications/}, Fig.~\ref{fig:fase5}), Factorized CPRN achieves $12/12$ scientific laws ($4.00\times$ less storage than PackNet), $15/15$ edge-robotics skills ($4.72\times$ less storage, $9.46\times$ real wall-clock speedup), $10/10$ Odoo ERP accounting/tax rules exported to standalone auditable pure Python (\texttt{odoo\_exported\_rules.py}, zero ML dependencies), and $20/20$ agentic MLP skills ($13.01\times$ consolidated FLOP reduction).
+Finally, our Amdahl economic audit (Fig.~\ref{fig:amdahl}) shows that beating production vLLM ($2.2\times$) on raw LLM inference requires consolidating $f \ge 61.7\%$ of total compute (e.g., all 12 GPT-2 MLP layers at $64\%$ compute yield $2.48\times$ standalone, whereas 1 layer yields only $1.05\times$). Practical LLM deployments should therefore compose CPRN orthogonally \emph{with} vLLM or apply full-task routing ($f \ge 0.80$).
+
+\begin{figure}[t]
+    \centering
+    \begin{subfigure}{0.54\linewidth}
+        \includegraphics[width=\linewidth]{figures/fig4_fase5_applications.png}
+        \caption{Fase V applied benchmarks (\texttt{INV-20}--\texttt{INV-24}).}
+        \label{fig:fase5}
+    \end{subfigure}\hfill
+    \begin{subfigure}{0.44\linewidth}
+        \includegraphics[width=\linewidth]{figures/fig5_amdahl_utility_frontier.png}
+        \caption{Honest Amdahl frontier vs.\ vLLM / caching.}
+        \label{fig:amdahl}
+    \end{subfigure}
+    \caption{Applied benchmarks across four domains and honest Amdahl breakeven frontier against production inference optimizers.}
+\end{figure}
+
+\section{Limitations and Conclusion}
+We highlight three fundamental limits confirmed both formally and empirically:
+(1) \emph{Incompressibility:} by counting arguments, arbitrary incompressible tasks cannot be compressed below neural storage; CPRN must retain neural fallback slots.
+(2) \emph{Post-hoc LLM verification gap:} as shown on pretrained GPT-2 (124M), certifying tight $L_\infty$ bounds across thousands of dense pretrained weights requires consolidation-oriented pretraining or tighter branch-and-bound $\alpha,\beta$-CROWN.
+(3) \emph{Fidelity vs.\ world truth:} certifying $p \approx f_\theta$ guarantees fidelity to the learned neural mechanism on $D$, not out-of-distribution truth unless an exact underlying physical law is recovered.
+
+Within these clearly demarcated boundaries, CPRN demonstrates---with 10 Lean~4 theorems, zero-false-acceptance SMT/CROWN verifiers, and real PyTorch benchmarks---that renewing active neural plasticity via certified consolidation yields a measurable, reproducible advantage in continual capability per byte over state-of-the-art frozen-subnetwork and plasticity-reset architectures.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

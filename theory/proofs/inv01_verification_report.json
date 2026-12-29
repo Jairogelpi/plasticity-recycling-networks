@@ -1,0 +1,44 @@
+{
+  "inv": "INV-01",
+  "all_verified": true,
+  "proofs": [
+    {
+      "theorem": "Theorem 1 (Consolidation Dividend)",
+      "status": "PROVED_SYMBOLICALLY",
+      "slope": "-b_call + b_head - b_prog/r",
+      "asymptotic_ratio": "b_head/(b_call + b_prog/r)",
+      "crossover_T_star": "r*(-B_core - B_enc + B_mask + B_shared)/(b_call*r - b_head*r + b_prog)",
+      "inv00_calibrated_ratio_r1": 5.864
+    },
+    {
+      "theorem": "Theorem 2 (Incompressible Counterexample)",
+      "status": "COUNTEREXAMPLE_VERIFIED_Z3",
+      "b_prog": "600",
+      "B_packnet_T100": "55440",
+      "B_cprn_T100": "63424"
+    },
+    {
+      "theorem": "Theorem 3 (Exact Slot-Isolated Causal Non-Interference)",
+      "status": "PROVED_UNSAT_Z3",
+      "delta_g": 0.0
+    },
+    {
+      "theorem": "Theorem 4 (Siamese Weak-Coupling Bound)",
+      "status": "PROVED_UNSAT_Z3"
+    },
+    {
+      "theorem": "Proposition 5 (Dense Superposition Failure Counterexample)",
+      "status": "COUNTEREXAMPLE_VERIFIED_Z3",
+      "witness_x": "-1/2",
+      "y2_before": "0",
+      "y2_after": "1"
+    },
+    {
+      "theorem": "Theorem 6 (Plasticity Conservation vs PackNet Decay)",
+      "status": "PROVED_SYMBOLICALLY",
+      "packnet_limit_free_frac": 0,
+      "packnet_free_frac_at_T20_q022": 0.00695,
+      "cprn_free_slots_after_certified_recycle": "constant = K_slots"
+    }
+  ]
+}

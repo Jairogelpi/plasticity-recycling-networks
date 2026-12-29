@@ -1,0 +1,30 @@
+{
+  "inv": "INV-20_21_OpenWeight_MLP_and_Agent_Skills",
+  "skills_solved": 20,
+  "mean_r2_after_wipe": 0.9898,
+  "composed_skills": 5,
+  "recycled_skills": 15,
+  "max_certified_bound": 0.08118,
+  "total_bytes": 5739,
+  "measured_consolidated_flops_speedup": 13.01,
+  "honest_amdahl_vs_vllm_2p2x": {
+    "general_chat_f040": {
+      "f": 0.4,
+      "cprn_speedup_over_base": 1.513,
+      "net_ratio_vs_vllm_2p2x": 0.688,
+      "beats_vllm_on_compute": false
+    },
+    "mixed_agent_f065": {
+      "f": 0.65,
+      "cprn_speedup_over_base": 2.326,
+      "net_ratio_vs_vllm_2p2x": 1.057,
+      "beats_vllm_on_compute": true
+    },
+    "structured_tool_agent_f085": {
+      "f": 0.85,
+      "cprn_speedup_over_base": 4.076,
+      "net_ratio_vs_vllm_2p2x": 1.853,
+      "beats_vllm_on_compute": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+name = "cprn"
+defaultTargets = ["CPRN", "cprncheck"]
+
+[[lean_lib]]
+name = "CPRN"
+
+[[lean_exe]]
+name = "cprncheck"
+root = "Main"

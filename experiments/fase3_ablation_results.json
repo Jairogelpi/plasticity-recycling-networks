@@ -1,0 +1,49 @@
+{
+  "experiment": "Fase3_Ablation_INV09_to_INV12",
+  "seed": 42,
+  "n_tasks": 20,
+  "variants": [
+    {
+      "variant": "CPRN_Full_RegON_RecycleON",
+      "tasks_solved_final_r2_ge_080": 20,
+      "mean_final_r2_over_learned": 0.9883,
+      "mean_final_r2_all20": 0.9883,
+      "consolidated_and_recycled": 20,
+      "capacity_exhausted": 0,
+      "mean_program_bytes": 345.2,
+      "mean_active_terms": 8.05,
+      "registry_bytes": 6905,
+      "total_bytes": 9769,
+      "max_forgetting_after_full_core_wipe": 0.0,
+      "verification_seconds": 7.2342
+    },
+    {
+      "variant": "CPRN_NoReg_RegOFF_RecycleON",
+      "tasks_solved_final_r2_ge_080": 20,
+      "mean_final_r2_over_learned": 0.9861,
+      "mean_final_r2_all20": 0.9861,
+      "consolidated_and_recycled": 20,
+      "capacity_exhausted": 0,
+      "mean_program_bytes": 511.7,
+      "mean_active_terms": 11.85,
+      "registry_bytes": 10234,
+      "total_bytes": 13098,
+      "max_forgetting_after_full_core_wipe": 0.0,
+      "verification_seconds": 11.4082
+    },
+    {
+      "variant": "CPRN_NoRecycle_RegON_RecycleOFF",
+      "tasks_solved_final_r2_ge_080": 4,
+      "mean_final_r2_over_learned": 0.9947,
+      "mean_final_r2_all20": -0.6011,
+      "consolidated_and_recycled": 0,
+      "capacity_exhausted": 16,
+      "mean_program_bytes": 0.0,
+      "mean_active_terms": 0.0,
+      "registry_bytes": 0,
+      "total_bytes": 2736,
+      "max_forgetting_after_full_core_wipe": 0.0,
+      "verification_seconds": 0.0
+    }
+  ]
+}

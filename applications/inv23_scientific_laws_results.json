@@ -1,0 +1,116 @@
+{
+  "inv": "INV-23_Scientific_Law_Discovery",
+  "n_laws": 12,
+  "cprn": {
+    "laws_solved_r2_ge_085": 12,
+    "mean_final_r2_after_wipe": 0.9901,
+    "composed_laws": 4,
+    "total_bytes": 1526,
+    "train_steps": 1920,
+    "elapsed_seconds": 0.999
+  },
+  "packnet": {
+    "laws_solved_r2_ge_085": 12,
+    "mean_final_r2": 0.9631,
+    "total_bytes": 6096
+  },
+  "direct_symbolic_raw": {
+    "laws_solved_r2_ge_085": 9,
+    "mean_final_r2": 0.9179,
+    "total_bytes": 528
+  },
+  "per_law": [
+    {
+      "law": "1_Diode_Threshold_IV",
+      "mode": "consolidated_recycled",
+      "r2": 0.9982,
+      "bytes": 51,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "2_Elastic_Deadzone_Hooke",
+      "mode": "consolidated_recycled",
+      "r2": 0.9987,
+      "bytes": 66,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "3_Kinetic_Piecewise_Energy",
+      "mode": "consolidated_recycled",
+      "r2": 0.9695,
+      "bytes": 104,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "4_Thermal_Cooling_Rectified",
+      "mode": "consolidated_recycled",
+      "r2": 0.9994,
+      "bytes": 62,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "5_Michaelis_Menten_Saturation",
+      "mode": "consolidated_recycled",
+      "r2": 0.9936,
+      "bytes": 54,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "6_Drag_Threshold_Force",
+      "mode": "consolidated_recycled",
+      "r2": 0.9963,
+      "bytes": 101,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "7_Bilinear_Flux_Coupling",
+      "mode": "consolidated_recycled",
+      "r2": 0.999,
+      "bytes": 91,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "8_Friction_Coulomb_Clamp",
+      "mode": "consolidated_recycled",
+      "r2": 0.9898,
+      "bytes": 65,
+      "steps": 240,
+      "cert": "ACCEPTED"
+    },
+    {
+      "law": "9_Composite_ElectroThermal",
+      "mode": "composed",
+      "r2": 0.9994,
+      "bytes": 27,
+      "steps": 0
+    },
+    {
+      "law": "10_Composite_Mechanical_Total",
+      "mode": "composed",
+      "r2": 0.9984,
+      "bytes": 32,
+      "steps": 0
+    },
+    {
+      "law": "11_Composite_Biochem_Transport",
+      "mode": "composed",
+      "r2": 0.9961,
+      "bytes": 27,
+      "steps": 0
+    },
+    {
+      "law": "12_Composite_Coupled_System",
+      "mode": "composed",
+      "r2": 0.9426,
+      "bytes": 28,
+      "steps": 0
+    }
+  ]
+}

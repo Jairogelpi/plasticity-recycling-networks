@@ -1,0 +1,197 @@
+{
+  "benchmark": "v2_feynman_srbench_pytorch",
+  "n_feynman_laws": 10,
+  "n_negative_controls": 2,
+  "noise_relative_std": 0.05,
+  "methods": {
+    "CPRN_PyTorch_Symbolic": {
+      "feynman_certified_symbolic_count": "9/10",
+      "negative_control_rejection": "2/2",
+      "false_symbolic_acceptance_rate": 0.0,
+      "mean_r2_in_dist_feynman10": 0.99639,
+      "mean_r2_ood_extrap_feynman10": 0.68028,
+      "mean_r2_in_dist_all12": 0.90929,
+      "B_total_bytes": 45532,
+      "symbolic_registry_only_bytes": 9300,
+      "elapsed_seconds": 13.86,
+      "inference_speedup_vs_mlp": 2.27
+    },
+    "Direct_Symbolic_Regression_NoDenoise": {
+      "mean_r2_in_dist_feynman10": 0.99685,
+      "mean_r2_ood_extrap_feynman10": 0.99924,
+      "mean_r2_in_dist_all12": 0.83217,
+      "B_total_bytes": 496,
+      "elapsed_seconds": 0.09
+    },
+    "PackNet_PyTorch": {
+      "mean_r2_in_dist_feynman10": -9.81913,
+      "mean_r2_ood_extrap_feynman10": -5300.13664,
+      "mean_r2_in_dist_all12": -8.16239,
+      "B_total_bytes": 94341,
+      "elapsed_seconds": 9.45
+    },
+    "Dense_MLP_Sequential_PyTorch": {
+      "mean_r2_in_dist_all12": -329.69263,
+      "B_total_bytes": 17924
+    }
+  },
+  "cprn_per_law_details": [
+    {
+      "feynman_id": "I.6.2a",
+      "name": "Gaussian_Prob",
+      "true_formula": "exp(-theta^2/2)/sqrt(2*pi)",
+      "is_symbolic_target": true,
+      "recovered_formula": "0.4005*exp(-theta**2/2)",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 0.99992,
+      "r2_ood_extrap": 0.99998,
+      "program_bytes": 47,
+      "certified_max_err": 0.030931
+    },
+    {
+      "feynman_id": "I.12.2",
+      "name": "Coulomb_Force",
+      "true_formula": "q1*q2/r^2",
+      "is_symbolic_target": true,
+      "recovered_formula": "q1*q2/r**2",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 34,
+      "certified_max_err": 0.369617
+    },
+    {
+      "feynman_id": "I.12.4",
+      "name": "Electric_Field",
+      "true_formula": "q/r^2",
+      "is_symbolic_target": true,
+      "recovered_formula": "q/r**2",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 30,
+      "certified_max_err": 0.074696
+    },
+    {
+      "feynman_id": "I.13.4",
+      "name": "Kinetic_2D",
+      "true_formula": "0.5*m*(vx^2 + vy^2)",
+      "is_symbolic_target": true,
+      "recovered_formula": "m*vx*vy + 0.085*m*vx/vy**2 + 0.0928*m*vy/vx**2",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 0.96751,
+      "r2_ood_extrap": 0.99567,
+      "program_bytes": 70,
+      "certified_max_err": 0.795369
+    },
+    {
+      "feynman_id": "I.14.3",
+      "name": "Grav_Potential",
+      "true_formula": "m*g*z",
+      "is_symbolic_target": true,
+      "recovered_formula": "g*m*z",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 29,
+      "certified_max_err": 0.480103
+    },
+    {
+      "feynman_id": "I.18.12",
+      "name": "Torque",
+      "true_formula": "r*F*sin(theta)",
+      "is_symbolic_target": true,
+      "recovered_formula": "F*r*sin(theta) + 0.0236*cos(r)/F**2",
+      "status": "REJECTED",
+      "execution_mode": "NEURAL_FALLBACK",
+      "r2_in_dist": 0.99648,
+      "r2_ood_extrap": -2.19287,
+      "program_bytes": 8962,
+      "certified_max_err": 0.644161
+    },
+    {
+      "feynman_id": "I.25.13",
+      "name": "Capacitor_Volt",
+      "true_formula": "q/C",
+      "is_symbolic_target": true,
+      "recovered_formula": "q/C",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 27,
+      "certified_max_err": 0.101516
+    },
+    {
+      "feynman_id": "I.39.1",
+      "name": "Ideal_Gas_E",
+      "true_formula": "1.5*P*V",
+      "is_symbolic_target": true,
+      "recovered_formula": "1.4998*P*V",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 34,
+      "certified_max_err": 0.245705
+    },
+    {
+      "feynman_id": "II.3.24",
+      "name": "Flux_InverseSq",
+      "true_formula": "P/(4*pi*r^2)",
+      "is_symbolic_target": true,
+      "recovered_formula": "0.0796*P/r**2",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 37,
+      "certified_max_err": 0.040833
+    },
+    {
+      "feynman_id": "I.43.16",
+      "name": "Drift_Velocity",
+      "true_formula": "mu*V/d",
+      "is_symbolic_target": true,
+      "recovered_formula": "V*mu/d",
+      "status": "ACCEPTED",
+      "execution_mode": "SYMBOLIC_CERTIFIED",
+      "r2_in_dist": 1.0,
+      "r2_ood_extrap": 1.0,
+      "program_bytes": 30,
+      "certified_max_err": 0.286941
+    },
+    {
+      "feynman_id": "NEG-1",
+      "name": "NegCtrl_HighFreq",
+      "true_formula": "sin(7.5*x0*x1)+0.6*|x0-1.5|",
+      "is_symbolic_target": false,
+      "recovered_formula": "0.0375*exp(x0) + 0.0707*x1/x0**2",
+      "status": "REJECTED",
+      "execution_mode": "NEURAL_FALLBACK",
+      "r2_in_dist": 0.08424,
+      "r2_ood_extrap": -0.43862,
+      "program_bytes": 8962,
+      "certified_max_err": 2.049914
+    },
+    {
+      "feynman_id": "NEG-2",
+      "name": "NegCtrl_Piecewise",
+      "true_formula": "piecewise_highfreq",
+      "is_symbolic_target": false,
+      "recovered_formula": "(1.8316*x1**2*x2 - 0.714*sin(x0) + cos(x0))/(4*x1**2)",
+      "status": "REJECTED",
+      "execution_mode": "NEURAL_FALLBACK",
+      "r2_in_dist": 0.8633,
+      "r2_ood_extrap": -8.42997,
+      "program_bytes": 8962,
+      "certified_max_err": 1.6654
+    }
+  ],
+  "total_wall_seconds": 29.3
+}

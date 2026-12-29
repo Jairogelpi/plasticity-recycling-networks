@@ -1,0 +1,81 @@
+{
+  "inv": "INV-24_Odoo_Auditable_Automation",
+  "n_rules": 10,
+  "rules_certified": 10,
+  "mean_r2": 0.9941,
+  "exported_module": "odoo_exported_rules.py",
+  "exported_python_max_diff": 4.8e-07,
+  "total_bytes": 1523,
+  "rules": [
+    {
+      "rule": "odoo_volume_discount",
+      "mode": "consolidated_recycled",
+      "r2": 0.9943,
+      "bytes": 74,
+      "cert_bound": 0.050164
+    },
+    {
+      "rule": "odoo_vip_tier_rebate",
+      "mode": "consolidated_recycled",
+      "r2": 0.9977,
+      "bytes": 78,
+      "cert_bound": 0.05679
+    },
+    {
+      "rule": "odoo_late_payment_risk",
+      "mode": "consolidated_recycled",
+      "r2": 0.9888,
+      "bytes": 104,
+      "cert_bound": 0.062717
+    },
+    {
+      "rule": "odoo_reorder_urgency",
+      "mode": "consolidated_recycled",
+      "r2": 0.9984,
+      "bytes": 114,
+      "cert_bound": 0.03397
+    },
+    {
+      "rule": "odoo_shipping_surcharge",
+      "mode": "consolidated_recycled",
+      "r2": 0.9954,
+      "bytes": 92,
+      "cert_bound": 0.032727
+    },
+    {
+      "rule": "odoo_margin_floor_guard",
+      "mode": "consolidated_recycled",
+      "r2": 0.9978,
+      "bytes": 49,
+      "cert_bound": 0.04166
+    },
+    {
+      "rule": "odoo_credit_limit_score",
+      "mode": "consolidated_recycled",
+      "r2": 0.9968,
+      "bytes": 112,
+      "cert_bound": 0.042438
+    },
+    {
+      "rule": "odoo_seasonal_promo",
+      "mode": "consolidated_recycled",
+      "r2": 0.9981,
+      "bytes": 38,
+      "cert_bound": 0.005028
+    },
+    {
+      "rule": "odoo_composite_net_discount",
+      "mode": "composed",
+      "r2": 0.9984,
+      "bytes": 28,
+      "cert_bound": 0.072076
+    },
+    {
+      "rule": "odoo_composite_fulfillment_priority",
+      "mode": "composed",
+      "r2": 0.9752,
+      "bytes": 32,
+      "cert_bound": 0.052081
+    }
+  ]
+}

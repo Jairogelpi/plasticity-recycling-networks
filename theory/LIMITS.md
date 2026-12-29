@@ -1,0 +1,65 @@
+# Límites Matemáticos y Tecnológicos que Debemos Aceptar
+
+Este documento registra los límites fundamentales conocidos desde el día cero (`INV-01` deberá formalizar y acotar cada uno en `theory/proofs/`).
+
+---
+
+## 1. Límite de conteo e incompresibilidad (imposibilidad de capacidad infinita)
+
+- **Hecho demostrado (teorema de conteo, `Counting.lean` en `neural-decompilation-lab`):** en ningún lenguaje de programación puede toda red neuronal admitir un programa corto equivalente. Por el principio del palomar / complejidad de Kolmogorov, con un presupuesto total finito $B_{\text{total}}$ solo pueden representarse a lo sumo $2^{B_{\text{total}}}$ funciones distintas.
+- **Implicación para CPRN:** el reciclaje de plasticidad **no crea memoria de la nada**. Solo puede ampliar el número de tareas resueltas cuando:
+  1. Las tareas pertenecen a una familia estructurada y compresible (descripción simbólica mucho menor que los pesos neuronales necesarios para descubrirla por gradiente), y/o
+  2. Las tareas comparten sub-mecanismos reutilizables composicionalmente.
+- **Cuándo fallará CPRN por teorema:** en tareas aleatorias, memorización de hechos arbitrarios sin estructura o mapeos de alta entropía sin regularidades compartidas.
+
+---
+
+## 2. Barrera de superposición y enredo causal
+
+- **Problema:** en redes neuronales densas estándar, las características se representan en **superposición** (polisementicidad) y varios mecanismos comparten los mismos pesos y subespacios lineales.
+- **Implicación para CPRN:** retirar un subconjunto de neuronas tras extraer un único mecanismo rompería otros mecanismos no consolidados que comparten esos pesos.
+- **Evidencia previa:** tanto en `neural-decompilation-lab` (`INV-06`, `MOVED.md`) como en `arXiv:2609.15533v1` (Ladner & Althoff, sep 2026), los modelos densos entrenados de forma estándar ofrecen cotas formales muy holgadas o frágiles.
+- **Consecuencia de diseño:** el reciclaje seguro exige **modularidad estructural o aislamiento de interfaces** en el núcleo plástico (`INV-09`) y verificación explícita de **no interferencia causal** (`INV-04`), aceptando que la parte no separable permanecerá en formato neuronal.
+
+---
+
+## 3. Compromiso entre verificabilidad y precisión
+
+- **Evidencia previa en NDL (`INV-06`):** forzar el cierre de un bucle recurrente de una GRU mediante una penalización ingenua en la pérdida deterioró la pérdida del modelo en `0.41 nats`.
+- **Evidencia reciente (`arXiv:2609.15533v1`, sep 2026):** el entrenamiento consciente de verificación (*verification-aware training*) logra estrechar drásticamente las cotas formales de redes de reemplazo, pero sigue existiendo una frontera de Pareto entre expresividad, precisión y estrechez de la cota certificable.
+- **Implicación:** `INV-10` debe caracterizar esa frontera de Pareto y nunca ocultar degradaciones en $\mathcal{L}_{\text{tarea}}$.
+
+---
+
+## 4. Techo de la Ley de Amdahl y costes ocultos de consolidación
+
+Si una fracción $f \in [0, 1]$ del tiempo de ejecución es consolidable con una aceleración $S > 1$ en los mecanismos consolidados, la aceleración global máxima (incluso con coste cero de enrutamiento y verificación) está acotada por:
+
+$$S_{\text{global}} = \frac{1}{(1 - f) + f / S}$$
+
+| Fracción consolidable $f$ | Aceleración en consolidado $S$ | Aceleración global teórica máx. | Tiempo ahorrado máx. |
+|---:|---:|---:|---:|
+| 20% | $10\times$ | $1.22\times$ | 18.0% |
+| 50% | $10\times$ | $1.82\times$ | 45.0% |
+| 80% | $10\times$ | $3.57\times$ | 72.0% |
+| 90% | $10\times$ | $5.26\times$ | 81.0% |
+
+En la práctica, hay que restar además el coste de:
+- Enrutamiento dinámico (`Knowledge Router`),
+- Descubrimiento + compilación + verificación formal amortizados (`Economic Controller`),
+- Comparación contra sistemas ya altamente optimizados (caché de prefijos/entradas en APIs LLM, decodificación especulativa y KV-cache optimizada en vLLM).
+
+---
+
+## 5. Fidelidad a la red $\neq$ Verdad respecto al mundo real
+
+Certificar que $\sup_{x \in D} d(f_\theta(x), p(x)) \le \varepsilon$ demuestra únicamente que el programa $p$ reproduce fielmente lo que la red $N_\theta$ calcula dentro de $D$.
+- Si $N_\theta$ aprendió un atajo espurio (*shortcut*) o un sesgo de datos, $p$ heredará y congelará ese atajo con $100\%$ de fidelidad.
+- Fuera del dominio certificado $D$, el certificado **no** ofrece garantía alguna; por eso el `Knowledge Router` debe devolver el control a $N_\theta$ (o marcar incertidumbre) cuando $x \notin D$.
+
+---
+
+## 6. Coste computacional de la verificación formal
+
+La verificación formal completa de redes neuronales generales (SMT, *Branch-and-Bound*, alcanzabilidad) es NP-difícil en el peor caso respecto al tamaño de la red.
+- **Implicación:** CPRN **no** puede depender de verificar monolíticamente redes masivas enteras. Debe basarse en **descomposición modular y verificación local por mecanismo/interfaz** (en la línea de `Cascade.lean` en NDL y las garantías locales de circuitos de `arXiv:2602.16823v1`), apoyada en un `Economic Controller` que aborte intentos cuyo coste de verificación no compense.
