@@ -89,6 +89,8 @@ class CPRNvLLMBlockHook(nn.Module):
     ) -> tuple[torch.Tensor, tuple[torch.Tensor, torch.Tensor]]:
         B, T, D = x.shape
         p = self.prog
+        if x.dtype != p.ln1_w.dtype:
+            x = x.to(p.ln1_w.dtype)
 
         # Pre-LN1 + Consolidated Multi-Head Attention with SDPA (FlashAttention) + KV-Cache!
         h1 = F.layer_norm(x, (D,), p.ln1_w, p.ln1_b)
@@ -156,7 +158,7 @@ class KVCachedSDPAEngine(nn.Module):
         for layer in self.layers:
             x, kv = layer(x, kv_cache=None)
             kv_caches.append(kv)
-        logits = self.lm_head(self.ln_f(x[:, -1:, :]))
+        logits = self.lm_head(self.ln_f(x[:, -1:, :].to(self.ln_f.weight.dtype)))
         next_tok = logits.argmax(dim=-1)
         generated = [next_tok]
 
@@ -173,7 +175,7 @@ class KVCachedSDPAEngine(nn.Module):
             x = self.tok_emb(cur_tok) + self.pos_emb(pos_t)
             for l_idx, layer in enumerate(self.layers):
                 x, kv_caches[l_idx] = layer(x, kv_cache=kv_caches[l_idx])
-            logits = self.lm_head(self.ln_f(x))
+            logits = self.lm_head(self.ln_f(x.to(self.ln_f.weight.dtype)))
             cur_tok = logits.argmax(dim=-1)
             generated.append(cur_tok)
 

@@ -170,24 +170,28 @@ class ScalableFullCPRNLM(nn.Module):
         return self.lm_head(self.ln_f(x))
 
     def to_full_kv_engine(self, dtype: torch.dtype) -> KVCachedSDPAEngine:
+        import copy
         hooks = []
         for k, blk in enumerate(self.blocks):
             prog = CPRNFullLayerProgram(
                 layer_idx=k, d_model=self.d_model, n_heads=self.n_heads, d_head=self.d_head, d_ff=self.d_ff,
-                WQ=blk.q_proj.weight.detach().to(dtype), bQ=blk.q_proj.bias.detach().to(dtype),
-                WK=blk.k_proj.weight.detach().to(dtype), bK=blk.k_proj.bias.detach().to(dtype),
-                WV=blk.v_proj.weight.detach().to(dtype), bV=blk.v_proj.bias.detach().to(dtype),
-                WO=blk.o_proj.weight.detach().to(dtype), bO=blk.o_proj.bias.detach().to(dtype),
-                W1=blk.fc1.weight.detach().to(dtype), b1=blk.fc1.bias.detach().to(dtype),
-                W2=blk.fc2.weight.detach().to(dtype), b2=blk.fc2.bias.detach().to(dtype),
-                ln1_w=blk.ln1.weight.detach().to(dtype), ln1_b=blk.ln1.bias.detach().to(dtype),
-                ln2_w=blk.ln2.weight.detach().to(dtype), ln2_b=blk.ln2.bias.detach().to(dtype),
+                WQ=blk.q_proj.weight.detach().clone().to(dtype), bQ=blk.q_proj.bias.detach().clone().to(dtype),
+                WK=blk.k_proj.weight.detach().clone().to(dtype), bK=blk.k_proj.bias.detach().clone().to(dtype),
+                WV=blk.v_proj.weight.detach().clone().to(dtype), bV=blk.v_proj.bias.detach().clone().to(dtype),
+                WO=blk.o_proj.weight.detach().clone().to(dtype), bO=blk.o_proj.bias.detach().clone().to(dtype),
+                W1=blk.fc1.weight.detach().clone().to(dtype), b1=blk.fc1.bias.detach().clone().to(dtype),
+                W2=blk.fc2.weight.detach().clone().to(dtype), b2=blk.fc2.bias.detach().clone().to(dtype),
+                ln1_w=blk.ln1.weight.detach().clone().to(dtype), ln1_b=blk.ln1.bias.detach().clone().to(dtype),
+                ln2_w=blk.ln2.weight.detach().clone().to(dtype), ln2_b=blk.ln2.bias.detach().clone().to(dtype),
                 serialized_bytes=0, attn_cert_upper=0.0, mlp_cert_upper=0.0, attn_status="BASE", mlp_status="BASE",
             )
             hooks.append(CPRNvLLMBlockHook(prog))
-        return KVCachedSDPAEngine(
-            self.tok_emb.to(dtype), self.pos_emb.to(dtype), self.ln_f.to(dtype), self.lm_head.to(dtype), hooks
-        )
+        tok_e = copy.deepcopy(self.tok_emb).to(dtype)
+        pos_e = copy.deepcopy(self.pos_emb).to(dtype)
+        ln_f = copy.deepcopy(self.ln_f).to(dtype)
+        lm_h = nn.Linear(self.d_model, tok_e.num_embeddings, bias=False).to(device=tok_e.weight.device, dtype=dtype)
+        lm_h.weight = tok_e.weight
+        return KVCachedSDPAEngine(tok_e, pos_e, ln_f, lm_h, hooks)
 
 
 def quantize_int8(arr: np.ndarray) -> tuple[np.ndarray, float]:
@@ -206,7 +210,7 @@ def eval_engine_ppl(engine: KVCachedSDPAEngine, val_seqs: torch.Tensor, device: 
         x = engine.tok_emb(x_ids) + engine.pos_emb(pos)
         for layer in engine.layers:
             x, _ = layer(x, kv_cache=None)
-        logits = engine.lm_head(engine.ln_f(x)).float()
+        logits = engine.lm_head(engine.ln_f(x.to(engine.ln_f.weight.dtype))).float()
         loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y_ids.reshape(-1), reduction="sum")
         total_loss += float(loss.item())
         total_toks += y_ids.numel()
@@ -404,6 +408,13 @@ def main() -> None:
     init_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
     # 1. Native Full-Layer CPRN
+    import copy
+    shared_tok_e = copy.deepcopy(model.tok_emb).to(infer_dtype)
+    shared_pos_e = copy.deepcopy(model.pos_emb).to(infer_dtype)
+    shared_ln_f = copy.deepcopy(model.ln_f).to(infer_dtype)
+    shared_lm_h = nn.Linear(cfg["d_model"], cfg["vocab_size"], bias=False).to(device=device, dtype=infer_dtype)
+    shared_lm_h.weight = shared_tok_e.weight
+
     cprn_engines, cprn_certs, cprn_prog_b, cprn_neg_fa = [], [], 0, 0
     for d_i, d_name in enumerate(domain_names):
         tr, va = domains[d_name]
@@ -417,8 +428,7 @@ def main() -> None:
         print(f"\n[CPRN] Training full {cfg['n_layers']} layers on {d_name} ({args.steps} steps)...")
         train_domain_amp(model, tr, device, steps=args.steps, batch_size=args.batch_size, lr=2e-3, keep_heads=cfg["keep_heads"], keep_mlp=cfg["keep_mlp"])
         progs, l_certs, pb, nfa = compile_and_certify_gpu_model(model, va, device, infer_dtype, cfg["keep_heads"], cfg["keep_mlp"], seed=1000 + d_i)
-        cprn_engines.append(KVCachedSDPAEngine(model.tok_emb.to(infer_dtype), model.pos_emb.to(infer_dtype), model.ln_f.to(infer_dtype), model.lm_head.to(infer_dtype), [CPRNvLLMBlockHook(p) for p in progs]))
-        model.float()  # keep master weights fp32 for AMP next domain
+        cprn_engines.append(KVCachedSDPAEngine(shared_tok_e, shared_pos_e, shared_ln_f, shared_lm_h, [CPRNvLLMBlockHook(p) for p in progs]))
         cprn_certs.append({"domain": d_name, "layers": l_certs})
         cprn_prog_b += pb
         cprn_neg_fa += nfa
