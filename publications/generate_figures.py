@@ -308,6 +308,63 @@ def make_fig6_v2_pytorch_suite() -> None:
     plt.close(fig)
 
 
+def make_fig7_v3_native_transformer() -> None:
+    d = load_json("experiments/v2_pytorch/v3_native_transformer_results.json")
+    fig, axes = plt.subplots(1, 3, figsize=(14.0, 4.2))
+
+    # Panel A: Per-layer CROWN upper bound STD Post-hoc vs Native CPRN (-91.79%)
+    std_c = d["std_posthoc_certificates"]
+    cprn_c = d["cprn_certificates_sample_task0"]["layers"]
+    layers = [f"L{r['layer']}" for r in std_c]
+    x = np.arange(len(layers))
+    w = 0.34
+    axes[0].bar(x - w / 2, [r["delta_upper_crown"] for r in std_c], width=w, color="#dc2626", label="STD Post-Hoc CROWN Upper")
+    axes[0].bar(x + w / 2, [r["delta_upper_crown"] for r in cprn_c], width=w, color="#0d6e6e", label="Native CPRN CROWN Upper (-91.8%)")
+    axes[0].axhline(0.25, color="#1b6ca8", ls="--", lw=1.6, label="Certification Contract ε = 0.25")
+    axes[0].set_xticks(x)
+    axes[0].set_xticklabels(layers)
+    axes[0].set_ylabel("Sound GELU CROWN Upper Bound (L_inf)")
+    axes[0].set_title("A. Native vs Post-Hoc Transformer CROWN (24/24 vs 2/4)")
+    axes[0].legend(fontsize=7.6)
+
+    # Panel B: Per-task accuracy across the 4 solved algorithmic tasks
+    t_show = ["SeqReverse", "PrefixSum_16", "AffineCipher", "Sort4"]
+    x2 = np.arange(len(t_show))
+    w2 = 0.26
+    m = d["methods"]
+    cprn_a = [m["Native_CPRN_Transformer"]["per_task_acc"][t] * 100 for t in t_show]
+    pack_a = [m["Frozen_MLP_Adapter_Transformer"]["per_task_acc"][t] * 100 for t in t_show]
+    std_a = [m["Standard_Sequential_Transformer_STD"]["per_task_acc"][t] * 100 for t in t_show]
+    axes[1].bar(x2 - w2, cprn_a, width=w2, color="#0d6e6e", label="Native CPRN (0% Forget, Wiped)")
+    axes[1].bar(x2, pack_a, width=w2, color="#d97706", label="Frozen MLP Adapters (3.79× MB)")
+    axes[1].bar(x2 + w2, std_a, width=w2, color="#dc2626", label="Standard Sequential (43.1% Forget)")
+    axes[1].set_xticks(x2)
+    axes[1].set_xticklabels(["Reverse", "PrefixSum", "Cipher", "Sort4"])
+    axes[1].set_ylim(0, 118)
+    axes[1].set_ylabel("Exact Token Accuracy (%)")
+    axes[1].set_title("B. 4-Layer Causal Transformer Continual Accuracy")
+    axes[1].legend(fontsize=7.5, loc="lower left")
+
+    # Panel C: Total Memory B_total (MB) & 6.85x MLP speedup
+    cats = ["Native CPRN\nTransformer\n(24/24 Cert.)", "Frozen MLP\nAdapters\n(Full 512d)", "Standard\nSequential\n(Forgets)"]
+    mbs = [
+        m["Native_CPRN_Transformer"]["B_total_bytes"] / 1e6,
+        m["Frozen_MLP_Adapter_Transformer"]["B_total_bytes"] / 1e6,
+        m["Standard_Sequential_Transformer_STD"]["B_total_bytes"] / 1e6,
+    ]
+    bars = axes[2].bar(cats, mbs, color=["#0d6e6e", "#d97706", "#dc2626"])
+    axes[2].set_ylim(0, 16.5)
+    axes[2].set_ylabel("Total Storage B_total (MB)")
+    axes[2].set_title("C. Total Memory (3.79× Less) & 6.85× MLP Speedup")
+    for b, mb in zip(bars, mbs):
+        axes[2].text(b.get_x() + b.get_width() / 2, mb + 0.35, f"{mb:.2f} MB", ha="center", fontweight="bold", fontsize=8.5)
+
+    fig.suptitle("v3-alpha Native Causal Transformer Pretraining (4 Layers, 806K Params, 512→64 GELU, 0/24 False Accepts)", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig7_v3_native_transformer.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -315,6 +372,7 @@ def main() -> None:
     make_fig4_fase5_applications()
     make_fig5_amdahl_frontier()
     make_fig6_v2_pytorch_suite()
+    make_fig7_v3_native_transformer()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

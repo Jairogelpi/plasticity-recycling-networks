@@ -1,0 +1,161 @@
+{
+  "benchmark": "v3_alpha_native_causal_transformer_pretraining",
+  "architecture": {
+    "n_layers": 4,
+    "d_model": 128,
+    "n_heads": 4,
+    "d_ff_active": 512,
+    "d_ff_compiled": 64,
+    "mlp_compression_x": 8.0,
+    "total_params": 805632,
+    "n_tasks": 6,
+    "task_names": [
+      "ModAdd_32",
+      "SeqReverse",
+      "PrefixSum_16",
+      "AffineCipher",
+      "NeighborXOR",
+      "Sort4"
+    ]
+  },
+  "methods": {
+    "Native_CPRN_Transformer": {
+      "mean_token_accuracy": 0.68,
+      "per_task_acc": {
+        "ModAdd_32": 0.0415,
+        "SeqReverse": 1.0,
+        "PrefixSum_16": 0.9995,
+        "AffineCipher": 1.0,
+        "NeighborXOR": 0.059,
+        "Sort4": 0.98
+      },
+      "forgetting": 0.0,
+      "crown_certified_blocks": "24/24",
+      "mean_crown_upper_bound": 0.02284,
+      "negative_control_false_accepts": "0/24",
+      "B_total_bytes": 3625920,
+      "B_programs_only_bytes": 402624,
+      "storage_savings_vs_frozen_mlp_x": 3.79,
+      "measured_mlp_speedup_x": 6.85,
+      "elapsed_seconds": 79.99
+    },
+    "Frozen_MLP_Adapter_Transformer": {
+      "mean_token_accuracy": 0.7034,
+      "per_task_acc": {
+        "ModAdd_32": 0.0905,
+        "SeqReverse": 1.0,
+        "PrefixSum_16": 1.0,
+        "AffineCipher": 1.0,
+        "NeighborXOR": 0.1485,
+        "Sort4": 0.9815
+      },
+      "forgetting": 0.0,
+      "B_total_bytes": 13759488,
+      "elapsed_seconds": 58.77
+    },
+    "Standard_Sequential_Transformer_STD": {
+      "mean_token_accuracy": 0.3322,
+      "per_task_acc": {
+        "ModAdd_32": 0.0275,
+        "SeqReverse": 0.6865,
+        "PrefixSum_16": 0.1745,
+        "AffineCipher": 0.089,
+        "NeighborXOR": 0.0475,
+        "Sort4": 0.968
+      },
+      "forgetting": 0.4313,
+      "posthoc_crown_certified_blocks": "2/4",
+      "posthoc_mean_crown_upper_bound": 0.27829,
+      "B_total_bytes": 3222528,
+      "elapsed_seconds": 59.38
+    }
+  },
+  "headline_finding": {
+    "native_vs_posthoc_crown_bound_reduction_pct": 91.79,
+    "std_posthoc_crown_upper": 0.27829,
+    "native_cprn_crown_upper": 0.02284,
+    "native_cprn_certified_rate": "24/24",
+    "std_posthoc_certified_rate": "2/4",
+    "measured_mlp_speedup_x": 6.85
+  },
+  "cprn_certificates_sample_task0": {
+    "task": "ModAdd_32",
+    "layers": [
+      {
+        "layer": 0,
+        "delta_lower_pgd": 0.023971,
+        "delta_upper_crown": 0.03106,
+        "status": "ACCEPTED",
+        "neg_ctrl_status": "REJECTED",
+        "bytes": 16776,
+        "verify_seconds": 0.02156
+      },
+      {
+        "layer": 1,
+        "delta_lower_pgd": 0.02301,
+        "delta_upper_crown": 0.027877,
+        "status": "ACCEPTED",
+        "neg_ctrl_status": "REJECTED",
+        "bytes": 16776,
+        "verify_seconds": 0.00763
+      },
+      {
+        "layer": 2,
+        "delta_lower_pgd": 0.00805,
+        "delta_upper_crown": 0.010342,
+        "status": "ACCEPTED",
+        "neg_ctrl_status": "REJECTED",
+        "bytes": 16776,
+        "verify_seconds": 0.00756
+      },
+      {
+        "layer": 3,
+        "delta_lower_pgd": 0.002855,
+        "delta_upper_crown": 0.003994,
+        "status": "ACCEPTED",
+        "neg_ctrl_status": "REJECTED",
+        "bytes": 16776,
+        "verify_seconds": 0.00756
+      }
+    ]
+  },
+  "std_posthoc_certificates": [
+    {
+      "layer": 0,
+      "delta_lower_pgd": 0.086894,
+      "delta_upper_crown": 0.299921,
+      "status": "REJECTED",
+      "neg_ctrl_status": "REJECTED",
+      "bytes": 16776,
+      "verify_seconds": 0.02842
+    },
+    {
+      "layer": 1,
+      "delta_lower_pgd": 0.136896,
+      "delta_upper_crown": 0.499356,
+      "status": "REJECTED",
+      "neg_ctrl_status": "REJECTED",
+      "bytes": 16776,
+      "verify_seconds": 0.00881
+    },
+    {
+      "layer": 2,
+      "delta_lower_pgd": 0.05003,
+      "delta_upper_crown": 0.159056,
+      "status": "ACCEPTED",
+      "neg_ctrl_status": "REJECTED",
+      "bytes": 16776,
+      "verify_seconds": 0.00896
+    },
+    {
+      "layer": 3,
+      "delta_lower_pgd": 0.057311,
+      "delta_upper_crown": 0.154838,
+      "status": "ACCEPTED",
+      "neg_ctrl_status": "REJECTED",
+      "bytes": 16776,
+      "verify_seconds": 0.00891
+    }
+  ],
+  "total_wall_seconds": 207.83
+}
