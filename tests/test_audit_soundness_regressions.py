@@ -118,3 +118,74 @@ def test_compositional_learner_rejects_high_r2_task_with_large_exception():
     composer = CompositionalLearner(max_callees=3, r2_threshold=0.95, max_residual_eps=0.08)
     result = composer.try_compose(task_id=1, x_train=x, y_train=y, registry=reg, eps_target=0.08)
     assert result is None, "CompositionalLearner falsely accepted a task with a 0.90 exception (> eps=0.08)!"
+
+
+def test_compositional_learner_forbids_universal_cert_on_narrow_bump_between_samples():
+    """
+    Reproduces the exact 2nd external audit counterexample (2026-12-30):
+    A target function with a narrow bump of height 1.00 strictly BETWEEN training samples
+    (R^2_train = 100%, sample error = 0.00, true error between samples = 1.00 >> eps = 0.35):
+    1. Finite-sample `try_compose` MUST NEVER return `status="ACCEPTED"` (`EMPIRICAL_ONLY`
+       with `certified_upper_bound=None`, and `None` when `require_formal_continuous_proof=True`).
+    2. Continuous Z3 verification (`verify_composition_against_neural_z3`) on the exact ReLU
+       neural network implementing that narrow bump MUST return `REJECTED` and automatically
+       discover the hidden counterexample `x* ~= 0.55` with error >= 0.95!
+    """
+    from architecture.compositional_learner.composer import verify_composition_against_neural_z3
+    from architecture.plastic_core.core import PlasticCore
+
+    reg = KnowledgeRegistry()
+    iface = MechanismInterface(
+        input_dim=1, active_input_indices=(0,), output_dim=1, domain_low=0.0, domain_high=1.0, is_stateful=False
+    )
+    p0 = SymbolicProgram(
+        program_id="prog_task_0",
+        task_id=0,
+        interface=iface,
+        terms=(SparseReluTerm(input_indices=(0,), input_weights=(1.0,), bias=0.0, out_weight=1.0),),
+        out_bias=0.0,
+    )
+    cert0 = VerificationCertificate(
+        status="ACCEPTED",
+        method="z3_smt_decomposed_exact",
+        eps_target=0.05,
+        certified_upper_bound=0.001,
+        non_interference_verified=True,
+        counterexample_x=None,
+        counterexample_error=None,
+        elapsed_seconds=0.01,
+        reason="base",
+    )
+    reg.register(p0, cert0)
+
+    # Training grid spaced by 0.2: bump sits strictly inside (0.50, 0.60), invisible to samples!
+    x_grid = np.array([[0.0], [0.2], [0.4], [0.6], [0.8], [1.0]], dtype=np.float32)
+    y_grid = x_grid.copy()  # R^2_train = 1.0000, max sample error = 0.0000!
+
+    composer = CompositionalLearner(max_callees=2, r2_threshold=0.95, max_residual_eps=0.35)
+    # 1) Strict continuous proof mode without neural model MUST refuse!
+    assert composer.try_compose(1, x_grid, y_grid, reg, 0.0, 1.0, eps_target=0.35, require_formal_continuous_proof=True) is None
+
+    # 2) Sample-only mode MUST explicitly tag EMPIRICAL_ONLY (NEVER "ACCEPTED"!)
+    res = composer.try_compose(1, x_grid, y_grid, reg, 0.0, 1.0, eps_target=0.35)
+    assert res is not None
+    comp_prog, emp_cert = res
+    assert emp_cert.status == "EMPIRICAL_ONLY"
+    assert emp_cert.certified_upper_bound is None
+
+    # 3) Construct exact ReLU PlasticSlot with narrow bump of height 1.0 at x=0.55:
+    #    f(x) = x + 20*ReLU(x - 0.50) - 40*ReLU(x - 0.55) + 20*ReLU(x - 0.60)
+    #    Matches y_grid EXACTLY on all 6 samples, yet has error 1.00 at x=0.55!
+    slot = PlasticCore(in_dim=1, hidden_dim_per_slot=4, n_slots=1, seed=0).slots[0]
+    slot.W1[:] = np.array([[1.0, 1.0, 1.0, 1.0]], dtype=np.float32)
+    slot.b1[:] = np.array([[0.0, -0.50, -0.55, -0.60]], dtype=np.float32)
+    slot.W2[:] = np.array([[1.0], [20.0], [-40.0], [20.0]], dtype=np.float32)
+    slot.b2[:] = np.array([[0.0]], dtype=np.float32)
+    assert float(np.max(np.abs(slot.predict(x_grid) - y_grid))) < 1e-6  # Invisible on samples!
+
+    # Z3 continuous verification MUST catch the bump and REJECT!
+    z3_cert = verify_composition_against_neural_z3(slot, comp_prog, reg, eps_target=0.35)
+    assert z3_cert.status == "REJECTED", f"Z3 missed narrow bump between samples: {z3_cert}"
+    assert z3_cert.counterexample_x is not None
+    assert 0.50 < z3_cert.counterexample_x[0] < 0.60
+    assert z3_cert.counterexample_error is not None and z3_cert.counterexample_error > 0.35

@@ -180,6 +180,10 @@ def run_transformer_router_and_shared_lib_audit() -> dict:
         "audit_5_strict_rejection_discipline": {
             "rejected_symbolic_program_blocked_by_router": rejected_blocked,
         },
+        "audit_4_analytical_projection_note": (
+            "Table below is an ANALYTICAL projection assuming shared subspace saturation (0.28 MB/domain). "
+            "For REAL measured trained GPU Transformer shared-subspace bytes & PPL, see experiments/v6_gpu_native_shared/!"
+        ),
         "audit_4_shared_subspace_scaling_vs_102MB_original": domain_table,
         "crossover_domain_v4_linear": 12,
         "crossover_domain_v5_shared": int((orig_51m_fp16_mb - base_emb_fp16_mb - shared_bank_sat_mb) / (per_dom_shared_mb + router_mb_per_dom)),

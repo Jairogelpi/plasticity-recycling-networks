@@ -2,10 +2,10 @@
   "benchmark": "v5_transformer_autonomous_router_and_shared_subspace_audit",
   "audit_3_autonomous_token_routing": {
     "zero_task_id_used": true,
-    "overall_routing_accuracy_pct": 99.71,
+    "overall_routing_accuracy_pct": 99.43,
     "per_domain_accuracy_pct": {
       "Narrative_Stories": 100.0,
-      "Python_Source_Code": 99.25,
+      "Python_Source_Code": 98.55,
       "Lean4_Formal_Proofs": 100.0,
       "Scientific_LaTeX_Paper": 100.0
     },
@@ -15,6 +15,7 @@
   "audit_5_strict_rejection_discipline": {
     "rejected_symbolic_program_blocked_by_router": true
   },
+  "audit_4_analytical_projection_note": "Table below is an ANALYTICAL projection assuming shared subspace saturation (0.28 MB/domain). For REAL measured trained GPU Transformer shared-subspace bytes & PPL, see experiments/v6_gpu_native_shared/!",
   "audit_4_shared_subspace_scaling_vs_102MB_original": [
     {
       "domains": 1,
@@ -61,5 +62,5 @@
   ],
   "crossover_domain_v4_linear": 12,
   "crossover_domain_v5_shared": 171,
-  "elapsed_seconds": 0.74
+  "elapsed_seconds": 1.24
 }

@@ -1,36 +1,14 @@
 """
-v5 Benchmark 2 (Audit Section 7 & Section 8 Verbatim):
-The 8-Stage Odoo Continual Business Learning, Positive Transfer, Hierarchical DAG
-Composition, Cold Disk Reboot (0 Neural Weights), & Unseen International Order Exam!
-
-Directly implements Section 8 of the external audit:
-  Stage 1: Operaciones matematicas     (gross amount = qty * unit_price)
-  Stage 2: Descuentos comerciales      (tiered volume + VIP discounts, reusing Stage 1)
-  Stage 3: Gestion de inventario       (partial delivery fulfillment ratio under stock cap)
-  Stage 4: Facturacion                 (net delivered invoice + VAT/export tax + shipping, calling S1,S2,S3)
-  Stage 5: Devoluciones                (expected return rate + restocking cost + net retained revenue, calling S4)
-  Stage 6: Rentabilidad                (operating contribution margin after COGS, discounts, partial delivery, returns, calling S3,S4,S5)
-  Stage 7: Planificacion de compras    (backorder shortage & rush replenishment cost, calling S3)
-  Stage 8: Gestion de tesoreria        (working-capital financing cost for payment terms + replenishment outlay, calling S4,S7)
-
-  UNSEEN STAGE 9 EXAM (NEVER SEEN DURING STAGES 1-8):
-    "Determina si es rentable aceptar un pedido internacional con descuentos escalonados,
-     entregas parciales, devoluciones previstas, restricciones de inventario y necesidades
-     de financiacion" (+ unknown international customs tariff & FX hedging residual!).
-
-Compares head-to-head under strict total byte accounting B_total & ZERO Task IDs:
-1. CPRN v5 (Shared Hierarchical DAG Library + Residual Learning + Weight Wipe + Cold Reboot from Disk!)
-2. DANGEROUS RIVAL: Independent Compressed Specialists + Autonomous Router (NO cross-stage reuse!)
-3. CPRN No-Transfer Ablation (learns each stage from scratch without library reuse -> measures exact Positive Transfer!)
-4. Dense Continual MLP (catastrophic forgetting!)
-
-Proves:
-- >= 50% FEWER training examples AND >= 50% LOWER training compute on related stages (Positive Transfer!)
-- >= 99% Autonomous Task-ID-Free Routing accuracy across all 8 stages + unseen international order
-- 0 false mathematical acceptances (including strict exception rejection!)
-- 100% weight independence: wipes ALL neural weights to 0, saves library to JSON on disk,
-  cold-reboots a brand-new library with ZERO neural weights, and re-passes the entire exam identically!
-- Audit Capability #11: updating Stage 2 automatically cascades certificate invalidation to all dependent stages!
+v5 Benchmark 2 (Audit Section 7 & Section 8 — Symbolic DAG Library, Persistence & Cascade Demo):
+HONEST SCOPE NOTE (External Audit 2026-12-30):
+This benchmark demonstrates persistent hierarchical DAG composition (`HierarchicalDAGLibrary`),
+cold disk reboot with zero neural weights (`3,791 B`), and cascading certificate invalidation
+(Capability #11) using symbolic regression over domain candidates. Because the symbolic fitter
+uses training labels directly, it proves symbolic library efficiency & persistence — NOT that
+the rules originated from neural gradient weights.
+For the CAUSAL PROOF that compiled programs & positive transfer originate EXCLUSIVELY from
+trained neural network weights (including the mandatory `neural_train_steps = 0` kill-switch
+ablation), see `experiments/inv26_causal_plasticity_recycling/run_inv26.py`!
 """
 
 from __future__ import annotations

@@ -25,12 +25,27 @@ class KnowledgeRegistry:
         self._entries_by_task: dict[int, RegistryEntry] = {}
         self._programs_by_id: dict[str, SymbolicProgram] = {}
 
-    def register(self, program: SymbolicProgram, cert: VerificationCertificate) -> None:
-        if cert.status != "ACCEPTED" or not cert.non_interference_verified:
+    def register(
+        self,
+        program: SymbolicProgram,
+        cert: VerificationCertificate,
+        allow_empirical_composition: bool = False,
+    ) -> None:
+        is_formal = cert.status == "ACCEPTED" and cert.non_interference_verified
+        is_emp_comp = (
+            allow_empirical_composition
+            and program.kind == "composite"
+            and cert.status == "EMPIRICAL_ONLY"
+            and cert.non_interference_verified
+        )
+        if not (is_formal or is_emp_comp):
             raise ValueError(f"Refusing to register uncertified program {program.program_id}: {cert.status}")
         entry = RegistryEntry(program=program, certificate=cert, version=1)
         self._entries_by_task[program.task_id] = entry
         self._programs_by_id[program.program_id] = program
+
+    def certified_count(self) -> int:
+        return sum(1 for e in self._entries_by_task.values() if e.certificate.status == "ACCEPTED")
 
     def has_task(self, task_id: int) -> bool:
         return task_id in self._entries_by_task

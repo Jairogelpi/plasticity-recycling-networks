@@ -104,7 +104,7 @@ class CPRN:
             )
             if composed is not None:
                 comp_prog, comp_cert = composed
-                self.registry.register(comp_prog, comp_cert)
+                self.registry.register(comp_prog, comp_cert, allow_empirical_composition=True)
                 self.router.promote_to_symbolic(task_id)
                 rec = TaskLearningRecord(
                     task_id=task_id,
