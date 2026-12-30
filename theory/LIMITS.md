@@ -63,3 +63,11 @@ Certificar que $\sup_{x \in D} d(f_\theta(x), p(x)) \le \varepsilon$ demuestra �
 
 La verificación formal completa de redes neuronales generales (SMT, *Branch-and-Bound*, alcanzabilidad) es NP-difícil en el peor caso respecto al tamaño de la red.
 - **Implicación:** CPRN **no** puede depender de verificar monolíticamente redes masivas enteras. Debe basarse en **descomposición modular y verificación local por mecanismo/interfaz** (en la línea de `Cascade.lean` en NDL y las garantías locales de circuitos de `arXiv:2602.16823v1`), apoyada en un `Economic Controller` que aborte intentos cuyo coste de verificación no compense.
+
+---
+
+## 7. Límites matemáticos del coste marginal negativo de memoria ($\Delta B_t < 0$, CPRN-X `INV-31`)
+
+- **Teorema X.1 vs. Teorema X.2 (`theory/cprn_x_reorganization.md`):** la reorganización retrospectiva certificada puede lograr $\Delta B_t = B(K_t) - B(K_{t-1}) < 0$ **únicamente** cuando la biblioteca previa $K_{t-1}$ contiene redundancia algorítmica no factorizada (por ejemplo, cuando habilidades compuestas se aprendieron en orden inverso antes de descubrir sus principios compartidos) y el ahorro neto agregado $\sum_{i \in S}(b_i^{\text{old}} - b_i^{\text{ref}})$ supera estrictamente el coste de la nueva habilidad más las abstracciones añadidas $b_t^{\text{new}} + b(\Delta\mathcal{A}_t)$.
+- **Cuándo es imposible $\Delta B_t < 0$ por teorema:** para secuencias de tareas independientes e incompresibles (alta entropía condicional $K(f_t \mid K_{t-1}) \ge L_0$), el principio del palomar prohíbe comprimir por debajo de la información conjunta; en ese régimen $\Delta B_t > 0$ necesariamente, y el controlador económico de CPRN-X debe abstenerse de refactorizar (coste neto cero de reorganización fallida más allá de la inspección acotada).
+- **Límite de precisión acumulada en refactorizaciones sucesivas:** cada ronda de refactorización aproximada consume parte del presupuesto de error $\varepsilon_i^{\max}$ (Teorema X.3: $\varepsilon_i^{(0)} + \sum_r \delta_i^{(r)} + \sum_u L_{i,u}\varepsilon_u \le \varepsilon_i^{\max}$). Por tanto, una habilidad no puede refactorizarse indefinidamente con errores no nulos; el verificador debe rechazar y revertir atómicamente cualquier refactorización que agote el margen de error certificado.

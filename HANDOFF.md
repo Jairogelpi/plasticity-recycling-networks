@@ -1,8 +1,20 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28/28b` + `INV-29a/29b` + `INV-30a/30b/30c` (`INV-00` a `INV-30c`, 15 TEOREMAS LEAN 4 `0 sorry`, VICTORIA 5/5 EN `CERTIFIED-ONLY` VS `Compact_Recursive_INT8`, `0` DRIFT POST-RECARGA, REDUCCIÓN REAL `>= 88,6 %` EJEMPLOS, DATOS REALES VS ESPECIALISTAS Y TRANSFORMER PYTORCH `12/12` CERTIFICADO) COMPLETADOS** — **`48/48` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` a `INV-30c` + `INV-31` (CPRN-X: REORGANIZACIÓN RETROSPECTIVA CERTIFICADA CON COSTE MARGINAL NEGATIVO $\Delta B_t < 0$ EN `5/5` SEMILLAS, `11` HABILIDADES ECONÓMICAS EN MENOS BYTES QUE LAS `6` INICIALES `478 B < 705 B`, Y `266,2` CERT / `277,2` TOT EN `INV-30` @ `16 KiB` SUPERANDO A `CPRN v28 @ 64 KiB` Y AL RIVAL INT8 DE 4 NEURONAS `266,4`) COMPLETADOS** — **`52/52` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 000. Resumen ejecutivo `INV-31` — **CPRN-X** (Ciclo 2: Descubrimiento de Abstracciones + Reorganización Retrospectiva Certificada, 2026-12-30)
+
+1. **Arquitectura de Doble Ciclo (`architecture/cprn_x_engine.py` + `architecture/verifier/cprn_x_verifier.py`):** incorpora los 6 mecanismos fundamentales (aprendizaje adaptativo, descubrimiento autónomo de abstracciones vía SVD + Varimax de sensibilidad de entrada + *Continuous Stitch* sin acceso a `y_true`/`W_true`/datos previos, reorganización retrospectiva con preservación de aciclicidad, aprendizaje residual sobre $K_t \cup \mathcal{A}_t$, certificación composicional diferencial en dominio continuo DeepPoly/CROWN + Branch-and-Bound con rollback atómico y `0` FA, y optimización global `.cprnx`).
+2. **Prueba definitiva en orden inverso y $\Delta B_t < 0$ verificado en disco (`INV-31b`, [REPORT.md](research/INV-31/REPORT.md)):**
+   - **Suite A (Transformaciones económicas — Presupuestos..Promociones):** `6` habilidades independientes = **`705 B`** → llega la 7.ª + Ciclo 2 autónomo = **`374 B`** (**$\Delta B = -331\text{ B}$, `-46,95 %`**, `3` abstracciones, `7/7` refactorizadas, `min R² = 0,960`, `max eps = 0,322 <= 0,35`) → +4 habilidades inéditas con `N = 25` (`R² = 0,9758` vs Scratch `0,7122`, `+26,36 pp`) = **`11` habilidades certificadas en `478 B < 705 B` iniciales!** Rollback atómico verificado (`True`), `0/19` FA, `reload_max_diff = 0,0`, Kill-Switch `-1,7492`.
+   - **Suite B (5 semillas vs 4 rivales):** $\Delta B_t < 0$ en **`5/5` semillas** (`-284,2 ± 65,0 B`), 14 habilidades en **`572,6 ± 41,0 B`** vs `ForwardOnly_CPRN` **`993,0 B` (`1,73×`)**, `Independent_INT8` `744,0 B`, `Static_Pruned_INT8` `634,4 B` y `Unverified_Refactor_Rival` (`288 B` pero **`13/40` violaciones silenciosas $\varepsilon > 0,35$** y `R² = 0,786`). Transferencia a `N = 15`: **`0,9587`** vs Scratch **`0,6208`** (`+33,79 pp`).
+   - **Suite C (Control de incompresibilidad, Teorema X.2):** `426 B → 426 B` (`ΔB = 0`, `0` abstracciones espurias, `0/6` FA).
+3. **Choque `INV-30` 349 tareas @ `16 KiB` (`INV-31a`, 5 semillas, misma reserva `724 B`):** **`CPRN-X CERTIFIED-ONLY = 266,2 ± 28,4`** (`277,2 ± 25,0` total, **349/349 alojadas en `14,44 KiB` medios**, `0/1.745` FA, `5/5` `all_passed = True`, Kill-Switch `0`) frente a `CPRN v28 @ 16 KiB` (`206,2 / 218,2`, **`5/5` victorias, `1,29×`**), `CPRN v28 @ 64 KiB` (`253,6 / 267,8`) y el rival híbrido no certificado `Compact_INT8 (h=12 base, h=4 rec)` (`266,4 ± 31,3`, `3/5` victorias de CPRN-X).
+4. **Teoría, Literatura y Tests:** Teoremas X.1–X.4 + límites de imposibilidad en `theory/cprn_x_reorganization.md` y `theory/LIMITS.md` (Sección 7), 4 citas verificadas vía API oficial de arXiv en `sota/PAPERS.md` (Pilar 7 + auditoría de originalidad en 3 niveles), preregistro en `research/INV-31/PREREGISTRATION.md`, y `tests/test_inv31_cprn_x.py` (`4/4 OK`).
 
 ---
 

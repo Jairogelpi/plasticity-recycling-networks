@@ -1,0 +1,612 @@
+{
+  "investigation": "INV-31b_CPRN_X_Reverse_Order_Reorganization_and_Negative_Marginal_Memory",
+  "elapsed_seconds": 62.38,
+  "suite_a_economic_reverse_order": {
+    "suite": "A_Economic_Transformations_Reverse_Order",
+    "phase1_6_independent_skills": {
+      "skills": 6,
+      "disk_bytes": 705,
+      "total_accounted_bytes": 1133,
+      "mean_r2": 0.9847,
+      "per_task": [
+        {
+          "task": "T0_Presupuestos",
+          "r2": 0.9793,
+          "record_bytes": 97,
+          "disk_bytes": 118,
+          "total_bytes": 546
+        },
+        {
+          "task": "T1_Devoluciones",
+          "r2": 0.9743,
+          "record_bytes": 148,
+          "disk_bytes": 266,
+          "total_bytes": 694
+        },
+        {
+          "task": "T2_Comisiones",
+          "r2": 0.995,
+          "record_bytes": 97,
+          "disk_bytes": 363,
+          "total_bytes": 791
+        },
+        {
+          "task": "T3_Descuentos",
+          "r2": 0.9835,
+          "record_bytes": 114,
+          "disk_bytes": 477,
+          "total_bytes": 905
+        },
+        {
+          "task": "T4_Margenes",
+          "r2": 0.9898,
+          "record_bytes": 97,
+          "disk_bytes": 574,
+          "total_bytes": 1002
+        },
+        {
+          "task": "T5_Promociones",
+          "r2": 0.9861,
+          "record_bytes": 131,
+          "disk_bytes": 705,
+          "total_bytes": 1133
+        }
+      ]
+    },
+    "phase2_after_abstraction_discovery_and_reorg": {
+      "skills": 7,
+      "abstractions_discovered": 3,
+      "skills_refactored": 7,
+      "disk_bytes": 374,
+      "total_accounted_bytes": 802,
+      "delta_B_disk_on_7th_skill_arrival": -331,
+      "negative_marginal_memory_achieved": true,
+      "disk_reduction_pct_vs_6_indep": 46.95,
+      "post_reorg_r2": {
+        "T0_Presupuestos": 0.985,
+        "T1_Devoluciones": 0.96,
+        "T2_Comisiones": 0.9673,
+        "T3_Descuentos": 0.9833,
+        "T4_Margenes": 0.9748,
+        "T5_Promociones": 0.9669,
+        "T6_Tarifa_Base_Mixta": 0.9683
+      },
+      "post_reorg_acc_eps": {
+        "T0_Presupuestos": 0.1912,
+        "T1_Devoluciones": 0.322,
+        "T2_Comisiones": 0.3152,
+        "T3_Descuentos": 0.2527,
+        "T4_Margenes": 0.2156,
+        "T5_Promociones": 0.2146,
+        "T6_Tarifa_Base_Mixta": 0.2812
+      },
+      "min_post_reorg_r2": 0.96,
+      "max_post_reorg_eps": 0.322
+    },
+    "phase3_after_4_unseen_skills_N25": {
+      "skills": 11,
+      "disk_bytes": 478,
+      "total_accounted_bytes": 906,
+      "11_skills_smaller_than_6_initial": true,
+      "cprn_x_unseen_mean_r2_N25": 0.9758,
+      "scratch_unseen_mean_r2_N25": 0.7122,
+      "per_task": [
+        {
+          "task": "T7_Facturacion_Internacional",
+          "N_train": 25,
+          "cprn_x_r2": 0.993,
+          "scratch_r2": 0.3926,
+          "record_bytes": 25,
+          "disk_bytes": 399,
+          "total_bytes": 827
+        },
+        {
+          "task": "T8_Bonos_Anuales",
+          "N_train": 25,
+          "cprn_x_r2": 0.9884,
+          "scratch_r2": 0.7665,
+          "record_bytes": 29,
+          "disk_bytes": 428,
+          "total_bytes": 856
+        },
+        {
+          "task": "T9_Liquidacion_Estacional",
+          "N_train": 25,
+          "cprn_x_r2": 0.9546,
+          "scratch_r2": 0.8172,
+          "record_bytes": 25,
+          "disk_bytes": 453,
+          "total_bytes": 881
+        },
+        {
+          "task": "T10_Pricing_Dinamico",
+          "N_train": 25,
+          "cprn_x_r2": 0.9672,
+          "scratch_r2": 0.8724,
+          "record_bytes": 25,
+          "disk_bytes": 478,
+          "total_bytes": 906
+        }
+      ]
+    },
+    "verification_and_safety": {
+      "rollback_on_corrupted_refactor_verified": true,
+      "rollback_reject_reason": "REJECTED (DeepPoly+BaB, 1 boxes): sound diff 3.15557 > 0.14884 (counterexample diff=1.57877), neg_ok=True.",
+      "neg_false_accepts": "0/19",
+      "wipe_active_weight_norm": 0.0,
+      "disk_written_matches_exact": true,
+      "reload_max_diff": 0.0,
+      "post_reload_independent_audit": {
+        "file_bytes": 478,
+        "b_max": 16384,
+        "n_relu_pool": 0,
+        "n_abstractions": 3,
+        "n_skills": 11,
+        "n_fallbacks": 0,
+        "checked": 14,
+        "dag_cycles": 0,
+        "domain_failures": 0,
+        "bound_decreases_after_reload": 0,
+        "eps_overflows_after_reload": 0,
+        "max_stored_accum_eps_after_reload": 0.322021484375,
+        "all_passed": true
+      },
+      "kill_switch_mean_r2": -1.7492,
+      "kill_switch_collapsed": true
+    },
+    "compute_accounting": {
+      "total_grad_steps": 3592,
+      "time_train_s": 1.227,
+      "time_compile_verify_s": 0.134,
+      "time_reorg_s": 1.487
+    }
+  },
+  "suite_b_multiseed_reverse_order_vs_rivals": {
+    "per_seed": {
+      "42": {
+        "seed": 42,
+        "CPRN_X": {
+          "disk_after_6": 654,
+          "disk_after_8_reorg": 454,
+          "delta_B_disk": -200,
+          "negative_marginal_memory": true,
+          "disk_after_14": 623,
+          "abstractions_discovered": 3,
+          "skills_refactored": 8,
+          "mean_r2_all_14": 0.9808,
+          "mean_r2_unseen_6_N30": 0.976,
+          "post_reload_all_passed": true,
+          "max_acc_eps": 0.3269,
+          "neg_false_accepts": "0/22"
+        },
+        "ForwardOnly_CPRN": {
+          "disk_after_6": 654,
+          "disk_after_8": 778,
+          "delta_B_disk": 124,
+          "disk_after_14": 916,
+          "mean_r2_all_14": 0.987,
+          "mean_r2_unseen_6_N30": 0.9791
+        },
+        "Independent_Compact_INT8": {
+          "disk_after_14": 744,
+          "mean_r2_all_14": 0.8973,
+          "mean_r2_unseen_6_N30": 0.8108,
+          "certified": false
+        },
+        "Static_Pruned_INT8": {
+          "disk_after_14": 616,
+          "mean_r2_all_14": 0.8755,
+          "mean_r2_unseen_6_N30": 0.7761,
+          "certified": false
+        },
+        "Unverified_Refactor_Rival": {
+          "disk_after_14": 288,
+          "mean_r2_all_14": 0.8,
+          "mean_r2_unseen_6_N30": 0.8086,
+          "max_empirical_drift_on_old_skills": 0.5833,
+          "eps_035_violations_on_old_skills": 3,
+          "certified": false
+        },
+        "transfer_curve_by_N": {
+          "15": {
+            "CPRN_X": 0.969,
+            "ForwardOnly_CPRN": 0.9738,
+            "Scratch_MLP8": 0.6515
+          },
+          "25": {
+            "CPRN_X": 0.9719,
+            "ForwardOnly_CPRN": 0.9785,
+            "Scratch_MLP8": 0.723
+          },
+          "40": {
+            "CPRN_X": 0.9764,
+            "ForwardOnly_CPRN": 0.9833,
+            "Scratch_MLP8": 0.9044
+          },
+          "80": {
+            "CPRN_X": 0.9729,
+            "ForwardOnly_CPRN": 0.986,
+            "Scratch_MLP8": 0.9603
+          },
+          "160": {
+            "CPRN_X": 0.9709,
+            "ForwardOnly_CPRN": 0.9862,
+            "Scratch_MLP8": 0.9681
+          }
+        }
+      },
+      "101": {
+        "seed": 101,
+        "CPRN_X": {
+          "disk_after_6": 688,
+          "disk_after_8_reorg": 391,
+          "delta_B_disk": -297,
+          "negative_marginal_memory": true,
+          "disk_after_14": 533,
+          "abstractions_discovered": 3,
+          "skills_refactored": 7,
+          "mean_r2_all_14": 0.9796,
+          "mean_r2_unseen_6_N30": 0.975,
+          "post_reload_all_passed": true,
+          "max_acc_eps": 0.3259,
+          "neg_false_accepts": "0/21"
+        },
+        "ForwardOnly_CPRN": {
+          "disk_after_6": 688,
+          "disk_after_8": 796,
+          "delta_B_disk": 108,
+          "disk_after_14": 934,
+          "mean_r2_all_14": 0.9845,
+          "mean_r2_unseen_6_N30": 0.9757
+        },
+        "Independent_Compact_INT8": {
+          "disk_after_14": 744,
+          "mean_r2_all_14": 0.8998,
+          "mean_r2_unseen_6_N30": 0.8132,
+          "certified": false
+        },
+        "Static_Pruned_INT8": {
+          "disk_after_14": 636,
+          "mean_r2_all_14": 0.8725,
+          "mean_r2_unseen_6_N30": 0.7601,
+          "certified": false
+        },
+        "Unverified_Refactor_Rival": {
+          "disk_after_14": 288,
+          "mean_r2_all_14": 0.8198,
+          "mean_r2_unseen_6_N30": 0.8309,
+          "max_empirical_drift_on_old_skills": 0.7117,
+          "eps_035_violations_on_old_skills": 2,
+          "certified": false
+        },
+        "transfer_curve_by_N": {
+          "15": {
+            "CPRN_X": 0.9622,
+            "ForwardOnly_CPRN": 0.9765,
+            "Scratch_MLP8": 0.4315
+          },
+          "25": {
+            "CPRN_X": 0.9736,
+            "ForwardOnly_CPRN": 0.9793,
+            "Scratch_MLP8": 0.7869
+          },
+          "40": {
+            "CPRN_X": 0.9764,
+            "ForwardOnly_CPRN": 0.9764,
+            "Scratch_MLP8": 0.8943
+          },
+          "80": {
+            "CPRN_X": 0.97,
+            "ForwardOnly_CPRN": 0.9712,
+            "Scratch_MLP8": 0.9543
+          },
+          "160": {
+            "CPRN_X": 0.9763,
+            "ForwardOnly_CPRN": 0.9759,
+            "Scratch_MLP8": 0.9619
+          }
+        }
+      },
+      "202": {
+        "seed": 202,
+        "CPRN_X": {
+          "disk_after_6": 698,
+          "disk_after_8_reorg": 482,
+          "delta_B_disk": -216,
+          "negative_marginal_memory": true,
+          "disk_after_14": 624,
+          "abstractions_discovered": 3,
+          "skills_refactored": 7,
+          "mean_r2_all_14": 0.9523,
+          "mean_r2_unseen_6_N30": 0.9462,
+          "post_reload_all_passed": true,
+          "max_acc_eps": 0.3442,
+          "neg_false_accepts": "0/23"
+        },
+        "ForwardOnly_CPRN": {
+          "disk_after_6": 698,
+          "disk_after_8": 926,
+          "delta_B_disk": 228,
+          "disk_after_14": 1068,
+          "mean_r2_all_14": 0.986,
+          "mean_r2_unseen_6_N30": 0.9809
+        },
+        "Independent_Compact_INT8": {
+          "disk_after_14": 744,
+          "mean_r2_all_14": 0.8834,
+          "mean_r2_unseen_6_N30": 0.7877,
+          "certified": false
+        },
+        "Static_Pruned_INT8": {
+          "disk_after_14": 646,
+          "mean_r2_all_14": 0.8535,
+          "mean_r2_unseen_6_N30": 0.7396,
+          "certified": false
+        },
+        "Unverified_Refactor_Rival": {
+          "disk_after_14": 288,
+          "mean_r2_all_14": 0.8085,
+          "mean_r2_unseen_6_N30": 0.8206,
+          "max_empirical_drift_on_old_skills": 0.6698,
+          "eps_035_violations_on_old_skills": 3,
+          "certified": false
+        },
+        "transfer_curve_by_N": {
+          "15": {
+            "CPRN_X": 0.9487,
+            "ForwardOnly_CPRN": 0.9728,
+            "Scratch_MLP8": 0.6711
+          },
+          "25": {
+            "CPRN_X": 0.9428,
+            "ForwardOnly_CPRN": 0.9732,
+            "Scratch_MLP8": 0.8611
+          },
+          "40": {
+            "CPRN_X": 0.943,
+            "ForwardOnly_CPRN": 0.9774,
+            "Scratch_MLP8": 0.894
+          },
+          "80": {
+            "CPRN_X": 0.9511,
+            "ForwardOnly_CPRN": 0.9793,
+            "Scratch_MLP8": 0.9524
+          },
+          "160": {
+            "CPRN_X": 0.9499,
+            "ForwardOnly_CPRN": 0.9786,
+            "Scratch_MLP8": 0.973
+          }
+        }
+      },
+      "303": {
+        "seed": 303,
+        "CPRN_X": {
+          "disk_after_6": 722,
+          "disk_after_8_reorg": 381,
+          "delta_B_disk": -341,
+          "negative_marginal_memory": true,
+          "disk_after_14": 536,
+          "abstractions_discovered": 3,
+          "skills_refactored": 8,
+          "mean_r2_all_14": 0.9747,
+          "mean_r2_unseen_6_N30": 0.9736,
+          "post_reload_all_passed": true,
+          "max_acc_eps": 0.3333,
+          "neg_false_accepts": "0/22"
+        },
+        "ForwardOnly_CPRN": {
+          "disk_after_6": 722,
+          "disk_after_8": 826,
+          "delta_B_disk": 104,
+          "disk_after_14": 972,
+          "mean_r2_all_14": 0.9867,
+          "mean_r2_unseen_6_N30": 0.9799
+        },
+        "Independent_Compact_INT8": {
+          "disk_after_14": 744,
+          "mean_r2_all_14": 0.8998,
+          "mean_r2_unseen_6_N30": 0.8253,
+          "certified": false
+        },
+        "Static_Pruned_INT8": {
+          "disk_after_14": 650,
+          "mean_r2_all_14": 0.8859,
+          "mean_r2_unseen_6_N30": 0.8074,
+          "certified": false
+        },
+        "Unverified_Refactor_Rival": {
+          "disk_after_14": 288,
+          "mean_r2_all_14": 0.7315,
+          "mean_r2_unseen_6_N30": 0.6399,
+          "max_empirical_drift_on_old_skills": 0.924,
+          "eps_035_violations_on_old_skills": 3,
+          "certified": false
+        },
+        "transfer_curve_by_N": {
+          "15": {
+            "CPRN_X": 0.9538,
+            "ForwardOnly_CPRN": 0.9711,
+            "Scratch_MLP8": 0.7449
+          },
+          "25": {
+            "CPRN_X": 0.9413,
+            "ForwardOnly_CPRN": 0.9539,
+            "Scratch_MLP8": 0.7459
+          },
+          "40": {
+            "CPRN_X": 0.9669,
+            "ForwardOnly_CPRN": 0.9782,
+            "Scratch_MLP8": 0.9026
+          },
+          "80": {
+            "CPRN_X": 0.9714,
+            "ForwardOnly_CPRN": 0.9731,
+            "Scratch_MLP8": 0.9688
+          },
+          "160": {
+            "CPRN_X": 0.9721,
+            "ForwardOnly_CPRN": 0.966,
+            "Scratch_MLP8": 0.9703
+          }
+        }
+      },
+      "314159": {
+        "seed": 314159,
+        "CPRN_X": {
+          "disk_after_6": 756,
+          "disk_after_8_reorg": 389,
+          "delta_B_disk": -367,
+          "negative_marginal_memory": true,
+          "disk_after_14": 547,
+          "abstractions_discovered": 3,
+          "skills_refactored": 8,
+          "mean_r2_all_14": 0.9807,
+          "mean_r2_unseen_6_N30": 0.9744,
+          "post_reload_all_passed": true,
+          "max_acc_eps": 0.3145,
+          "neg_false_accepts": "0/22"
+        },
+        "ForwardOnly_CPRN": {
+          "disk_after_6": 756,
+          "disk_after_8": 933,
+          "delta_B_disk": 177,
+          "disk_after_14": 1075,
+          "mean_r2_all_14": 0.9844,
+          "mean_r2_unseen_6_N30": 0.976
+        },
+        "Independent_Compact_INT8": {
+          "disk_after_14": 744,
+          "mean_r2_all_14": 0.9073,
+          "mean_r2_unseen_6_N30": 0.8181,
+          "certified": false
+        },
+        "Static_Pruned_INT8": {
+          "disk_after_14": 624,
+          "mean_r2_all_14": 0.8957,
+          "mean_r2_unseen_6_N30": 0.8069,
+          "certified": false
+        },
+        "Unverified_Refactor_Rival": {
+          "disk_after_14": 288,
+          "mean_r2_all_14": 0.7691,
+          "mean_r2_unseen_6_N30": 0.6607,
+          "max_empirical_drift_on_old_skills": 0.7789,
+          "eps_035_violations_on_old_skills": 2,
+          "certified": false
+        },
+        "transfer_curve_by_N": {
+          "15": {
+            "CPRN_X": 0.9598,
+            "ForwardOnly_CPRN": 0.9752,
+            "Scratch_MLP8": 0.6049
+          },
+          "25": {
+            "CPRN_X": 0.9674,
+            "ForwardOnly_CPRN": 0.9802,
+            "Scratch_MLP8": 0.8263
+          },
+          "40": {
+            "CPRN_X": 0.9703,
+            "ForwardOnly_CPRN": 0.9796,
+            "Scratch_MLP8": 0.9533
+          },
+          "80": {
+            "CPRN_X": 0.9753,
+            "ForwardOnly_CPRN": 0.9795,
+            "Scratch_MLP8": 0.9336
+          },
+          "160": {
+            "CPRN_X": 0.9758,
+            "ForwardOnly_CPRN": 0.979,
+            "Scratch_MLP8": 0.9826
+          }
+        }
+      }
+    },
+    "aggregate": {
+      "CPRN_X_delta_B_mean_ci95": [
+        -284.2,
+        64.986
+      ],
+      "CPRN_X_negative_delta_B_seeds": 5,
+      "CPRN_X_disk_14_mean_ci95": [
+        572.6,
+        40.985
+      ],
+      "ForwardOnly_CPRN_disk_14_mean_ci95": [
+        993.0,
+        65.301
+      ],
+      "Independent_INT8_disk_14_mean_ci95": [
+        744.0,
+        0.0
+      ],
+      "Static_Pruned_INT8_disk_14_mean_ci95": [
+        634.4,
+        12.605
+      ],
+      "Unverified_Refactor_disk_14_mean_ci95": [
+        288.0,
+        0.0
+      ],
+      "CPRN_X_unseen_r2_mean_ci95": [
+        0.969,
+        0.011
+      ],
+      "ForwardOnly_unseen_r2_mean_ci95": [
+        0.978,
+        0.002
+      ],
+      "Independent_INT8_unseen_r2_mean_ci95": [
+        0.811,
+        0.012
+      ],
+      "Unverified_Refactor_all_r2_mean_ci95": [
+        0.786,
+        0.031
+      ],
+      "Unverified_Refactor_total_eps_violations": 13,
+      "transfer_curve_5seed_mean": {
+        "15": {
+          "CPRN_X": 0.9587,
+          "ForwardOnly_CPRN": 0.9739,
+          "Scratch_MLP8": 0.6208
+        },
+        "25": {
+          "CPRN_X": 0.9594,
+          "ForwardOnly_CPRN": 0.973,
+          "Scratch_MLP8": 0.7886
+        },
+        "40": {
+          "CPRN_X": 0.9666,
+          "ForwardOnly_CPRN": 0.979,
+          "Scratch_MLP8": 0.9097
+        },
+        "80": {
+          "CPRN_X": 0.9681,
+          "ForwardOnly_CPRN": 0.9778,
+          "Scratch_MLP8": 0.9539
+        },
+        "160": {
+          "CPRN_X": 0.969,
+          "ForwardOnly_CPRN": 0.9771,
+          "Scratch_MLP8": 0.9712
+        }
+      }
+    }
+  },
+  "suite_c_incompressible_control_theorem_x2": {
+    "suite": "C_Incompressible_Independent_Control_Theorem_X2",
+    "n_tasks": 6,
+    "disk_before_reorg": 426,
+    "disk_after_reorg": 426,
+    "delta_B_reorg": 0,
+    "abstractions_added": 0,
+    "skills_refactored": 0,
+    "no_spurious_compression_confirmed": true,
+    "mean_r2": 0.9829,
+    "post_reload_all_passed": true,
+    "neg_false_accepts": "0/6"
+  }
+}
