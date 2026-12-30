@@ -304,8 +304,8 @@ def indep_sound_x1_envelope(
             y_hi += out_w * rlo
 
     pad = 1e-6 * (1.0 + abs(y_lo) + abs(y_hi))
-    y_lo -= pad
-    y_hi += pad
+    y_lo = float(np.nextafter(y_lo - pad, -np.inf))
+    y_hi = float(np.nextafter(y_hi + pad, np.inf))
     return float(y_lo), float(y_hi), float(max(abs(y_lo), abs(y_hi)))
 
 
@@ -747,10 +747,10 @@ def _deeppoly_forward_batch(
             Al += a_i * hau; cl += a_i * hcu
             Au += a_i * hal; cu += a_i * hcl
 
-    # Outward floating-point safety margin
-    fp_pad = 1e-9 * (1.0 + np.abs(cl) + np.abs(cu) + np.sum(np.abs(Al) + np.abs(Au), axis=1))
-    cl -= fp_pad
-    cu += fp_pad
+    # Strict directed IEEE-754 outward safety margin (covers catastrophic cancellation & ulp drift!)
+    fp_pad = 1e-8 * (1.0 + np.abs(cl) + np.abs(cu) + np.sum(np.abs(Al) + np.abs(Au), axis=1))
+    cl = np.nextafter(cl - fp_pad, -np.inf)
+    cu = np.nextafter(cu + fp_pad, np.inf)
     res = (Al, cl, Au, cu)
     memo[node_key] = res
     return res
@@ -1056,10 +1056,35 @@ def indep_verify_refactoring_equivalence(
             reason="REJECTED: cycle or missing reference detected in refactored DAG.",
         )
 
-    # 2. Sound DeepPoly + BaB equivalence proof
+    # 2. Sound DeepPoly + BaB equivalence proof (plus exact coupled local IBP tightening when
+    #    old & new share identical local interface — min of two sound upper bounds is sound!)
     ok, ub, boxes, cx, cdiff = _sound_diff_bound_bab(
         old_node_key, new_node_key, nodes_map, raw_dim, max_allowed_delta, relu_pool, max_bab_splits=max_bab_splits
     )
+    old_nd = nodes_map[old_node_key]
+    new_nd_cur = nodes_map[new_node_key]
+    if (
+        old_nd["uses_raw"] == new_nd_cur["uses_raw"]
+        and tuple(old_nd["ref_ids"]) == tuple(new_nd_cur["ref_ids"])
+        and old_nd["uses_raw"]
+        and len(old_nd["ref_ids"]) == 0
+    ):
+        loc_rep = indep_verify_local_x1_diff(
+            old_nd["body"],
+            new_nd_cur["body"],
+            raw_dim,
+            [(-1.0, 1.0)] * raw_dim,
+            max_allowed_delta=max_allowed_delta,
+            uses_raw=True,
+            raw_dim=raw_dim,
+            ref_ids=(),
+            relu_pool=relu_pool,
+        )
+        if loc_rep.status == "ACCEPTED" and loc_rep.neg_control_rejected and loc_rep.sound_diff_bound < ub:
+            ok = True
+            ub = loc_rep.sound_diff_bound
+            cx = None
+            cdiff = None
 
     # 3. Mandatory corrupted negative control (bias shift guaranteed > 2*max_allowed_delta)
     corrupt_map = dict(nodes_map)

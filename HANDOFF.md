@@ -1,8 +1,31 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
-**Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` a `INV-31` + `INV-32` (CIERRE TOTAL DE AUDITORÍA DE `530bdbe`: BUGS DE VERIFICADOR BaB Y POOLING CERRADOS CON `0/180` VIOLACIONES EN FUZZ ADVERSARIAL, PRUEBA EPISTÉMICA ESTRICTA `Reorg-ANTES = 0 B` vs. $\Delta B_{\text{epistemic}} = -98,2\text{ B} < 0$ EN `5/5` SEMILLAS, GENERALIZACIÓN REAL EN UCI BREAST CANCER `5/5` `9 < 6` EN `506 B`, ESCALA `120` TAREAS `508 B` RECUPERADOS Y `INV-30` @ `12 KiB` & `16 KiB` CON `Hybrid_INT8` INTEGRADO) COMPLETADOS** — **`57/57` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
+**Última actualización:** 2026-12-31  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` a `INV-32` + CIERRE CIENTÍFICO INTEGRAL `INV-33` a `INV-37` (20 TEOREMAS LEAN 4 CON `0 sorry` + `0/500` FUZZ IEEE-754 + 5 RONDAS ENCADENADAS + DUELO CONTRA DREAMCODER/STITCH/LILO Y `6,18×` ACELERACIÓN EN 349 TAREAS + ESCALA `2.000` TAREAS HETEROGÉNEAS CON AGRUPACIÓN NO SUPERVISADA DE SUBESPACIOS `+2.500 B` + DOBLE CICLO COMPLETO EN TRANSFORMER CAUSAL PYTORCH `24/24` CROWN Y `-55,38 %` DISCO + AGENTE EMPRESARIAL REAL EN `10.000` TRANSACCIONES `22,5×` MEMORIA / `3,43×` LATENCIA / `0` VIOLACIONES SLA) COMPLETADOS** — **`14/14` pruebas `INV-31..37` + `lake build` (`20` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — 0 VMs GCP activas (`0€` gastados).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 00000. Resumen ejecutivo `INV-33` a `INV-37` — Cierre Científico Integral de CPRN-X (2026-12-31)
+
+Informe maestro completo: [research/INV-33_to_37/REPORT.md](research/INV-33_to_37/REPORT.md) · Preregistro inmutable: [research/INV-33_to_37/PREREGISTRATION.md](research/INV-33_to_37/PREREGISTRATION.md) · Script único de reproducción externa: [reproduce_cprn_x.py](reproduce_cprn_x.py).
+
+1. **`INV-33` (Auditoría Formal Integral + Lean 4 + IEEE-754 + 5 Rondas Encadenadas):**
+   - **5 nuevos teoremas en Lean 4** ([RetrospectiveReorg.lean](theory/lean/CPRN/RetrospectiveReorg.lean), Teoremas 16–20): **`20/20` teoremas compilados con `0 sorry`** y solo axiomas estándar (`#print axioms`).
+   - Redondeo dirigido IEEE-754 (`np.nextafter`) + intersección local acoplada sólida en [cprn_x_verifier.py](architecture/verifier/cprn_x_verifier.py): **`0/500`** violaciones de solidez (incl. `100` cancelaciones catastróficas y escalas `1e-3..80`), **`0`** fallos de control negativo.
+   - Cadena válida de **5 reorganizaciones sucesivas** aceptada (`5/5`, deriva empírica `0,22498 <= 0,23535`, `all_passed = True`, `0` disminuciones post-recarga); **ataque de deriva sigilosa** (`5×0,08 = 0,40 > 0,35`) **bloqueado en paso 5**.
+2. **`INV-34` (Duelo vs DreamCoder / Stitch / LILO / INT8 / PackNet + Aceleración `6,18×`):**
+   - Régimen continuo ruidoso ($\sigma=0,02$, 5 semillas, 16 tareas/semilla): **`CPRN-X` = `0,9721 ± 0,0065` (`16,0/16` resueltas, `620,0 B`, `-340,6 B` ahorrados por Ciclo 2, `0` FA)** frente a `DreamCoder (0,8834, 11,6/16)`, `LILO (0,8515, 10,0/16)`, `Stitch (0,8392, 8,8/16)`, `Compact_INT8_h4 (0,9096, 13,6/16, 880 B)`, `PackNet (0,8175, 8,8/16)` y `Kill-Switch (-0,5249, 0/16)`.
+   - Aceleración real del motor en `INV-30` (`349` tareas @ `16 KiB`, semilla 42): **`165,88 s → 26,85 s` (`6,18×` más rápido)** con `CERT=249, TOT=260`, `0/349` FA, `wipe_norm=0,0`, `all_passed=True`.
+3. **`INV-35` y `INV-35b` (`2.000` Tareas Heterogéneas en Orden Desconocido + Agrupación No Supervisada de Subespacios):**
+   - **`INV-35` original (`64 KiB`, 5 familias + 80 distractores):** **`1.911` certificadas / `1.912` resueltas de `2.000`** en `51.285 B` (`2,08×` sobre `Compact_INT8_h4` `920/2.000`), **`0,0` olvido**, `0/2.000` FA, `Kill-Switch = 0`. Subcriterio Ciclo 2 `> 1.000 B` reportado explícitamente como **no cumplido (`0 B`)** en el flujo original.
+   - **`INV-35b` (experimento nuevo separado, `48 KiB`, `10` familias heterogéneas barajadas + `80` distractores, cero IDs):** la nueva **agrupación no supervisada de subespacios funcionales** en [cprn_x_engine.py](architecture/cprn_x_engine.py) descubre **`14` abstracciones**, refactoriza **`37`** habilidades, recupera **`2.500 B` certificados** y resuelve **`1.779` certificadas** frente a **`1.754`** de `ForwardOnly_CPRN` (**`+25`** certificadas), `0/1.944` FA, `ok=True`, `wipe_norm=0,0`.
+4. **`INV-36` (Doble Ciclo Completo CPRN-X en Transformer Causal PyTorch 4 Capas, 6 Dominios Reales):**
+   - **`24/24`** bloques MLP GELU certificados en Ciclo 1 (`max=0,00654`, `598.368 B`) y **`24/24`** re-certificados tras Ciclo 2 autónomo (`4,53 s`, cero *replay* de textos, `max=0,1106 <= 0,45`, **`0/24` FA**).
+   - Disco real `.cprnx_tf`: **`598.368 B → 267.016 B`** (**$\Delta B = -331.352\text{ B} < 0$, `-55,38 %`** vs Ciclo 1, **`23,68×`** vs 6 modelos densos, **`3,95×` menor que 1 solo modelo denso**), `active_weight_norm = 0,0`, **`100 %`** enrutamiento causal solo por prefijo, **`1,17`** PPL media (vs **`5.979,76`** olvido secuencial) y **`4,07×`** aceleración real MLP.
+5. **`INV-37` (Agente Operacional Empresarial Real sobre `10.000` Transacciones Vivas):**
+   - Ciclo 2 sobre 8 flujos: disco `-47,71 %` (`895 → 468 B`), MACs `-70,23 %` (`309 → 92`), latencia **`6,33×`** más rápida (`30,15 → 4,76 ms`).
+   - 12 flujos × 10.000 txns (recargado en frío, `wipe_norm=0,0`, `0/20` FA): **`560 B`** (`22,54×` menor que MLP monolítico `12.624 B`), **`98` vs `2.760` MACs (`28,16×`)**, **`7,58` vs `26,03 ms` (`3,43×`, `1,32M txns/s`)**, **`R² = 0,9730` vs `0,9439`**, 4 flujos nuevos @ `N=25` **`0,9545` vs `0,8519`** (`-91,67 %` etiquetas) y **`0` violaciones SLA** frente a **`6/8` rupturas silenciosas** del agente refactorizado sin certificar.
 
 ---
 

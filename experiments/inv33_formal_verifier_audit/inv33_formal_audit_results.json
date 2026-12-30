@@ -1,0 +1,59 @@
+{
+  "investigation": "INV-33_Integral_Formal_Verifier_Audit",
+  "elapsed_seconds": 2.72,
+  "lean4_20_theorems": {
+    "available": true,
+    "build_rc": 0,
+    "check_rc": 0,
+    "zero_sorry_verified": true,
+    "theorems_count": 20,
+    "cprncheck_stdout": [
+      "CPRN_Incompressible(b_eff=608, T=100) = 63424 B (worsens PackNet: true)",
+      "Superposition witness at x=-1: before=0, after=2",
+      "All 20 Lean 4 theorems compiled with ZERO sorry."
+    ],
+    "passed": true
+  },
+  "finite_ieee754_500_fuzz": {
+    "total_cases": 500,
+    "catastrophic_cancellation_cases": 100,
+    "accepted_bab": 273,
+    "accepted_local": 62,
+    "soundness_violations": 0,
+    "neg_control_failures": 0,
+    "passed": true
+  },
+  "five_round_chained_reorg": {
+    "valid_5round_steps_accepted": 5,
+    "valid_chain_accum_eps_trajectory": [
+      0.01,
+      0.05502,
+      0.10004,
+      0.14514,
+      0.19031,
+      0.23535
+    ],
+    "valid_chain_empirical_drift_vs_P0": 0.22498,
+    "valid_chain_empirical_le_certified": true,
+    "valid_chain_post_reload_audit": {
+      "file_bytes": 56,
+      "b_max": 16384,
+      "n_relu_pool": 0,
+      "n_abstractions": 0,
+      "n_skills": 1,
+      "n_fallbacks": 0,
+      "checked": 1,
+      "dag_cycles": 0,
+      "domain_failures": 0,
+      "bound_decreases_after_reload": 0,
+      "eps_overflows_after_reload": 0,
+      "max_stored_accum_eps_after_reload": 0.2353515625,
+      "all_passed": true
+    },
+    "stealth_attack_steps_accepted_before_block": 4,
+    "stealth_attack_blocked_at_step": 5,
+    "stealth_attack_blocked": true,
+    "passed": true
+  },
+  "all_passed": true
+}

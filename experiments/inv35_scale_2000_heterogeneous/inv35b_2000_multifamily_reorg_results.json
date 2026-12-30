@@ -1,0 +1,56 @@
+{
+  "investigation": "INV-35b_FollowUp_2000Tasks_10UnknownFamilies_UnsupervisedSubspaceClustering",
+  "b_max_bytes": 49152,
+  "elapsed_seconds": 992.84,
+  "CPRN_X_Clustered": {
+    "method": "CPRN_X_ClusteredC2",
+    "solved_certified_only": 1779,
+    "solved_total": 1780,
+    "stored_certified": 1856,
+    "stored_fallbacks": 3,
+    "abstractions_discovered": 14,
+    "reorg_skills_refactored": 37,
+    "reorg_bytes_reclaimed": 2500,
+    "phase1_reorg_detail": {
+      "net_bytes_saved": 2500,
+      "bytes_before": 8216,
+      "bytes_after": 5716,
+      "skills_refactored": 37,
+      "abstractions_added": 14,
+      "atoms_added": 0,
+      "rollbacks": 20
+    },
+    "disk_bytes": 48757,
+    "total_accounted_bytes": 49149,
+    "saturated_at": 1859,
+    "mean_forgetting_early_65_after_t1999": 0.00687,
+    "neg_false_accepts": "0/1944",
+    "wipe_norm": 0.0,
+    "post_reload_audit_all_passed": true,
+    "elapsed_s": 403.07
+  },
+  "ForwardOnly_CPRN": {
+    "method": "ForwardOnly_CPRN",
+    "solved_certified_only": 1754,
+    "solved_total": 1754,
+    "stored_certified": 1832,
+    "stored_fallbacks": 0,
+    "abstractions_discovered": 0,
+    "reorg_skills_refactored": 0,
+    "reorg_bytes_reclaimed": 0,
+    "phase1_reorg_detail": null,
+    "disk_bytes": 48742,
+    "total_accounted_bytes": 49134,
+    "saturated_at": 1832,
+    "mean_forgetting_early_65_after_t1999": 0.0,
+    "neg_false_accepts": "0/1833",
+    "wipe_norm": 0.0,
+    "post_reload_audit_all_passed": true,
+    "elapsed_s": 333.04
+  },
+  "Kill_Switch": {
+    "solved_total": 0,
+    "solved_certified_only": 0
+  },
+  "cprn_x_cert_gain_over_forward_only": 25
+}

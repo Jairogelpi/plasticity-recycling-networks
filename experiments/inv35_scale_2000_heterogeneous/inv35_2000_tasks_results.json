@@ -1,0 +1,102 @@
+{
+  "investigation": "INV-35_Scale_2000_Heterogeneous_Unknown_Order_64KiB",
+  "b_max_bytes": 65536,
+  "elapsed_seconds": 556.42,
+  "CPRN_X": {
+    "method": "CPRN_X_2000",
+    "solved_certified_only": 1911,
+    "solved_total": 1912,
+    "solved_cert_by_family": {
+      "0": 471,
+      "1": 480,
+      "2": 480,
+      "3": 479,
+      "4": 1
+    },
+    "stored_certified": 1988,
+    "stored_fallbacks": 12,
+    "abstractions_discovered": 0,
+    "shared_relu_atoms": 0,
+    "reorg_skills_refactored": 0,
+    "reorg_bytes_reclaimed": 0,
+    "disk_bytes": 50857,
+    "total_accounted_bytes": 51285,
+    "bytes_per_cert_solved": 26.84,
+    "saturated_at": null,
+    "mean_forgetting_early_200_after_t1999": 0.0,
+    "neg_false_accepts": "0/2000",
+    "wipe_norm": 0.0,
+    "post_reload_audit": {
+      "file_bytes": 50857,
+      "b_max": 65536,
+      "n_relu_pool": 0,
+      "n_abstractions": 0,
+      "n_skills": 1988,
+      "n_fallbacks": 12,
+      "checked": 1988,
+      "dag_cycles": 0,
+      "domain_failures": 0,
+      "bound_decreases_after_reload": 0,
+      "eps_overflows_after_reload": 0,
+      "max_stored_accum_eps_after_reload": 0.334716796875,
+      "all_passed": true
+    },
+    "elapsed_s": 101.93,
+    "ms_per_task_attempted": 50.97
+  },
+  "ForwardOnly_CPRN": {
+    "method": "ForwardOnly_CPRN_2000",
+    "solved_certified_only": 1912,
+    "solved_total": 1914,
+    "solved_cert_by_family": {
+      "0": 474,
+      "1": 480,
+      "2": 478,
+      "3": 479,
+      "4": 1
+    },
+    "stored_certified": 1987,
+    "stored_fallbacks": 13,
+    "abstractions_discovered": 0,
+    "shared_relu_atoms": 0,
+    "reorg_skills_refactored": 0,
+    "reorg_bytes_reclaimed": 0,
+    "disk_bytes": 51189,
+    "total_accounted_bytes": 51617,
+    "bytes_per_cert_solved": 27.0,
+    "saturated_at": null,
+    "mean_forgetting_early_200_after_t1999": 0.0,
+    "neg_false_accepts": "0/2000",
+    "wipe_norm": 0.0,
+    "post_reload_audit": {
+      "file_bytes": 51189,
+      "b_max": 65536,
+      "n_relu_pool": 0,
+      "n_abstractions": 0,
+      "n_skills": 1987,
+      "n_fallbacks": 13,
+      "checked": 1987,
+      "dag_cycles": 0,
+      "domain_failures": 0,
+      "bound_decreases_after_reload": 0,
+      "eps_overflows_after_reload": 0,
+      "max_stored_accum_eps_after_reload": 0.3330078125,
+      "all_passed": true
+    },
+    "elapsed_s": 213.98,
+    "ms_per_task_attempted": 106.99
+  },
+  "Compact_INT8_h4": {
+    "method": "Compact_INT8_h4_2000",
+    "solved_total": 920,
+    "stored": 1205,
+    "total_accounted_bytes": 65514,
+    "bytes_per_solved": 71.21,
+    "elapsed_s": 19.84,
+    "certified": false
+  },
+  "Kill_Switch": {
+    "solved_total": 0,
+    "solved_certified_only": 0
+  }
+}

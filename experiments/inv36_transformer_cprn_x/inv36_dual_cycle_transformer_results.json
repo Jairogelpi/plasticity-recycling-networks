@@ -1,0 +1,65 @@
+{
+  "investigation": "INV-36_DualCycle_CPRN_X_PyTorch_Causal_Transformer_6Domains",
+  "model_config": {
+    "d_model": 128,
+    "n_layers": 4,
+    "n_heads": 4,
+    "d_ff": 512,
+    "total_params": 819200,
+    "domains": 6
+  },
+  "elapsed_seconds": 244.91,
+  "cycle1_certified_mlp_blocks": "24/24",
+  "cycle2_certified_mlp_blocks": "24/24",
+  "cycle2_chosen_shared_configs": [
+    "r36_i8",
+    "r36_i8",
+    "r36_i8",
+    "r36_i8"
+  ],
+  "cycle2_neg_false_accepts": "0/24",
+  "max_post_cycle2_crown_bound": 0.1106,
+  "cycle2_reorg_time_s": 4.53,
+  "memory_accounting_mlps_6_domains": {
+    "dense_6_domains_fp16_bytes": 6322176,
+    "single_dense_model_mlp_fp16_bytes": 1053696,
+    "cycle1_pruned_6_domains_bytes": 598368,
+    "cycle2_shared_subspace_disk_bytes": 267016,
+    "delta_B_cycle2_vs_cycle1": -331352,
+    "cycle2_compression_vs_cycle1_pct": 55.38,
+    "cycle2_compression_vs_dense_6dom_x": 23.68,
+    "all_6_domains_smaller_than_1_dense_model": true
+  },
+  "active_layer_weight_norm_after_wipe": 0.0,
+  "causal_prefix_routing_acc_pct": 100.0,
+  "perplexity_comparison": {
+    "Standard_Sequential_Forgetting": {
+      "stories": 15023.643,
+      "python": 7719.679,
+      "lean4": 8417.581,
+      "sql": 2944.797,
+      "json_api": 1771.817,
+      "physics_tex": 1.057
+    },
+    "CPRN_X_Cycle1": {
+      "stories": 1.279,
+      "python": 1.17,
+      "lean4": 1.17,
+      "sql": 1.17,
+      "json_api": 1.126,
+      "physics_tex": 1.134
+    },
+    "CPRN_X_Cycle2_AfterWipe": {
+      "stories": 1.279,
+      "python": 1.17,
+      "lean4": 1.17,
+      "sql": 1.17,
+      "json_api": 1.126,
+      "physics_tex": 1.134
+    },
+    "mean_ppl_std": 5979.76,
+    "mean_ppl_cycle1": 1.17,
+    "mean_ppl_cycle2": 1.17
+  },
+  "mlp_inference_speedup_x": 4.07
+}

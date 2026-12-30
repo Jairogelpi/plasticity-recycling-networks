@@ -1,0 +1,64 @@
+{
+  "investigation": "INV-37_Real_Operational_Enterprise_Agent_10k_Live_Transactions",
+  "elapsed_seconds": 3.62,
+  "cycle2_operational_impact_on_8_workflows": {
+    "disk_before_B": 895,
+    "disk_after_B": 468,
+    "disk_reduction_B": 427,
+    "disk_reduction_pct": 47.71,
+    "macs_per_txn_before": 309,
+    "macs_per_txn_after": 92,
+    "macs_reduction_pct": 70.23,
+    "latency_10k_txns_before_ms": 30.15,
+    "latency_10k_txns_after_ms": 4.76,
+    "latency_speedup_from_reorg_x": 6.33,
+    "abstractions_discovered": 3,
+    "workflows_refactored": 8
+  },
+  "full_12_workflows_10k_live_transactions": {
+    "CPRN_X_Agent_ColdReloaded": {
+      "disk_bytes": 560,
+      "macs_per_txn": 98,
+      "latency_10k_txns_ms": 7.58,
+      "throughput_txns_per_sec": 1319261.2,
+      "cloud_cpu_usd_per_100M_txns": 0.0011,
+      "mean_r2_all_12": 0.973,
+      "mean_r2_4_new_workflows_N25": 0.9545,
+      "mean_eur_mae": 4.37,
+      "sla_35eur_certified_violations": 0,
+      "onboarding_label_reduction_pct": 91.67,
+      "wipe_norm": 0.0,
+      "post_reload_audit_all_passed": true,
+      "neg_false_accepts": "0/20"
+    },
+    "Monolithic_MLP32_Agent": {
+      "memory_bytes": 12624,
+      "macs_per_txn": 2760,
+      "latency_10k_txns_ms": 26.03,
+      "throughput_txns_per_sec": 384172.1,
+      "cloud_cpu_usd_per_100M_txns": 0.0036,
+      "mean_r2_all_12": 0.9439,
+      "mean_r2_4_new_workflows_N25": 0.8519,
+      "mean_eur_mae": 5.19,
+      "certified": false
+    },
+    "ForwardOnly_CPRN_Agent": {
+      "disk_bytes": 999,
+      "macs_per_txn": 318,
+      "latency_10k_txns_ms": 11.87,
+      "mean_r2_all_12": 0.9762
+    },
+    "Uncertified_Refactored_Agent": {
+      "mean_r2_8_old_workflows": 0.7625,
+      "silent_sla_35eur_breaches_of_8": 6,
+      "certified": false
+    },
+    "Kill_Switch_R2": -1.3355,
+    "operational_ratios_vs_Monolithic": {
+      "memory_compression_x": 22.54,
+      "macs_reduction_x": 28.16,
+      "latency_speedup_x": 3.43,
+      "new_workflow_r2_gain_pp": 10.26
+    }
+  }
+}
