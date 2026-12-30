@@ -36,12 +36,14 @@ class DeepVerificationCertificate:
 
 
 def _affine_ibp(W: np.ndarray, b: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """Exact interval bound propagation for y = W @ x + b with x in [lo, hi]."""
+    """Exact interval bound propagation for y = W @ x + b with x in [lo, hi], with outward float64 rounding guard."""
     W_pos = np.maximum(W, 0.0)
     W_neg = np.minimum(W, 0.0)
     y_lo = W_pos @ lo + W_neg @ hi + b
     y_hi = W_pos @ hi + W_neg @ lo + b
-    return y_lo, y_hi
+    # Directed outward IEEE-754 float64 rounding margin (1e-11 relative + absolute)
+    pad = 1e-11 * (1.0 + np.maximum(np.abs(y_lo), np.abs(y_hi)))
+    return y_lo - pad, y_hi + pad
 
 
 def _interval_mul(a_lo: np.ndarray, a_hi: np.ndarray, b_lo: np.ndarray, b_hi: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -136,11 +138,15 @@ def _act_ibp(p_lo: np.ndarray, p_hi: np.ndarray, act: str) -> tuple[np.ndarray, 
     if act == "relu":
         return np.maximum(0.0, p_lo), np.maximum(0.0, p_hi)
     if act == "gelu":
+        # Exact unique global minimum of tanh-approx GELU is at z* = -0.7524614220710162
+        # with value g(z*) = -0.1700407505712541 (NOT erf-GELU's -0.7518!).
+        # Use conservative outer bracket [-0.7525, -0.7524] and strict lower bound -0.170041.
         g_lo, g_hi = _gelu_np(p_lo), _gelu_np(p_hi)
-        contains_min = (p_lo <= -0.7518) & (p_hi >= -0.7518)
-        lo = np.where(contains_min, np.minimum(-0.17005, np.minimum(g_lo, g_hi)), np.minimum(g_lo, g_hi))
+        contains_min = (p_lo <= -0.7524) & (p_hi >= -0.7525)
+        lo = np.where(contains_min, np.minimum(-0.170041, np.minimum(g_lo, g_hi)), np.minimum(g_lo, g_hi))
         hi = np.maximum(g_lo, g_hi)
-        return lo, hi
+        pad = 1e-11 * (1.0 + np.maximum(np.abs(lo), np.abs(hi)))
+        return lo - pad, hi + pad
     return p_lo, p_hi
 
 
@@ -391,17 +397,19 @@ def verify_siamese_deep_equivalence(
     diff_emp = np.abs(eval_mlp(net_layers, x_all) - eval_mlp(prog_layers, x_all))
     delta_lower = float(np.max(diff_emp))
 
+    # Soundness check MUST use unrounded outward-padded upper bound; report rounded UPWARD!
     status = "ACCEPTED" if delta_upper <= eps_target else "REJECTED"
+    delta_upper_out = math.ceil(delta_upper * 1e9) / 1e9
     gap_ratio = delta_upper / max(delta_lower, 1e-9)
     return DeepVerificationCertificate(
         status=status,
         method=method_used,
         eps_target=eps_target,
         delta_lower_pgd=round(delta_lower, 6),
-        delta_upper_certified=round(delta_upper, 6),
+        delta_upper_certified=delta_upper_out,
         soundness_gap_ratio=round(gap_ratio, 3),
         elapsed_seconds=round(time.perf_counter() - t0, 5),
-        reason=f"{method_used}: {delta_lower:.5f} <= delta* <= {delta_upper:.5f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
+        reason=f"{method_used}: {delta_lower:.6f} <= delta* <= {delta_upper_out:.6f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
     )
 
 
@@ -535,14 +543,15 @@ def verify_attention_equivalence(
         max_emp = max(max_emp, float(np.max(np.abs(yn - yp))))
 
     status = "ACCEPTED" if delta_upper <= eps_target else "REJECTED"
+    delta_upper_out = math.ceil(delta_upper * 1e9) / 1e9
     gap_ratio = delta_upper / max(max_emp, 1e-9)
     return DeepVerificationCertificate(
         status=status,
         method="sound_attention_lipschitz_ibp",
         eps_target=eps_target,
         delta_lower_pgd=round(max_emp, 6),
-        delta_upper_certified=round(delta_upper, 6),
+        delta_upper_certified=delta_upper_out,
         soundness_gap_ratio=round(gap_ratio, 3),
         elapsed_seconds=round(time.perf_counter() - t0, 5),
-        reason=f"Sound Attention Verifier: {max_emp:.5f} <= delta* <= {delta_upper:.5f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
+        reason=f"Sound Attention Verifier: {max_emp:.6f} <= delta* <= {delta_upper_out:.6f} ({'<=' if status == 'ACCEPTED' else '>'} eps={eps_target}).",
     )

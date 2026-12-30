@@ -22,9 +22,10 @@ class CompositionalLearner:
     (residual MSE <= mse_threshold), using at most max_callees programs.
     """
 
-    def __init__(self, max_callees: int = 3, r2_threshold: float = 0.96) -> None:
+    def __init__(self, max_callees: int = 3, r2_threshold: float = 0.96, max_residual_eps: float = 0.35) -> None:
         self.max_callees = max_callees
         self.r2_threshold = r2_threshold
+        self.max_residual_eps = max_residual_eps
 
     def try_compose(
         self,
@@ -34,6 +35,7 @@ class CompositionalLearner:
         registry: KnowledgeRegistry,
         domain_low: float = -1.0,
         domain_high: float = 1.0,
+        eps_target: float | None = None,
     ) -> tuple[SymbolicProgram, VerificationCertificate] | None:
         progs = registry.all_programs()
         if not progs:
@@ -76,10 +78,13 @@ class CompositionalLearner:
         if best_r2 < self.r2_threshold:
             return None
 
-        # Verify quantized composite prediction still clears r2_threshold
+        # Verify quantized composite prediction clears BOTH R^2 AND worst-case L_inf residual!
+        # (Prevents accepting a composition that has high average R^2=96% but large exception errors!)
         q_pred = best_bias + Phi[:, selected] @ best_coef
         q_r2 = 1.0 - float(np.mean((y - q_pred) ** 2)) / y_var
-        if q_r2 < self.r2_threshold:
+        max_task_residual = float(np.max(np.abs(y - q_pred)))
+        tol = self.max_residual_eps if eps_target is None else float(eps_target)
+        if q_r2 < self.r2_threshold or max_task_residual > tol:
             return None
 
         callee_ids = tuple(prog_ids[i] for i in selected)
@@ -88,11 +93,15 @@ class CompositionalLearner:
         # Union of callee certified domains (intersection for soundness)
         lo = max([domain_low] + [progs[cid].interface.domain_low for cid in callee_ids])
         hi = min([domain_high] + [progs[cid].interface.domain_high for cid in callee_ids])
-        # Propagate worst-case error bound from callees: |c_i| * eps_i
+        # Propagate worst-case execution error bound from callees: sum |c_i| * eps_i
         prop_eps = sum(
             abs(w) * (registry.get_entry(progs[cid].task_id).certificate.certified_upper_bound or 0.0)
             for cid, w in zip(callee_ids, callee_weights)
         )
+        # Total conservative bound combines callee execution propagation + observed worst-case task residual
+        total_bound = prop_eps + max_task_residual
+        if total_bound > tol:
+            return None
 
         iface = MechanismInterface(
             input_dim=x_train.shape[1],
@@ -114,13 +123,17 @@ class CompositionalLearner:
         )
         cert = VerificationCertificate(
             status="ACCEPTED",
-            method="compositional_bound_propagation",
-            eps_target=max(prop_eps, 0.08),
-            certified_upper_bound=round(prop_eps, 6),
+            method="compositional_execution_and_residual_check",
+            eps_target=tol,
+            certified_upper_bound=round(total_bound, 6),
             non_interference_verified=True,
             counterexample_x=None,
             counterexample_error=None,
             elapsed_seconds=0.0,
-            reason=f"Composed from {callee_ids} (train R2={q_r2:.4f}, propagated bound={prop_eps:.5f}).",
+            reason=(
+                f"Composed from {callee_ids} (train R2={q_r2:.4f}, "
+                f"exec_prop_bound={prop_eps:.5f}, max_task_residual={max_task_residual:.5f}, "
+                f"total={total_bound:.5f} <= eps={tol:.5f})."
+            ),
         )
         return comp_prog, cert
