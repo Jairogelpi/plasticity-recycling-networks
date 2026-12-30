@@ -1,0 +1,83 @@
+{
+  "investigation": "INV-30b_Real_World_Data_vs_Strong_Specialists",
+  "elapsed_seconds": 60.77,
+  "digits_55_tasks_4KiB": {
+    "b_max_bytes": 4096,
+    "CPRN_INV30": {
+      "solved_certified_only_acc88": 32,
+      "solved_total_acc88": 32,
+      "stored_certified": 32,
+      "stored_fallbacks": 0,
+      "mean_acc_certified": 0.9764,
+      "actual_disk_bytes": 3287,
+      "post_reload_cert_verification": {
+        "checked": 32,
+        "domain_failures": 0,
+        "bound_decreases_after_reload": 0,
+        "eps_overflows_after_reload": 0,
+        "max_stored_accum_eps_after_reload": 0.1353759765625,
+        "all_passed": true
+      },
+      "neg_false_accepts": "0/33"
+    },
+    "Compact_Recursive_INT8_WithReserve": {
+      "solved_acc88": 33,
+      "stored": 33,
+      "mean_acc": 0.9754,
+      "disk_bytes": 3330
+    },
+    "Compact_Recursive_INT8_NoReserve": {
+      "solved_acc88": 42,
+      "stored": 42,
+      "mean_acc": 0.9746,
+      "disk_bytes": 4032
+    },
+    "Specialized_LogisticRegression_55t": {
+      "solved_acc88": 39,
+      "mean_acc": 0.9156,
+      "bytes_est": 770,
+      "note": "Linear classifier fails nonlinear pair tasks!"
+    },
+    "Specialized_RandomForest_10t_sample": {
+      "solved_of_10": 10,
+      "mean_acc": 0.9719,
+      "bytes_for_10_tasks": 858146,
+      "fits_in_4KiB": 0
+    },
+    "KillSwitch_mean_acc": 0.447
+  },
+  "california_and_clinical": {
+    "california_housing_real_valuation": {
+      "CPRN_INV30_r2": 0.7173,
+      "CPRN_disk_bytes": 251,
+      "CPRN_post_verify": {
+        "checked": 1,
+        "domain_failures": 0,
+        "bound_decreases_after_reload": 0,
+        "eps_overflows_after_reload": 0,
+        "max_stored_accum_eps_after_reload": 0.007610321044921875,
+        "all_passed": true
+      },
+      "KillSwitch_r2": -0.1153,
+      "Specialized_Ridge_r2": 0.6446,
+      "Specialized_RandomForest_r2": 0.6624,
+      "Specialized_RandomForest_bytes": 701579,
+      "compression_vs_RF_x": 2795.1
+    },
+    "breast_cancer_and_wine_certified": {
+      "breast_cancer_CPRN_acc": 0.9586,
+      "breast_cancer_LogReg_acc": 0.9645,
+      "wine_CPRN_acc": 0.9811,
+      "wine_LogReg_acc": 0.9057,
+      "disk_bytes_both": 432,
+      "post_verify": {
+        "checked": 2,
+        "domain_failures": 0,
+        "bound_decreases_after_reload": 0,
+        "eps_overflows_after_reload": 0,
+        "max_stored_accum_eps_after_reload": 0.132080078125,
+        "all_passed": true
+      }
+    }
+  }
+}

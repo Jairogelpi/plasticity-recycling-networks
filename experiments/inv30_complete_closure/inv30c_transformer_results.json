@@ -1,0 +1,27 @@
+{
+  "investigation": "INV-30c_Real_PyTorch_Transformer_Full_Closed_Loop_Validation",
+  "elapsed_seconds": 117.22,
+  "certified_mlp_blocks": "12/12",
+  "max_post_reload_crown_bound": 0.00787,
+  "bound_decreases_after_reload": 0,
+  "active_layer_weight_norm_after_wipe": 0.0,
+  "causal_prefix_only_routing_acc_pct": 100.0,
+  "std_sequential_ppl_by_domain": {
+    "stories": 1515.63,
+    "python": 672.77,
+    "lean4": 2.09
+  },
+  "cprn_cold_reloaded_ppl_by_domain": {
+    "stories": 1.88,
+    "python": 1.69,
+    "lean4": 1.9
+  },
+  "mean_ppl_std_vs_cprn": [
+    730.16,
+    1.82
+  ],
+  "disk_bytes_3_domains_cprn_binary": 1118742,
+  "disk_bytes_3_domains_full_fp16_adapters": 2674944,
+  "layer_storage_compression_x": 2.39,
+  "inference_speedup_cpu_x": 1.02
+}

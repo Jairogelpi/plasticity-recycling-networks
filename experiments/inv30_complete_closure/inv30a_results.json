@@ -1,0 +1,1001 @@
+{
+  "investigation": "INV-30a_VS_Compact_Recursive_INT8_Certified_Only_and_Post_Load_Verify",
+  "b_max_bytes": 16384,
+  "max_total_eps_enforced": 0.35,
+  "elapsed_seconds": 1732.4,
+  "part1_original_non_contractive_D4_5seeds": {
+    "per_seed": {
+      "42": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 32,
+          "solved_frontier_certified_only": 15,
+          "solved_total_with_fallbacks": 34,
+          "solved_frontier_with_fallbacks": 17,
+          "frontier_mean_r2": 0.6745,
+          "stored_certified": 75,
+          "stored_fallbacks": 5,
+          "actual_disk_binary_bytes": 4881,
+          "total_accounted_bytes": 5679,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 75,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.308349609375,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/80",
+          "wipe_norm": 0.0,
+          "elapsed_s": 27.21,
+          "total_grad_steps": 48320
+        },
+        "Compact_Recursive_INT8": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 46,
+          "solved_frontier": 28,
+          "frontier_mean_r2": 0.7143,
+          "stored": 80,
+          "actual_disk_bytes": 6653,
+          "total_accounted_bytes": 7377,
+          "bytes_per_solved": 160.4,
+          "elapsed_s": 43.68,
+          "certified": false
+        }
+      },
+      "101": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 38,
+          "solved_frontier_certified_only": 21,
+          "solved_total_with_fallbacks": 38,
+          "solved_frontier_with_fallbacks": 21,
+          "frontier_mean_r2": 0.6903,
+          "stored_certified": 79,
+          "stored_fallbacks": 1,
+          "actual_disk_binary_bytes": 5139,
+          "total_accounted_bytes": 5941,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 79,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.306396484375,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/80",
+          "wipe_norm": 0.0,
+          "elapsed_s": 36.79,
+          "total_grad_steps": 48240
+        },
+        "Compact_Recursive_INT8": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 59,
+          "solved_frontier": 41,
+          "frontier_mean_r2": 0.7535,
+          "stored": 80,
+          "actual_disk_bytes": 6563,
+          "total_accounted_bytes": 7287,
+          "bytes_per_solved": 123.5,
+          "elapsed_s": 12.96,
+          "certified": false
+        }
+      },
+      "202": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 17,
+          "solved_frontier_certified_only": 2,
+          "solved_total_with_fallbacks": 17,
+          "solved_frontier_with_fallbacks": 2,
+          "frontier_mean_r2": 0.5368,
+          "stored_certified": 73,
+          "stored_fallbacks": 7,
+          "actual_disk_binary_bytes": 5212,
+          "total_accounted_bytes": 6008,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 73,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.304931640625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/80",
+          "wipe_norm": 0.0,
+          "elapsed_s": 28.49,
+          "total_grad_steps": 51930
+        },
+        "Compact_Recursive_INT8": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 51,
+          "solved_frontier": 32,
+          "frontier_mean_r2": 0.6951,
+          "stored": 80,
+          "actual_disk_bytes": 6638,
+          "total_accounted_bytes": 7362,
+          "bytes_per_solved": 144.4,
+          "elapsed_s": 12.39,
+          "certified": false
+        }
+      },
+      "303": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 32,
+          "solved_frontier_certified_only": 15,
+          "solved_total_with_fallbacks": 32,
+          "solved_frontier_with_fallbacks": 15,
+          "frontier_mean_r2": 0.6329,
+          "stored_certified": 75,
+          "stored_fallbacks": 5,
+          "actual_disk_binary_bytes": 5379,
+          "total_accounted_bytes": 6177,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 75,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.3125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/80",
+          "wipe_norm": 0.0,
+          "elapsed_s": 30.11,
+          "total_grad_steps": 52930
+        },
+        "Compact_Recursive_INT8": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 48,
+          "solved_frontier": 30,
+          "frontier_mean_r2": 0.7027,
+          "stored": 80,
+          "actual_disk_bytes": 6578,
+          "total_accounted_bytes": 7302,
+          "bytes_per_solved": 152.1,
+          "elapsed_s": 11.98,
+          "certified": false
+        }
+      },
+      "314159": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 43,
+          "solved_frontier_certified_only": 25,
+          "solved_total_with_fallbacks": 47,
+          "solved_frontier_with_fallbacks": 29,
+          "frontier_mean_r2": 0.6686,
+          "stored_certified": 72,
+          "stored_fallbacks": 8,
+          "actual_disk_binary_bytes": 5075,
+          "total_accounted_bytes": 5870,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 72,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.343994140625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/80",
+          "wipe_norm": 0.0,
+          "elapsed_s": 31.8,
+          "total_grad_steps": 48390
+        },
+        "Compact_Recursive_INT8": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 63,
+          "solved_frontier": 43,
+          "frontier_mean_r2": 0.7396,
+          "stored": 80,
+          "actual_disk_bytes": 6428,
+          "total_accounted_bytes": 7152,
+          "bytes_per_solved": 113.5,
+          "elapsed_s": 13.91,
+          "certified": false
+        }
+      }
+    },
+    "aggregate": {
+      "CPRN_certified_only_mean_ci95": [
+        15.6,
+        7.63
+      ],
+      "CPRN_with_fallbacks_mean_ci95": [
+        16.8,
+        8.64
+      ],
+      "Compact_Recursive_INT8_mean_ci95": [
+        34.8,
+        5.93
+      ]
+    }
+  },
+  "part2_contractive_depth_scaling_D1_to_D32": {
+    "D=1": {
+      "depth": 1,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 68,
+        "solved_frontier_certified_only": 60,
+        "solved_total_with_fallbacks": 68,
+        "solved_frontier_with_fallbacks": 60,
+        "frontier_mean_r2": 0.9512,
+        "stored_certified": 68,
+        "stored_fallbacks": 0,
+        "actual_disk_binary_bytes": 3851,
+        "total_accounted_bytes": 4642,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 68,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.009765625,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/68",
+        "wipe_norm": 0.0,
+        "elapsed_s": 6.36,
+        "total_grad_steps": 19810
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 68,
+        "solved_frontier": 60,
+        "frontier_mean_r2": 0.9586,
+        "stored": 68,
+        "actual_disk_bytes": 5807,
+        "total_accounted_bytes": 6531,
+        "bytes_per_solved": 96.0,
+        "elapsed_s": 10.06,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 68,
+        "solved_frontier": 60,
+        "frontier_mean_r2": 0.9586,
+        "stored": 68,
+        "actual_disk_bytes": 5807,
+        "total_accounted_bytes": 5807,
+        "bytes_per_solved": 85.4,
+        "elapsed_s": 9.92,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 66,
+        "solved_frontier_certified": 58,
+        "stored_certified": 66,
+        "cert_rejects": 2,
+        "neg_false_accepts": "0/60",
+        "max_accum_eps": 0.33744,
+        "bytes_used": 3192,
+        "elapsed_s": 2.71
+      },
+      "KillSwitch_ZeroTrain": 0
+    },
+    "D=2": {
+      "depth": 2,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 64,
+        "solved_frontier_certified_only": 53,
+        "solved_total_with_fallbacks": 64,
+        "solved_frontier_with_fallbacks": 53,
+        "frontier_mean_r2": 0.8587,
+        "stored_certified": 71,
+        "stored_fallbacks": 0,
+        "actual_disk_binary_bytes": 5343,
+        "total_accounted_bytes": 6137,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 71,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.2059326171875,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/71",
+        "wipe_norm": 0.0,
+        "elapsed_s": 28.93,
+        "total_grad_steps": 33480
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 68,
+        "solved_frontier": 57,
+        "frontier_mean_r2": 0.9012,
+        "stored": 71,
+        "actual_disk_bytes": 6626,
+        "total_accounted_bytes": 7350,
+        "bytes_per_solved": 108.1,
+        "elapsed_s": 15.32,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 68,
+        "solved_frontier": 57,
+        "frontier_mean_r2": 0.9012,
+        "stored": 71,
+        "actual_disk_bytes": 6626,
+        "total_accounted_bytes": 6626,
+        "bytes_per_solved": 97.4,
+        "elapsed_s": 11.77,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 27,
+        "solved_frontier_certified": 19,
+        "stored_certified": 71,
+        "cert_rejects": 0,
+        "neg_false_accepts": "0/63",
+        "max_accum_eps": 0.28033,
+        "bytes_used": 3448,
+        "elapsed_s": 3.65
+      },
+      "KillSwitch_ZeroTrain": 0
+    },
+    "D=4": {
+      "depth": 4,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 66,
+        "solved_frontier_certified_only": 49,
+        "solved_total_with_fallbacks": 66,
+        "solved_frontier_with_fallbacks": 49,
+        "frontier_mean_r2": 0.7999,
+        "stored_certified": 77,
+        "stored_fallbacks": 0,
+        "actual_disk_binary_bytes": 5231,
+        "total_accounted_bytes": 6031,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 77,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.25341796875,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/77",
+        "wipe_norm": 0.0,
+        "elapsed_s": 24.83,
+        "total_grad_steps": 42370
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 64,
+        "solved_frontier": 48,
+        "frontier_mean_r2": 0.8186,
+        "stored": 77,
+        "actual_disk_bytes": 7049,
+        "total_accounted_bytes": 7773,
+        "bytes_per_solved": 121.5,
+        "elapsed_s": 13.78,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 64,
+        "solved_frontier": 48,
+        "frontier_mean_r2": 0.8186,
+        "stored": 77,
+        "actual_disk_bytes": 7049,
+        "total_accounted_bytes": 7049,
+        "bytes_per_solved": 110.1,
+        "elapsed_s": 13.96,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 14,
+        "solved_frontier_certified": 5,
+        "stored_certified": 77,
+        "cert_rejects": 0,
+        "neg_false_accepts": "0/69",
+        "max_accum_eps": 0.33416,
+        "bytes_used": 3673,
+        "elapsed_s": 4.19
+      },
+      "KillSwitch_ZeroTrain": 0
+    },
+    "D=8": {
+      "depth": 8,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 72,
+        "solved_frontier_certified_only": 44,
+        "solved_total_with_fallbacks": 72,
+        "solved_frontier_with_fallbacks": 44,
+        "frontier_mean_r2": 0.7858,
+        "stored_certified": 89,
+        "stored_fallbacks": 0,
+        "actual_disk_binary_bytes": 5926,
+        "total_accounted_bytes": 6738,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 89,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.06158447265625,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/89",
+        "wipe_norm": 0.0,
+        "elapsed_s": 29.9,
+        "total_grad_steps": 52900
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 81,
+        "solved_frontier": 53,
+        "frontier_mean_r2": 0.8283,
+        "stored": 89,
+        "actual_disk_bytes": 7865,
+        "total_accounted_bytes": 8589,
+        "bytes_per_solved": 106.0,
+        "elapsed_s": 14.69,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 81,
+        "solved_frontier": 53,
+        "frontier_mean_r2": 0.8283,
+        "stored": 89,
+        "actual_disk_bytes": 7865,
+        "total_accounted_bytes": 7865,
+        "bytes_per_solved": 97.1,
+        "elapsed_s": 17.97,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 12,
+        "solved_frontier_certified": 2,
+        "stored_certified": 89,
+        "cert_rejects": 0,
+        "neg_false_accepts": "0/81",
+        "max_accum_eps": 0.18366,
+        "bytes_used": 4030,
+        "elapsed_s": 5.06
+      },
+      "KillSwitch_ZeroTrain": 0
+    },
+    "D=16": {
+      "depth": 16,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 91,
+        "solved_frontier_certified_only": 43,
+        "solved_total_with_fallbacks": 91,
+        "solved_frontier_with_fallbacks": 43,
+        "frontier_mean_r2": 0.7615,
+        "stored_certified": 113,
+        "stored_fallbacks": 0,
+        "actual_disk_binary_bytes": 6872,
+        "total_accounted_bytes": 7708,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 113,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.32177734375,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/113",
+        "wipe_norm": 0.0,
+        "elapsed_s": 36.84,
+        "total_grad_steps": 65470
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 95,
+        "solved_frontier": 47,
+        "frontier_mean_r2": 0.799,
+        "stored": 113,
+        "actual_disk_bytes": 9707,
+        "total_accounted_bytes": 10431,
+        "bytes_per_solved": 109.8,
+        "elapsed_s": 19.66,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 95,
+        "solved_frontier": 47,
+        "frontier_mean_r2": 0.799,
+        "stored": 113,
+        "actual_disk_bytes": 9707,
+        "total_accounted_bytes": 9707,
+        "bytes_per_solved": 102.2,
+        "elapsed_s": 20.12,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 11,
+        "solved_frontier_certified": 0,
+        "stored_certified": 113,
+        "cert_rejects": 0,
+        "neg_false_accepts": "0/105",
+        "max_accum_eps": 0.20009,
+        "bytes_used": 4807,
+        "elapsed_s": 5.01
+      },
+      "KillSwitch_ZeroTrain": 0
+    },
+    "D=32": {
+      "depth": 32,
+      "CPRN_INV30": {
+        "method": "CPRN_INV30",
+        "solved_certified_only": 124,
+        "solved_frontier_certified_only": 38,
+        "solved_total_with_fallbacks": 126,
+        "solved_frontier_with_fallbacks": 38,
+        "frontier_mean_r2": 0.7389,
+        "stored_certified": 159,
+        "stored_fallbacks": 2,
+        "actual_disk_binary_bytes": 9024,
+        "total_accounted_bytes": 9906,
+        "disk_within_budget": true,
+        "reload_max_diff": 0.0,
+        "post_reload_cert_verification": {
+          "checked": 159,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.296630859375,
+          "all_passed": true
+        },
+        "neg_false_accepts": "0/161",
+        "wipe_norm": 0.0,
+        "elapsed_s": 52.73,
+        "total_grad_steps": 90230
+      },
+      "Compact_Recursive_INT8_WithCoreReserve": {
+        "method": "Compact_Recursive_INT8_WithCoreReserve",
+        "solved_total": 133,
+        "solved_frontier": 41,
+        "frontier_mean_r2": 0.7697,
+        "stored": 161,
+        "actual_disk_bytes": 13226,
+        "total_accounted_bytes": 13950,
+        "bytes_per_solved": 104.9,
+        "elapsed_s": 32.5,
+        "certified": false
+      },
+      "Compact_Recursive_INT8_NoReserve": {
+        "method": "Compact_Recursive_INT8_NoReserve",
+        "solved_total": 133,
+        "solved_frontier": 41,
+        "frontier_mean_r2": 0.7697,
+        "stored": 161,
+        "actual_disk_bytes": 13226,
+        "total_accounted_bytes": 13226,
+        "bytes_per_solved": 99.4,
+        "elapsed_s": 32.36,
+        "certified": false
+      },
+      "Recursive_Cert_Ridge_UncappedIBP": {
+        "method": "Recursive_Cert_Ridge_UncappedIBP",
+        "solved_certified_only": 13,
+        "solved_frontier_certified": 1,
+        "stored_certified": 161,
+        "cert_rejects": 0,
+        "neg_false_accepts": "0/153",
+        "max_accum_eps": 0.20467,
+        "bytes_used": 6373,
+        "elapsed_s": 9.02
+      },
+      "KillSwitch_ZeroTrain": 0
+    }
+  },
+  "part3_true_16KiB_saturation_349_tasks_5seeds": {
+    "per_seed": {
+      "42": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 236,
+          "solved_frontier_certified_only": 208,
+          "solved_total_with_fallbacks": 236,
+          "solved_frontier_with_fallbacks": 208,
+          "frontier_mean_r2": 0.8,
+          "stored_certified": 290,
+          "stored_fallbacks": 0,
+          "actual_disk_binary_bytes": 15306,
+          "total_accounted_bytes": 16319,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 290,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.1920166015625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/291",
+          "wipe_norm": 0.0,
+          "elapsed_s": 93.58,
+          "total_grad_steps": 162400
+        },
+        "Compact_Recursive_INT8_WithCoreReserve": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 165,
+          "solved_frontier": 137,
+          "frontier_mean_r2": 0.8261,
+          "stored": 192,
+          "actual_disk_bytes": 15644,
+          "total_accounted_bytes": 16368,
+          "bytes_per_solved": 99.2,
+          "elapsed_s": 39.16,
+          "certified": false
+        },
+        "Compact_Recursive_INT8_NoReserve": {
+          "method": "Compact_Recursive_INT8_NoReserve",
+          "solved_total": 175,
+          "solved_frontier": 147,
+          "frontier_mean_r2": 0.8274,
+          "stored": 202,
+          "actual_disk_bytes": 16334,
+          "total_accounted_bytes": 16334,
+          "bytes_per_solved": 93.3,
+          "elapsed_s": 37.11,
+          "certified": false
+        },
+        "Recursive_Cert_Ridge_UncappedIBP": {
+          "method": "Recursive_Cert_Ridge_UncappedIBP",
+          "solved_certified_only": 28,
+          "solved_frontier_certified": 18,
+          "stored_certified": 342,
+          "cert_rejects": 7,
+          "neg_false_accepts": "0/341",
+          "max_accum_eps": 0.34512,
+          "bytes_used": 12510,
+          "elapsed_s": 24.03
+        },
+        "cprn_cert_only_vs_compact_int8_res_ratio_x": 1.43,
+        "cprn_cert_only_vs_compact_int8_nores_ratio_x": 1.35
+      },
+      "101": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 155,
+          "solved_frontier_certified_only": 130,
+          "solved_total_with_fallbacks": 179,
+          "solved_frontier_with_fallbacks": 154,
+          "frontier_mean_r2": 0.7645,
+          "stored_certified": 246,
+          "stored_fallbacks": 32,
+          "actual_disk_binary_bytes": 15364,
+          "total_accounted_bytes": 16333,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 246,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.344482421875,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/279",
+          "wipe_norm": 0.0,
+          "elapsed_s": 96.25,
+          "total_grad_steps": 165540
+        },
+        "Compact_Recursive_INT8_WithCoreReserve": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 140,
+          "solved_frontier": 113,
+          "frontier_mean_r2": 0.7824,
+          "stored": 187,
+          "actual_disk_bytes": 15599,
+          "total_accounted_bytes": 16323,
+          "bytes_per_solved": 116.6,
+          "elapsed_s": 32.2,
+          "certified": false
+        },
+        "Compact_Recursive_INT8_NoReserve": {
+          "method": "Compact_Recursive_INT8_NoReserve",
+          "solved_total": 149,
+          "solved_frontier": 122,
+          "frontier_mean_r2": 0.7835,
+          "stored": 197,
+          "actual_disk_bytes": 16349,
+          "total_accounted_bytes": 16349,
+          "bytes_per_solved": 109.7,
+          "elapsed_s": 38.12,
+          "certified": false
+        },
+        "Recursive_Cert_Ridge_UncappedIBP": {
+          "method": "Recursive_Cert_Ridge_UncappedIBP",
+          "solved_certified_only": 17,
+          "solved_frontier_certified": 8,
+          "stored_certified": 342,
+          "cert_rejects": 7,
+          "neg_false_accepts": "0/341",
+          "max_accum_eps": 0.31648,
+          "bytes_used": 12600,
+          "elapsed_s": 24.85
+        },
+        "cprn_cert_only_vs_compact_int8_res_ratio_x": 1.11,
+        "cprn_cert_only_vs_compact_int8_nores_ratio_x": 1.04
+      },
+      "202": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 207,
+          "solved_frontier_certified_only": 181,
+          "solved_total_with_fallbacks": 223,
+          "solved_frontier_with_fallbacks": 196,
+          "frontier_mean_r2": 0.7873,
+          "stored_certified": 278,
+          "stored_fallbacks": 19,
+          "actual_disk_binary_bytes": 15382,
+          "total_accounted_bytes": 16383,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 278,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.338134765625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/298",
+          "wipe_norm": 0.0,
+          "elapsed_s": 97.07,
+          "total_grad_steps": 170590
+        },
+        "Compact_Recursive_INT8_WithCoreReserve": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 159,
+          "solved_frontier": 131,
+          "frontier_mean_r2": 0.8108,
+          "stored": 190,
+          "actual_disk_bytes": 15638,
+          "total_accounted_bytes": 16362,
+          "bytes_per_solved": 102.9,
+          "elapsed_s": 32.57,
+          "certified": false
+        },
+        "Compact_Recursive_INT8_NoReserve": {
+          "method": "Compact_Recursive_INT8_NoReserve",
+          "solved_total": 167,
+          "solved_frontier": 139,
+          "frontier_mean_r2": 0.8116,
+          "stored": 200,
+          "actual_disk_bytes": 16373,
+          "total_accounted_bytes": 16373,
+          "bytes_per_solved": 98.0,
+          "elapsed_s": 35.92,
+          "certified": false
+        },
+        "Recursive_Cert_Ridge_UncappedIBP": {
+          "method": "Recursive_Cert_Ridge_UncappedIBP",
+          "solved_certified_only": 11,
+          "solved_frontier_certified": 3,
+          "stored_certified": 343,
+          "cert_rejects": 6,
+          "neg_false_accepts": "0/341",
+          "max_accum_eps": 0.34801,
+          "bytes_used": 12575,
+          "elapsed_s": 23.93
+        },
+        "cprn_cert_only_vs_compact_int8_res_ratio_x": 1.3,
+        "cprn_cert_only_vs_compact_int8_nores_ratio_x": 1.24
+      },
+      "303": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 187,
+          "solved_frontier_certified_only": 162,
+          "solved_total_with_fallbacks": 195,
+          "solved_frontier_with_fallbacks": 170,
+          "frontier_mean_r2": 0.7724,
+          "stored_certified": 255,
+          "stored_fallbacks": 16,
+          "actual_disk_binary_bytes": 15383,
+          "total_accounted_bytes": 16361,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 255,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.34375,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/272",
+          "wipe_norm": 0.0,
+          "elapsed_s": 88.5,
+          "total_grad_steps": 159700
+        },
+        "Compact_Recursive_INT8_WithCoreReserve": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 161,
+          "solved_frontier": 135,
+          "frontier_mean_r2": 0.8018,
+          "stored": 191,
+          "actual_disk_bytes": 15611,
+          "total_accounted_bytes": 16335,
+          "bytes_per_solved": 101.5,
+          "elapsed_s": 33.09,
+          "certified": false
+        },
+        "Compact_Recursive_INT8_NoReserve": {
+          "method": "Compact_Recursive_INT8_NoReserve",
+          "solved_total": 168,
+          "solved_frontier": 142,
+          "frontier_mean_r2": 0.8021,
+          "stored": 200,
+          "actual_disk_bytes": 16313,
+          "total_accounted_bytes": 16313,
+          "bytes_per_solved": 97.1,
+          "elapsed_s": 34.8,
+          "certified": false
+        },
+        "Recursive_Cert_Ridge_UncappedIBP": {
+          "method": "Recursive_Cert_Ridge_UncappedIBP",
+          "solved_certified_only": 19,
+          "solved_frontier_certified": 11,
+          "stored_certified": 349,
+          "cert_rejects": 0,
+          "neg_false_accepts": "0/341",
+          "max_accum_eps": 0.31902,
+          "bytes_used": 12812,
+          "elapsed_s": 21.66
+        },
+        "cprn_cert_only_vs_compact_int8_res_ratio_x": 1.16,
+        "cprn_cert_only_vs_compact_int8_nores_ratio_x": 1.11
+      },
+      "314159": {
+        "CPRN_INV30": {
+          "method": "CPRN_INV30",
+          "solved_certified_only": 246,
+          "solved_frontier_certified_only": 219,
+          "solved_total_with_fallbacks": 258,
+          "solved_frontier_with_fallbacks": 230,
+          "frontier_mean_r2": 0.8189,
+          "stored_certified": 277,
+          "stored_fallbacks": 16,
+          "actual_disk_binary_bytes": 15375,
+          "total_accounted_bytes": 16375,
+          "disk_within_budget": true,
+          "reload_max_diff": 0.0,
+          "post_reload_cert_verification": {
+            "checked": 277,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.347412109375,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/294",
+          "wipe_norm": 0.0,
+          "elapsed_s": 86.77,
+          "total_grad_steps": 160060
+        },
+        "Compact_Recursive_INT8_WithCoreReserve": {
+          "method": "Compact_Recursive_INT8_WithCoreReserve",
+          "solved_total": 171,
+          "solved_frontier": 143,
+          "frontier_mean_r2": 0.8312,
+          "stored": 189,
+          "actual_disk_bytes": 15575,
+          "total_accounted_bytes": 16299,
+          "bytes_per_solved": 95.3,
+          "elapsed_s": 33.3,
+          "certified": false
+        },
+        "Compact_Recursive_INT8_NoReserve": {
+          "method": "Compact_Recursive_INT8_NoReserve",
+          "solved_total": 180,
+          "solved_frontier": 152,
+          "frontier_mean_r2": 0.8302,
+          "stored": 199,
+          "actual_disk_bytes": 16340,
+          "total_accounted_bytes": 16340,
+          "bytes_per_solved": 90.8,
+          "elapsed_s": 38.2,
+          "certified": false
+        },
+        "Recursive_Cert_Ridge_UncappedIBP": {
+          "method": "Recursive_Cert_Ridge_UncappedIBP",
+          "solved_certified_only": 23,
+          "solved_frontier_certified": 15,
+          "stored_certified": 340,
+          "cert_rejects": 9,
+          "neg_false_accepts": "0/341",
+          "max_accum_eps": 0.33858,
+          "bytes_used": 12512,
+          "elapsed_s": 24.15
+        },
+        "cprn_cert_only_vs_compact_int8_res_ratio_x": 1.44,
+        "cprn_cert_only_vs_compact_int8_nores_ratio_x": 1.37
+      }
+    },
+    "aggregate": {
+      "CPRN_certified_only_mean_ci95": [
+        206.2,
+        32.39
+      ],
+      "CPRN_with_fallbacks_mean_ci95": [
+        218.2,
+        27.71
+      ],
+      "Compact_Recursive_INT8_with_reserve_mean_ci95": [
+        159.2,
+        10.23
+      ],
+      "Compact_Recursive_INT8_no_reserve_mean_ci95": [
+        167.8,
+        10.32
+      ],
+      "Recursive_Cert_Ridge_UncappedIBP_mean_ci95": [
+        19.6,
+        5.6
+      ],
+      "cprn_cert_only_vs_compact_with_reserve_ratio_x": 1.3,
+      "cprn_cert_only_vs_compact_no_reserve_ratio_x": 1.23,
+      "cprn_cert_only_wins_vs_compact_with_reserve": 5,
+      "cprn_cert_only_wins_vs_compact_no_reserve": 5
+    }
+  },
+  "part4_learning_cost_reduction": {
+    "library_size_Kt": 49,
+    "cprn_mean_r2_by_N": {
+      "15": 0.5751,
+      "25": 0.7642,
+      "40": 0.8257,
+      "65": 0.8269,
+      "110": 0.8382,
+      "200": 0.8458,
+      "350": 0.8203
+    },
+    "scratch_mean_r2_by_N": {
+      "15": -0.1669,
+      "25": -0.0724,
+      "40": 0.0388,
+      "65": 0.3012,
+      "110": 0.4435,
+      "200": 0.6137,
+      "350": 0.6543
+    },
+    "N_needed_for_R2_080_cprn": 40,
+    "N_needed_for_R2_080_scratch": ">350",
+    "N_needed_for_R2_085_cprn": null,
+    "N_needed_for_R2_085_scratch": ">350",
+    "sample_reduction_pct_for_085_at_least": 0.0,
+    "gradient_steps_cprn_vs_scratch": [
+      180,
+      320
+    ]
+  }
+}

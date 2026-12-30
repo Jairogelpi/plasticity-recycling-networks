@@ -42,6 +42,20 @@ from architecture.verifier.independent_binary_verifier import (
 )
 
 
+def _fp16_ceil(val: float) -> float:
+    """
+    Strictly conservative UPWARD rounding to IEEE-754 float16 (`_fp16_ceil(v) >= v` ALWAYS!).
+    Closes Auditor Bug 5B permanently: serialized certificate bounds NEVER decrease on reload,
+    and enforcing `_fp16_ceil(bound) <= max_total_eps` before acceptance prevents post-reload
+    overflow (e.g., `0.34998 -> 0.35009765625 > 0.35`).
+    """
+    v = float(min(max(val, 0.0), 65000.0))
+    h = np.float16(v)
+    if float(h) < v:
+        h = np.nextafter(h, np.float16(np.inf))
+    return float(h)
+
+
 @dataclass
 class RecursiveSkillEntry:
     task_id: int
@@ -145,17 +159,20 @@ class CPRNv28Engine:
     def predict(self, task_id: int, x_raw: np.ndarray) -> np.ndarray:
         return self._eval_skill_memo(task_id, x_raw.astype(np.float32), {})
 
-    def _select_candidate_parents(self, x_tr: np.ndarray, y_tr: np.ndarray, max_scan: int = 256) -> tuple[int, ...]:
+    def _select_candidate_parents(self, x_tr: np.ndarray, y_tr: np.ndarray, max_scan: int = 256, max_parent_eps: float | None = None) -> tuple[int, ...]:
         """
         Automatic two-stage sparse OMP relevance pre-selection over `K_t` (NO oracle!).
-        1. Exact linear OMP over cached `K_t` predictions (handles sparse linear combinations cleanly
-           at arbitrary depth up to 4,096+ tasks without overfitting `N=45` samples!).
-        2. If linear OMP leaves > 8% unexplained variance, augments scoring with rectified correlation
-           `ReLU(c - median(c))` to discover nonlinear threshold parents (e.g. Depth-2/3 gates).
+        Uses certificate metadata (`accumulated_cert_bound`) when `max_parent_eps` is set to avoid
+        chaining onto near-ceiling skills when cleaner certified skills exist.
         """
         if not self.enable_reuse or not self.library:
             return ()
-        valid_ids = [tid for tid, e in self.library.items() if e.valid]
+        valid_ids = [
+            tid for tid, e in self.library.items()
+            if e.valid and (max_parent_eps is None or e.accumulated_cert_bound <= max_parent_eps)
+        ]
+        if not valid_ids:
+            valid_ids = [tid for tid, e in self.library.items() if e.valid]
         if not valid_ids:
             return ()
 
@@ -285,8 +302,9 @@ class CPRNv28Engine:
             self.saturated_at = task_id
             return {"status": "NO_FREE_SLOT", "task_id": task_id}
 
-        # 1. Consult existing recursive certified library K_t (zero oracle!)
-        cand_parents = () if is_base_hint else self._select_candidate_parents(x_tr, y_tr)
+        # 1. Consult existing recursive certified library K_t (zero oracle, certificate-aware!)
+        max_p_eps = (max_total_eps * 0.72) if max_total_eps is not None else None
+        cand_parents = () if is_base_hint else self._select_candidate_parents(x_tr, y_tr, max_parent_eps=max_p_eps)
         n = x_tr.shape[0]
         z_tr = np.zeros((n, self.in_dim), dtype=np.float32)
         z_tr[:, : self.raw_dim] = x_tr
@@ -338,6 +356,43 @@ class CPRNv28Engine:
                 slot.b2 -= lr_l * np.sum(err, axis=0, keepdims=True)
             self.total_grad_steps += 120
 
+        def _prune_and_finetune_slot(z_in: np.ndarray, y_in: np.ndarray, lr_ft: float, reg_ft: ConsolidationRegConfig, keep_k: int = 4, mask_raw: bool = True) -> None:
+            """
+            Lipschitz-aware structured consolidation pruning (`L_task + lam*C_exec + lam*C_cons`):
+            Keeps ONLY the top `keep_k` highest-contribution ReLU neurons (eliminating cancelling noise
+            units that inflate sound Lipschitz bounds and bloat binary size) and fine-tunes them cleanly.
+            """
+            imp = np.abs(slot.W2[:, 0]) * (np.sum(np.abs(slot.W1), axis=0) + np.abs(slot.b1[0, :]) + 1e-6)
+            if slot.hidden_dim > keep_k:
+                drop_idx = np.argsort(imp)[: slot.hidden_dim - keep_k]
+                slot.W1[:, drop_idx] = 0.0
+                slot.b1[:, drop_idx] = 0.0
+                slot.W2[drop_idx, :] = 0.0
+            active_u = np.where(np.abs(slot.W2[:, 0]) > 1e-8)[0]
+            if len(active_u) == 0:
+                return
+            n_s = float(len(z_in))
+            for _ in range(70):
+                pre = z_in @ slot.W1[:, active_u] + slot.b1[:, active_u]
+                h = np.maximum(0.0, pre)
+                pred = h @ slot.W2[active_u, :] + slot.b2 + z_in @ slot.w_skip
+                err = (pred - y_in) * (2.0 / n_s)
+                gW2 = np.clip(h.T @ err, -5.0, 5.0)
+                gb2 = np.clip(np.sum(err, axis=0, keepdims=True), -5.0, 5.0)
+                gwsk = np.clip(z_in.T @ err, -5.0, 5.0)
+                dh = (err @ slot.W2[active_u, :].T) * (pre > 0.0)
+                gW1 = np.clip(z_in.T @ dh, -5.0, 5.0)
+                gb1 = np.clip(np.sum(dh, axis=0, keepdims=True), -5.0, 5.0)
+                slot.W2[active_u, :] -= lr_ft * (gW2 + reg_ft.lambda_desc_weight_l1 * np.sign(slot.W2[active_u, :]))
+                slot.b2 -= lr_ft * gb2
+                slot.w_skip -= lr_ft * gwsk
+                slot.W1[:, active_u] -= lr_ft * (gW1 + reg_ft.lambda_desc_weight_l1 * np.sign(slot.W1[:, active_u]))
+                slot.b1[:, active_u] -= lr_ft * gb1
+                if mask_raw:
+                    slot.W1[: self.raw_dim, :] = 0.0
+                    slot.w_skip[: self.raw_dim, :] = 0.0
+            self.total_grad_steps += 70
+
         if self.enable_neural_training:
             if cand_parents:
                 n_val = max(6, len(z_tr) // 5)
@@ -349,15 +404,15 @@ class CPRNv28Engine:
                 y_std = max(float(np.std(y_tr)), 0.05)
                 reg_comp = ConsolidationRegConfig(
                     enabled=True,
-                    lambda_exec_group_l1=6.5e-3 * min(1.0, y_std),
-                    lambda_desc_weight_l1=2.0e-3 * min(1.0, y_std),
-                    lambda_cons_smooth=4.0e-4 * min(1.0, y_std),
+                    lambda_exec_group_l1=1.2e-2 * min(1.0, y_std),
+                    lambda_desc_weight_l1=3.0e-3 * min(1.0, y_std),
+                    lambda_cons_smooth=5.0e-4 * min(1.0, y_std),
                 )
                 reg_mix = ConsolidationRegConfig(
                     enabled=True,
-                    lambda_exec_group_l1=4.5e-3 * min(1.0, y_std),
-                    lambda_desc_weight_l1=1.5e-3 * min(1.0, y_std),
-                    lambda_cons_smooth=3.0e-4 * min(1.0, y_std),
+                    lambda_exec_group_l1=5.5e-3 * min(1.0, y_std),
+                    lambda_desc_weight_l1=2.0e-3 * min(1.0, y_std),
+                    lambda_cons_smooth=3.5e-4 * min(1.0, y_std),
                 )
 
                 # Stage 2a: evaluate pure linear skip on internal validation split
@@ -367,13 +422,14 @@ class CPRNv28Engine:
                 best_val_r2 = val_r2_a
 
                 if val_r2_a < 0.90:
-                    # Stage 2b: evaluate nonlinear ReLU+skip over parents on internal val split
+                    # Stage 2b: evaluate Lipschitz-pruned sparse ReLU+skip over parents on internal val split
                     slot.reinitialize()
                     slot.W1[: self.raw_dim, :] = 0.0
                     slot.w_skip[: self.raw_dim, :] = 0.0
                     lr_nl = 0.028 / max(1.0, math.sqrt(z_pow / 4.0))
                     self.core.train_slot(slot, z_p_only[:n_fit], y_tr[:n_fit], epochs=epochs, lr=lr_nl, reg=reg_comp)
                     self.total_grad_steps += epochs
+                    _prune_and_finetune_slot(z_p_only[:n_fit], y_tr[:n_fit], lr_ft=lr_nl * 0.7, reg_ft=reg_comp, keep_k=4, mask_raw=True)
                     val_r2_b = _r2_local(slot.predict(z_p_only[n_fit:]), y_tr[n_fit:])
                     if math.isfinite(val_r2_b) and val_r2_b >= best_val_r2 + 0.05:
                         best_stage = "2b"
@@ -402,12 +458,14 @@ class CPRNv28Engine:
                     lr_nl = 0.028 / max(1.0, math.sqrt(z_pow / 4.0))
                     self.core.train_slot(slot, z_p_only, y_tr, epochs=epochs, lr=lr_nl, reg=reg_comp)
                     self.total_grad_steps += epochs
+                    _prune_and_finetune_slot(z_p_only, y_tr, lr_ft=lr_nl * 0.7, reg_ft=reg_comp, keep_k=4, mask_raw=True)
                 else:
                     use_raw_channels = True
                     slot.reinitialize()
                     lr_mix = 0.024 / max(1.0, math.sqrt(z_pow / 4.0))
                     self.core.train_slot(slot, z_tr, y_tr, epochs=epochs, lr=lr_mix, reg=reg_mix)
                     self.total_grad_steps += epochs
+                    _prune_and_finetune_slot(z_tr, y_tr, lr_ft=lr_mix * 0.7, reg_ft=reg_mix, keep_k=6, mask_raw=False)
             else:
                 reg_base = ConsolidationRegConfig(
                     enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=3.5e-4
@@ -423,14 +481,16 @@ class CPRNv28Engine:
                 channel_bounds[j] = (0.0, 0.0)
 
         # 3. Neural-only adaptive C2 binary compilation + independent per-channel continuous & DAG verification!
-        #    When `max_total_eps` is enforced (Lean 4 Theorem 15), try ultra-tight precision first (`<= 0.008`,
-        #    then exact `0.002` fp16 if needed) so deep recursive DAGs accumulate tiny error (`<= max_total_eps`)!
+        #    Foundational skills (`is_base_hint` or early DAG layers) prioritize ultra-tight `0.0025` precision
+        #    so deep recursive compositions stay well below `max_total_eps` (Lean 4 Theorems 14 & 15)!
         t_cv0 = time.perf_counter()
-        eps_ladder = (
-            [min(eps_cert, max_total_eps * 0.025), min(eps_cert, 0.0025), eps_cert]
-            if max_total_eps is not None
-            else [eps_cert]
-        )
+        if max_total_eps is not None:
+            if is_base_hint or len(self.library) < 40:
+                eps_ladder = [min(eps_cert, 0.0025), min(eps_cert, max_total_eps * 0.025), eps_cert]
+            else:
+                eps_ladder = [min(eps_cert, max_total_eps * 0.025), min(eps_cert, 0.0025), eps_cert]
+        else:
+            eps_ladder = [eps_cert]
         accepted_entry: RecursiveSkillEntry | None = None
         last_neg_ok = True
         last_dag_domain_ok = True
@@ -447,18 +507,27 @@ class CPRNv28Engine:
             )
             last_neg_ok = neg_ok
             if art is not None and cert.status == "ACCEPTED" and neg_ok:
+                # Round direct bound strictly UP to fp16 BEFORE propagating through DAG verifier
+                # so post-deserialization re-verification matches identically with 0 bound decreases!
+                dir_ceil = _fp16_ceil(float(cert.certified_upper_bound or eps_try))
                 dag_rep = verify_recursive_dag_composition_independent(
                     comp_blob=art.raw_bytes,
-                    comp_direct_bound=float(cert.certified_upper_bound or eps_try),
+                    comp_direct_bound=dir_ceil,
                     upstream_channel_ranges=upstream_ranges,
                     upstream_channel_errors=upstream_errors,
                     raw_input_bound=1.0,
                     max_total_eps=max_total_eps,
                 )
                 if dag_rep.status == "ACCEPTED":
+                    acc_ceil = _fp16_ceil(dag_rep.accumulated_end_to_end_bound)
+                    if max_total_eps is not None and acc_ceil > max_total_eps:
+                        last_dag_rejected = True
+                        last_dag_domain_ok = True
+                        continue
                     prog_deser = deserialize_bitmask_binary(art.raw_bytes)
                     used_chs = set(prog_deser.interface.active_input_indices)
                     _, _, out_max_abs = indep_sound_output_envelope(art.raw_bytes)
+                    out_ceil = _fp16_ceil(out_max_abs)
                     max_p_slot = max([ch - self.raw_dim for ch in used_chs if ch >= self.raw_dim], default=-1)
                     kept_parents = cand_parents[: max_p_slot + 1] if max_p_slot >= 0 else ()
                     depth = 1 + max([self.library[p].depth for p in kept_parents], default=0)
@@ -468,9 +537,9 @@ class CPRNv28Engine:
                         raw_bytes=art.raw_bytes,
                         parent_ids=kept_parents,
                         depth=depth,
-                        sound_output_bound=out_max_abs,
-                        direct_cert_bound=dag_rep.direct_cert_bound,
-                        accumulated_cert_bound=dag_rep.accumulated_end_to_end_bound,
+                        sound_output_bound=out_ceil,
+                        direct_cert_bound=dir_ceil,
+                        accumulated_cert_bound=acc_ceil,
                         cert_status="ACCEPTED",
                     )
                     last_dag_rejected = False
@@ -507,19 +576,25 @@ class CPRNv28Engine:
                     slot.reinitialize()
                 return {"status": "SATURATED", "task_id": task_id}
 
-        # Selective fallback: failed certification -> keep neural fallback ONLY if budget permits
-        # Exact binary record byte count: 4 B header + 2B per parent ID + slot.param_count()*2 (fp16)
-        fb_bytes = 4 + 2 * len(cand_parents) + slot.param_count() * 2
+        # Selective fallback: failed certification -> store COMPACT active-column FP16 fallback ONLY if budget permits
+        # (Zeroes out inactive columns so fallbacks never waste 280 B on dead input channels!)
+        W1_f = slot.W1.astype(np.float16).astype(np.float32)
+        b1_f = slot.b1.astype(np.float16).astype(np.float32)
+        W2_f = slot.W2.astype(np.float16).astype(np.float32)
+        b2_f = slot.b2.astype(np.float16).astype(np.float32)
+        wsk_f = slot.w_skip.astype(np.float16).astype(np.float32)
+        if not use_raw_channels:
+            W1_f[: self.raw_dim, :] = 0.0
+            wsk_f[: self.raw_dim, :] = 0.0
+        for ch_u in range(self.raw_dim + len(cand_parents), self.in_dim):
+            W1_f[ch_u, :] = 0.0
+            wsk_f[ch_u, :] = 0.0
+        act_cols = [j for j in range(self.in_dim) if np.any(W1_f[j, :] != 0.0) or wsk_f[j, 0] != 0.0]
+        act_units = [u for u in range(self.hidden_dim) if W2_f[u, 0] != 0.0]
+        # Exact compact binary fallback record size: 8B header + 2*n_p + 2*(k_c*k_u + 2*k_u + 1 + k_c)
+        fb_bytes = 8 + 2 * len(cand_parents) + (len(act_cols) * len(act_units) + 2 * len(act_units) + 1 + len(act_cols)) * 2
         if self.total_bytes_used + fb_bytes <= self.b_max:
-            self.neural_fallbacks[task_id] = (
-                slot.W1.astype(np.float16).astype(np.float32),
-                slot.b1.astype(np.float16).astype(np.float32),
-                slot.W2.astype(np.float16).astype(np.float32),
-                slot.b2.astype(np.float16).astype(np.float32),
-                slot.w_skip.astype(np.float16).astype(np.float32),
-                cand_parents,
-                fb_bytes,
-            )
+            self.neural_fallbacks[task_id] = (W1_f, b1_f, W2_f, b2_f, wsk_f, cand_parents, fb_bytes)
             self.total_bytes_used += fb_bytes
             if self.enable_recycling:
                 slot.reinitialize()
@@ -583,6 +658,7 @@ class CPRNv28Engine:
             )
         )
         # Certified library entries (14 B + 2*n_p + len(raw_bytes) each)
+        # All bounds stored via `_fp16_ceil` so deserialized bounds NEVER decrease!
         for e in sorted(self.library.values(), key=lambda x: x.task_id):
             n_p = len(e.parent_ids)
             parts.append(
@@ -592,9 +668,9 @@ class CPRNv28Engine:
                     int(e.depth) & 0xFF,
                     1 if e.valid else 0,
                     n_p & 0xFF,
-                    float(np.float16(min(e.sound_output_bound, 65000.0))),
-                    float(np.float16(min(e.direct_cert_bound, 65000.0))),
-                    float(np.float16(min(e.accumulated_cert_bound, 65000.0))),
+                    _fp16_ceil(e.sound_output_bound),
+                    _fp16_ceil(e.direct_cert_bound),
+                    _fp16_ceil(e.accumulated_cert_bound),
                     len(e.raw_bytes) & 0xFFFF,
                 )
             )
@@ -602,18 +678,29 @@ class CPRNv28Engine:
                 parts.append(struct.pack(f"<{n_p}H", *(int(p) & 0xFFFF for p in e.parent_ids)))
             parts.append(e.raw_bytes)
 
-        # Selective neural fallbacks (4 B + 2*n_p + exact FP16 tensor bytes each -> 0 lost skills!)
+        # Selective neural fallbacks (compact active-column/active-unit FP16 packing -> 0 lost skills!)
         for tid in sorted(self.neural_fallbacks.keys()):
             W1, b1, W2, b2, w_sk, pids, _ = self.neural_fallbacks[tid]
             n_p = len(pids)
-            parts.append(struct.pack("<HBB", int(tid) & 0xFFFF, n_p & 0xFF, 1))
+            act_cols = [j for j in range(self.in_dim) if np.any(W1[j, :] != 0.0) or w_sk[j, 0] != 0.0]
+            act_units = [u for u in range(self.hidden_dim) if W2[u, 0] != 0.0]
+            col_mask = 0
+            for j in act_cols:
+                col_mask |= (1 << j)
+            unit_mask = 0
+            for u in act_units:
+                unit_mask |= (1 << u)
+            parts.append(struct.pack("<HBBHH", int(tid) & 0xFFFF, n_p & 0xFF, 2, col_mask & 0xFFFF, unit_mask & 0xFFFF))
             if n_p > 0:
                 parts.append(struct.pack(f"<{n_p}H", *(int(p) & 0xFFFF for p in pids)))
-            parts.append(W1.astype(np.float16).tobytes())
-            parts.append(b1.astype(np.float16).tobytes())
-            parts.append(W2.astype(np.float16).tobytes())
+            if act_cols and act_units:
+                parts.append(W1[np.ix_(act_cols, act_units)].astype(np.float16).tobytes())
+            if act_units:
+                parts.append(b1[0, act_units].astype(np.float16).tobytes())
+                parts.append(W2[act_units, 0].astype(np.float16).tobytes())
             parts.append(b2.astype(np.float16).tobytes())
-            parts.append(w_sk.astype(np.float16).tobytes())
+            if act_cols:
+                parts.append(w_sk[act_cols, 0].astype(np.float16).tobytes())
 
         raw = b"".join(parts)
         path.write_bytes(raw)
@@ -665,29 +752,60 @@ class CPRNv28Engine:
                     eng._reverse_deps.setdefault(pid, set()).add(entry.task_id)
                 eng.total_bytes_used += entry.total_bytes()
 
-            # Load 100% of selective neural fallbacks (eliminates Task 57 loss!)
+            # Load 100% of selective neural fallbacks (compact v2 OR dense v1 -> 0 lost skills!)
             in_d = eng.in_dim
             h_d = eng.hidden_dim
             for _ in range(n_fb):
-                tid, n_p, _ = struct.unpack_from("<HBB", raw, offset)
+                tid, n_p, fb_fmt = struct.unpack_from("<HBB", raw, offset)
                 offset += 4
-                if n_p > 0:
-                    pids = tuple(struct.unpack_from(f"<{n_p}H", raw, offset))
-                    offset += 2 * n_p
+                if fb_fmt == 2:
+                    col_mask, unit_mask = struct.unpack_from("<HH", raw, offset)
+                    offset += 4
+                    if n_p > 0:
+                        pids = tuple(struct.unpack_from(f"<{n_p}H", raw, offset))
+                        offset += 2 * n_p
+                    else:
+                        pids = ()
+                    act_cols = [j for j in range(in_d) if (col_mask >> j) & 1]
+                    act_units = [u for u in range(h_d) if (unit_mask >> u) & 1]
+                    W1 = np.zeros((in_d, h_d), dtype=np.float32)
+                    b1 = np.zeros((1, h_d), dtype=np.float32)
+                    W2 = np.zeros((h_d, 1), dtype=np.float32)
+                    w_sk = np.zeros((in_d, 1), dtype=np.float32)
+                    if act_cols and act_units:
+                        cnt = len(act_cols) * len(act_units)
+                        sub = np.frombuffer(raw, dtype=np.float16, count=cnt, offset=offset).reshape(len(act_cols), len(act_units)).astype(np.float32)
+                        offset += 2 * cnt
+                        W1[np.ix_(act_cols, act_units)] = sub
+                    if act_units:
+                        b1[0, act_units] = np.frombuffer(raw, dtype=np.float16, count=len(act_units), offset=offset).astype(np.float32)
+                        offset += 2 * len(act_units)
+                        W2[act_units, 0] = np.frombuffer(raw, dtype=np.float16, count=len(act_units), offset=offset).astype(np.float32)
+                        offset += 2 * len(act_units)
+                    b2 = np.frombuffer(raw, dtype=np.float16, count=1, offset=offset).reshape(1, 1).astype(np.float32).copy()
+                    offset += 2
+                    if act_cols:
+                        w_sk[act_cols, 0] = np.frombuffer(raw, dtype=np.float16, count=len(act_cols), offset=offset).astype(np.float32)
+                        offset += 2 * len(act_cols)
+                    fb_bytes = 8 + 2 * n_p + (len(act_cols) * len(act_units) + 2 * len(act_units) + 1 + len(act_cols)) * 2
                 else:
-                    pids = ()
-                n_w1 = in_d * h_d
-                W1 = np.frombuffer(raw, dtype=np.float16, count=n_w1, offset=offset).reshape(in_d, h_d).astype(np.float32).copy()
-                offset += 2 * n_w1
-                b1 = np.frombuffer(raw, dtype=np.float16, count=h_d, offset=offset).reshape(1, h_d).astype(np.float32).copy()
-                offset += 2 * h_d
-                W2 = np.frombuffer(raw, dtype=np.float16, count=h_d, offset=offset).reshape(h_d, 1).astype(np.float32).copy()
-                offset += 2 * h_d
-                b2 = np.frombuffer(raw, dtype=np.float16, count=1, offset=offset).reshape(1, 1).astype(np.float32).copy()
-                offset += 2
-                w_sk = np.frombuffer(raw, dtype=np.float16, count=in_d, offset=offset).reshape(in_d, 1).astype(np.float32).copy()
-                offset += 2 * in_d
-                fb_bytes = 4 + 2 * n_p + (n_w1 + h_d + h_d + 1 + in_d) * 2
+                    if n_p > 0:
+                        pids = tuple(struct.unpack_from(f"<{n_p}H", raw, offset))
+                        offset += 2 * n_p
+                    else:
+                        pids = ()
+                    n_w1 = in_d * h_d
+                    W1 = np.frombuffer(raw, dtype=np.float16, count=n_w1, offset=offset).reshape(in_d, h_d).astype(np.float32).copy()
+                    offset += 2 * n_w1
+                    b1 = np.frombuffer(raw, dtype=np.float16, count=h_d, offset=offset).reshape(1, h_d).astype(np.float32).copy()
+                    offset += 2 * h_d
+                    W2 = np.frombuffer(raw, dtype=np.float16, count=h_d, offset=offset).reshape(h_d, 1).astype(np.float32).copy()
+                    offset += 2 * h_d
+                    b2 = np.frombuffer(raw, dtype=np.float16, count=1, offset=offset).reshape(1, 1).astype(np.float32).copy()
+                    offset += 2
+                    w_sk = np.frombuffer(raw, dtype=np.float16, count=in_d, offset=offset).reshape(in_d, 1).astype(np.float32).copy()
+                    offset += 2 * in_d
+                    fb_bytes = 4 + 2 * n_p + (n_w1 + h_d + h_d + 1 + in_d) * 2
                 eng.neural_fallbacks[int(tid)] = (W1, b1, W2, b2, w_sk, pids, fb_bytes)
                 eng.total_bytes_used += fb_bytes
 
@@ -723,3 +841,53 @@ class CPRNv28Engine:
                 eng._reverse_deps.setdefault(pid, set()).add(entry.task_id)
             eng.total_bytes_used += entry.total_bytes()
         return eng
+
+    def verify_loaded_state_independent(self, max_total_eps: float | None = 0.35) -> dict:
+        """
+        Post-deserialization independent certificate re-verification (Audit Bug 5B closure!):
+        Re-parses EVERY certified `.cprn` entry from scratch via `independent_binary_verifier`
+        and verifies:
+          1. Compositional domain inclusion (Lean 4 Theorem 11) holds on 100% of entries.
+          2. Recomputed accumulated error `<= stored_accumulated_cert_bound` (no downward drift!).
+          3. `stored_accumulated_cert_bound <= max_total_eps` (no post-reload FP16 overflow!).
+        """
+        checked = 0
+        domain_failures = 0
+        bound_decreases = 0
+        eps_overflows = 0
+        max_stored_acc = 0.0
+        for tid in sorted(self.library.keys()):
+            e = self.library[tid]
+            if not e.valid:
+                continue
+            up_ranges = {}
+            up_errs = {}
+            for idx_p, pid in enumerate(e.parent_ids):
+                ch = self.raw_dim + idx_p
+                if pid in self.library:
+                    up_ranges[ch] = self.library[pid].sound_output_bound
+                    up_errs[ch] = self.library[pid].accumulated_cert_bound
+            rep = verify_recursive_dag_composition_independent(
+                comp_blob=e.raw_bytes,
+                comp_direct_bound=e.direct_cert_bound,
+                upstream_channel_ranges=up_ranges,
+                upstream_channel_errors=up_errs,
+                raw_input_bound=1.0,
+                max_total_eps=max_total_eps,
+            )
+            checked += 1
+            max_stored_acc = max(max_stored_acc, e.accumulated_cert_bound)
+            if not rep.domain_inclusion_verified:
+                domain_failures += 1
+            if e.accumulated_cert_bound + 1e-9 < rep.accumulated_end_to_end_bound:
+                bound_decreases += 1
+            if max_total_eps is not None and e.accumulated_cert_bound > max_total_eps:
+                eps_overflows += 1
+        return {
+            "checked": checked,
+            "domain_failures": domain_failures,
+            "bound_decreases_after_reload": bound_decreases,
+            "eps_overflows_after_reload": eps_overflows,
+            "max_stored_accum_eps_after_reload": max_stored_acc,
+            "all_passed": (domain_failures == 0 and bound_decreases == 0 and eps_overflows == 0),
+        }

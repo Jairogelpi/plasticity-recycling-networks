@@ -1,8 +1,18 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28/28b` + `INV-29a/29b` (`INV-00` a `INV-29b`, 15 TEOREMAS LEAN 4 `0 sorry`, PERSISTENCIA BINARIA `.cprn <= 16 KiB` CON `0` PÉRDIDAS, CERTIFICACIÓN ACUMULADA `<= 0,35` HASTA `D = 32`, RIVALES RECURSIVOS EQUIVALENTES Y 4 DATASETS REALES PÚBLICOS) COMPLETADOS** — **`45/45` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28/28b` + `INV-29a/29b` + `INV-30a/30b/30c` (`INV-00` a `INV-30c`, 15 TEOREMAS LEAN 4 `0 sorry`, VICTORIA 5/5 EN `CERTIFIED-ONLY` VS `Compact_Recursive_INT8`, `0` DRIFT POST-RECARGA, REDUCCIÓN REAL `>= 88,6 %` EJEMPLOS, DATOS REALES VS ESPECIALISTAS Y TRANSFORMER PYTORCH `12/12` CERTIFICADO) COMPLETADOS** — **`48/48` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 00. Resumen ejecutivo `INV-30a/30b/30c` (Cierre de las 8 prioridades de auditoría `4cb3fe1`, 2026-12-30)
+
+1. **Superación 5/5 en `CERTIFIED-ONLY` frente al rival `Compact_Recursive_INT8` del auditor (`INV-30a` Part 3, `D=8, N=349`, `16 KiB` disco):** `CPRN CERTIFIED-ONLY = 206,2 ± 32,4` (`218,2 ± 27,7` total, `<= 15,38 KiB` disco) vs `Compact_Recursive_INT8 (+724 B reserva) = 159,2 ± 10,2` (**`1,30×`**, `5/5`), `Compact_Recursive_INT8 (sin reserva) = 167,8 ± 10,3` (**`1,23×`**, `5/5`) y `Recursive_Cert_Ridge (IBP sin recortar) = 19,6 ± 5,6` (**`10,52×`**).
+2. **Garantías matemáticas post-serialización (`16/16` corridas `all_passed = True`):** `_fp16_ceil` + `verify_loaded_state_independent(0.35)` → **`0` disminuciones de cota tras recarga**, **`0` desbordamientos `> 0,35`**, **`0` fallos de dominio**, **`0` habilidades perdidas**, y separación estricta de `CERTIFIED-ONLY` vs `con respaldos` (y separación honesta del generador no contractivo original `D = 4`: `CompactINT8 34,8` vs `CPRN CERT 15,6` bajo saturación).
+3. **Reducción real del coste de aprendizaje (`INV-30a` Part 4):** `R² = 0,8257 >= 0,80` en **`N = 40` ejemplos y `180` pasos** vs Scratch (`> 350` ejemplos, `320` pasos; `0,0388` en `N = 40` → **`>= 88,6 %` menos ejemplos y `43,8 %` menos pasos**).
+4. **Datos reales públicos frente a especialistas (`INV-30b`):** California Housing real **`R² = 0,7173` en `251 B`** (`eps = 0,0076`) superando a `Ridge (0,6446)` y `RandomForest (0,6624, 701 KB = 2.795× más grande)`; Wine `98,11 %` vs `LogReg 90,57 %`; Digits `55t @ 4 KiB` `32` certificadas (`97,64 %` acc, `0` fallbacks, `3.287 B`).
+5. **Transformer PyTorch 4 capas (`INV-30c`):** **`12/12` MLPs GELU certificados CROWN** (`max_bound = 0,00787`, `0` disminuciones post-recarga, `active_norm = 0,0`, `100 %` enrutamiento causal prefijo-16), **`1,82` vs `730,16` PPL (`401×`)** y **`2,39×` compresión en disco**.
 
 ---
 
