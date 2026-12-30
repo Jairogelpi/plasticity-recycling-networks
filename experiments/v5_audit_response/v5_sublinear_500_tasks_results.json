@@ -1,0 +1,83 @@
+{
+  "benchmark": "v5_sublinear_500_tasks_shared_library",
+  "n_tasks": 500,
+  "accepted_certified": "500/500",
+  "zero_new_atoms_pure_reuse_tasks": "484/500",
+  "final_shared_atoms_count": 28,
+  "negative_control_false_accepts": "0/50",
+  "plasticity_recovery_after_500_recycles": {
+    "mean_err_tasks_0_to_49": 0.01462,
+    "mean_err_tasks_450_to_499": 0.02309,
+    "plasticity_degradation": 0.00846
+  },
+  "autonomous_task_free_routing": {
+    "distinguishable_skills": 20,
+    "total_queries_zero_task_id": 1000,
+    "routing_accuracy_pct": 100.0,
+    "ood_abstention_rate_pct": 100.0
+  },
+  "scaling_curve": [
+    {
+      "tasks": 10,
+      "cprn_v5_B_total_bytes": 5408,
+      "cprn_v5_bytes_per_task": 540.8,
+      "cprn_shared_atoms_used": 21,
+      "indep_specialists_B_total_bytes": 3440,
+      "indep_bytes_per_task": 344.0,
+      "cprn_savings_vs_indep_specialists_x": 0.64,
+      "packnet_tasks_solved": 10,
+      "packnet_B_total_bytes": 135168
+    },
+    {
+      "tasks": 50,
+      "cprn_v5_B_total_bytes": 12124,
+      "cprn_v5_bytes_per_task": 242.5,
+      "cprn_shared_atoms_used": 28,
+      "indep_specialists_B_total_bytes": 17200,
+      "indep_bytes_per_task": 344.0,
+      "cprn_savings_vs_indep_specialists_x": 1.42,
+      "packnet_tasks_solved": 50,
+      "packnet_B_total_bytes": 135168
+    },
+    {
+      "tasks": 100,
+      "cprn_v5_B_total_bytes": 18284,
+      "cprn_v5_bytes_per_task": 182.8,
+      "cprn_shared_atoms_used": 28,
+      "indep_specialists_B_total_bytes": 34400,
+      "indep_bytes_per_task": 344.0,
+      "cprn_savings_vs_indep_specialists_x": 1.88,
+      "packnet_tasks_solved": 64,
+      "packnet_B_total_bytes": 135168
+    },
+    {
+      "tasks": 250,
+      "cprn_v5_B_total_bytes": 36984,
+      "cprn_v5_bytes_per_task": 147.9,
+      "cprn_shared_atoms_used": 28,
+      "indep_specialists_B_total_bytes": 86000,
+      "indep_bytes_per_task": 344.0,
+      "cprn_savings_vs_indep_specialists_x": 2.33,
+      "packnet_tasks_solved": 64,
+      "packnet_B_total_bytes": 135168
+    },
+    {
+      "tasks": 500,
+      "cprn_v5_B_total_bytes": 67534,
+      "cprn_v5_bytes_per_task": 135.1,
+      "cprn_shared_atoms_used": 28,
+      "indep_specialists_B_total_bytes": 172000,
+      "indep_bytes_per_task": 344.0,
+      "cprn_savings_vs_indep_specialists_x": 2.55,
+      "packnet_tasks_solved": 64,
+      "packnet_B_total_bytes": 135168
+    }
+  ],
+  "sublinear_proof": {
+    "cprn_bytes_per_task_at_10": 540.8,
+    "cprn_bytes_per_task_at_500": 135.1,
+    "marginal_byte_drop_pct": 75.02,
+    "savings_vs_independent_specialists_at_500_x": 2.55
+  },
+  "elapsed_seconds": 2.88
+}

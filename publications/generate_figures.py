@@ -480,6 +480,63 @@ def make_fig9_v4_full_layer_and_kv_sdpa() -> None:
     plt.close(fig)
 
 
+def make_fig10_v5_audit_response() -> None:
+    sub = load_json("experiments/v5_audit_response/v5_sublinear_500_tasks_results.json")
+    odoo = load_json("experiments/v5_audit_response/v5_odoo_8stage_results.json")
+    tr = load_json("experiments/v5_audit_response/v5_transformer_audit_results.json")
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.4, 4.3))
+
+    # Panel A: 500-Task Sublinear Storage vs Dangerous Rival (Independent Compressed Specialists) & PackNet
+    sc = sub["scaling_curve"]
+    ts = [r["tasks"] for r in sc]
+    cprn_kb = [r["cprn_v5_B_total_bytes"] / 1024.0 for r in sc]
+    indep_kb = [r["indep_specialists_B_total_bytes"] / 1024.0 for r in sc]
+    pack_kb = [r["packnet_B_total_bytes"] / 1024.0 for r in sc]
+    axes[0].plot(ts, cprn_kb, "o-", lw=2.5, color="#0d6e6e", label="CPRN v5 Shared Library (500/500, 28 atoms)")
+    axes[0].plot(ts, indep_kb, "s--", lw=2.0, color="#dc2626", label="Independent Compressed Specialists (2.55× KB)")
+    axes[0].plot(ts, pack_kb, "^:", lw=2.0, color="#d97706", label="PackNet (Saturates at 64/500 tasks)")
+    axes[0].set_xlabel("Sequential Tasks (T)")
+    axes[0].set_ylabel("Total Storage B_total (KB)")
+    axes[0].set_title("A. 500-Task Sublinear Growth (-75% B/Task)")
+    axes[0].legend(fontsize=7.4, loc="upper left")
+
+    # Panel B: 8-Stage Odoo Positive Transfer & Unseen International Order Exam
+    o_cprn = odoo["cprn_v5_cold_reboot_results"]
+    o_rival = odoo["dangerous_rival_independent_specialists"]
+    pt = odoo["positive_transfer_proof"]
+    cats = ["CPRN v5\nCold Reboot\n(25 ex. S9)", "Indep. Spec.\nEqual 25 ex.\n(No Transfer)", "Indep. Spec.\nHigh 300 ex.\n(12× Data)"]
+    accs = [
+        o_cprn["unseen_intl_order_decision_acc_pct"],
+        o_rival["equal_low_sample_budget_285_samples"]["unseen_intl_order_decision_acc_pct"],
+        o_rival["high_sample_budget_2700_samples"]["unseen_intl_order_decision_acc_pct"],
+    ]
+    bars = axes[1].bar(cats, accs, color=["#0d6e6e", "#dc2626", "#d97706"])
+    axes[1].set_ylim(0, 118)
+    axes[1].set_ylabel("Unseen International Order Decision Acc (%)")
+    axes[1].set_title(f"B. Odoo 8-Stage + Unseen Exam (-{pt['samples_reduction_vs_indep_high_pct']:.0f}% Samples)")
+    for b, v in zip(bars, accs):
+        axes[1].text(b.get_x() + b.get_width() / 2, v + 2.5, f"{v:.1f}%", ha="center", fontweight="bold", fontsize=8.5)
+
+    # Panel C: 51M Transformer Shared Subspace vs Linear 4.25 MB/Domain (1..100 Domains)
+    dt = tr["audit_4_shared_subspace_scaling_vs_102MB_original"]
+    doms = [r["domains"] for r in dt]
+    v4_mb = [r["v4_linear_MB"] for r in dt]
+    v5_mb = [r["v5_shared_subspace_MB"] for r in dt]
+    axes[2].plot(doms, v4_mb, "s--", lw=2.0, color="#dc2626", label="v4 Linear (4.25 MB/dom -> crosses @ 12)")
+    axes[2].plot(doms, v5_mb, "o-", lw=2.5, color="#0d6e6e", label="v5 Shared Subspace (crosses @ 173 dom!)")
+    axes[2].axhline(102.17, color="#1b6ca8", ls=":", lw=1.8, label="Original 51M FP16 Model (102.2 MB)")
+    axes[2].set_xlabel("Continual Domains Learned")
+    axes[2].set_ylabel("Total Storage B_total (MB)")
+    axes[2].set_title("C. Cross-Domain Shared Subspace (5.86× Smaller @ 100)")
+    axes[2].legend(fontsize=7.3, loc="upper left")
+
+    fig.suptitle("v5 Audit-Response Pillars: 500-Task Sublinear Library, 8-Stage Odoo Positive Transfer & Zero-Task-ID Routing", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig10_v5_audit_odoo_500tasks_routing.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -490,6 +547,7 @@ def main() -> None:
     make_fig7_v3_native_transformer()
     make_fig8_v3_cifar100_and_lm11m()
     make_fig9_v4_full_layer_and_kv_sdpa()
+    make_fig10_v5_audit_response()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

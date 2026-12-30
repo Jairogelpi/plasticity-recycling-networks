@@ -1,0 +1,129 @@
+[
+  {
+    "skill_id": "S1_math_gross",
+    "stage": 1,
+    "kind": "formula",
+    "expression_code": "(qty * unit_price)",
+    "dependencies": [],
+    "eps_target": 0.01,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S2_discounts",
+    "stage": 2,
+    "kind": "formula",
+    "expression_code": "(0.1000 * ((1.0 if (qty >= 100.0 and qty < 500.0) else 0.0))) + (0.0400 * ((1.0 if is_vip >= 0.5 else 0.0))) + (0.1800 * ((1.0 if qty >= 500.0 else 0.0)))",
+    "dependencies": [],
+    "eps_target": 0.001,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S3_inventory_deliv",
+    "stage": 3,
+    "kind": "formula",
+    "expression_code": "(min(qty, stock))",
+    "dependencies": [],
+    "eps_target": 0.01,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S4_invoicing",
+    "stage": 4,
+    "kind": "dag_composite",
+    "expression_code": "(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts'))) + (0.2100 * (call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')) * (0.0 if is_export >= 0.5 else 1.0))) + (shipping)",
+    "dependencies": [
+      "S2_discounts",
+      "S3_inventory_deliv"
+    ],
+    "eps_target": 0.05,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S5_returns_net",
+    "stage": 5,
+    "kind": "dag_composite",
+    "expression_code": "(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts'))) + (-1.5000 * (call('S3_inventory_deliv') * return_rate)) + -(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')) * return_rate)",
+    "dependencies": [
+      "S2_discounts",
+      "S3_inventory_deliv"
+    ],
+    "eps_target": 0.05,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S6_profitability",
+    "stage": 6,
+    "kind": "dag_composite",
+    "expression_code": "(call('S5_returns_net')) + -(shipping) + -(call('S3_inventory_deliv') * unit_cost * (1.0 - 0.5 * return_rate))",
+    "dependencies": [
+      "S3_inventory_deliv",
+      "S5_returns_net"
+    ],
+    "eps_target": 0.05,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S7_purchasing",
+    "stage": 7,
+    "kind": "dag_composite",
+    "expression_code": "(1.1500 * (max(0.0, qty - call('S3_inventory_deliv')) * unit_cost))",
+    "dependencies": [
+      "S3_inventory_deliv"
+    ],
+    "eps_target": 0.05,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S8_treasury",
+    "stage": 8,
+    "kind": "dag_composite",
+    "expression_code": "((call('S4_invoicing') + call('S7_purchasing')) * annual_rate * (payment_days / 365.0))",
+    "dependencies": [
+      "S4_invoicing",
+      "S7_purchasing"
+    ],
+    "eps_target": 0.05,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  },
+  {
+    "skill_id": "S9_unseen_international_order",
+    "stage": 9,
+    "kind": "dag_composite",
+    "expression_code": "(call('S6_profitability') - call('S8_treasury')) + ((-0.0470 * (call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')))) + (-0.1500 * (max(0.0, qty - call('S3_inventory_deliv')) * unit_cost)) + (-45.0000 * (1.0)))",
+    "dependencies": [
+      "S2_discounts",
+      "S3_inventory_deliv",
+      "S6_profitability",
+      "S8_treasury"
+    ],
+    "eps_target": 0.1,
+    "certified_max_err": 0.0,
+    "cert_status": "ACCEPTED",
+    "version": 1,
+    "valid": true
+  }
+]

@@ -1,7 +1,7 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
-**Última actualización:** 2026-12-29  
-**Fase activa:** **PROYECTO COMPLETO v1 + v2 (`INV-00` a `INV-25`, PYTORCH REALES EN GCP, LEAN 4, 6 FIGURAS, LATEX PDF Y CI GITHUB) COMPLETADOS** — **`26/26` pruebas automatizadas pasando + `lake build` (26 jobs, 10 teoremas, 0 `sorry`)** — VM GCP borrada tras ejecución (<10 min de cómputo total).  
+**Última actualización:** 2026-12-30  
+**Fase activa:** **PROYECTO COMPLETO v1 + v2 + v3 + v4 + v5 (`INV-00` a `INV-25`, PYTORCH REALES + TESLA T4 51M GPU + RESPUESTA COMPLETA A AUDITORÍA ADVERSARIAL v5, LEAN 4, 10 FIGURAS, LATEX Y CI GITHUB) COMPLETADOS** — **`33/33` pruebas automatizadas pasando + `lake build` (26 jobs, 10 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados en v4/v5).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
 
 ---
@@ -27,7 +27,17 @@
    - `INV-22` Robótica en borde: `15/15` habilidades (`R²=0.9785`, `4.72×` menos bytes que PackNet, `11.29×` FLOPs, **`9.46×` aceleración real de reloj**).
    - `INV-24` Odoo auditable: `10/10` reglas certificadas Z3 (`R²=0.9941`), exportadas a [applications/odoo_exported_rules.py](applications/odoo_exported_rules.py) (`max_diff = 4.8e-07`).
    - `INV-20/21` MLP abierto / agentes: `20/20` habilidades (`R²=0.9898`, `13.01×` FLOPs consolidados, frontera Amdahl honesta frente a vLLM $2.2\times$).
-   - **6 figuras de publicación (300 DPI)** en `publications/figures/`, manuscrito Markdown en [publications/CPRN_MANUSCRIPT.md](publications/CPRN_MANUSCRIPT.md), artículo LaTeX [publications/cprn_arxiv.tex](publications/cprn_arxiv.tex) + PDF compilado [publications/cprn_arxiv.pdf](publications/cprn_arxiv.pdf), y CI automático en `.github/workflows/ci.yml`.
+   - **10 figuras de publicación (300 DPI)** en `publications/figures/` (`fig1`..`fig10`), manuscrito Markdown en [publications/CPRN_MANUSCRIPT.md](publications/CPRN_MANUSCRIPT.md), artículo LaTeX [publications/cprn_arxiv.tex](publications/cprn_arxiv.tex) + PDF [publications/cprn_arxiv.pdf](publications/cprn_arxiv.pdf), y CI automático en `.github/workflows/ci.yml`.
+6. **v3 + v4 (Escala 100-clases, LM 11.53M, Full-Layer 0 Capas Congeladas, KV-Cache SDPA y GPU NVIDIA Tesla T4 51.08M):**
+   - **Split-CIFAR-100 real (100 clases RGB, ResNet-18):** **`82.18%`** media, **`87.30%`** Tarea 10, `0.00%` olvido, **`10/10` CROWN** (`0/10` FA), **`2.08×` menos memoria** que PackNet.
+   - **Causal LM 11.53M (6 capas, 4 corpus reales):** **`24/24` (`100%`) MLP certificados**, colapso **`-92.30%`** en cota CROWN, **`104.00` vs `159.86` PPL**, **`5.88×` aceleración MLP**.
+   - **v4 Full-Layer (Atención + MLP, `0` capas congeladas) + KV-Cache SDPA (`cprn_kv_engine.py`):** **`-96.08%`** Atención / **`-97.65%`** MLP, **`2.26×` tok/s** reales sobre KV-Cache + SDPA, **`4.0×` menos KV-Cache**. En **NVIDIA Tesla T4 (`51.08M` params, vocab `50,257`)**: **`-90.01%`** Atención / **`-93.07%`** MLP, `0/64` FA, **`-61.3%` PPL en TinyStories** (`324.9` vs `839.7`), **`1.69×` prefill CUDA** y hallazgo honesto `0.95×` decode eager-Python.
+7. **v5 Respuesta a la Auditoría Adversarial Externa (5 hallazgos graves cerrados + rival «Especialistas Independientes» + Demo Odoo 8 etapas):**
+   - **Solidez formal blindada (`bcb8a54`):** corregido el mínimo exacto de `tanh`-GELU (`[-0.7525, -0.7524]`, redondeo saliente IEEE-754 `1e-11`, `ceil`) en `deep_crown_verifier.py` y el contrato $L_\infty$ `prop_eps + max_task_residual <= eps_target` en `composer.py` + `tests/test_audit_soundness_regressions.py`.
+   - **500 tareas secuenciales con biblioteca compartida sublineal (`v5_sublinear_500_tasks.py`):** **`500/500` certificadas** (`0/50` FA, **`484/500` reutilización pura** con 0 átomos nuevos, saturación exacta en `28` átomos), **`-75.02%` bytes/tarea**, **`67,534 B`** frente a **Especialistas Independientes Comprimidos `172,000 B` (`2.55×` menos memoria)** y PackNet (`64/500` saturado), **`100.0%`** enrutamiento autónomo sin `task_id` + **`100.0%`** abstención OOD.
+   - **Demo Odoo 8 etapas + Pedido Internacional inédito + Reinicio en frío con 0 pesos (`v5_odoo_8stage_transfer.py`):** **`9/9` etapas certificadas** (`R²=1.0000`, `0.00 €` error máx., **`100.0%`** decisión en 500 pedidos inéditos tras borrar todos los pesos a cero y recargar desde disco `3,791 B`), **`-89.07%` menos ejemplos** (`295` vs `2,700`), **`-98.13%` menos pasos** (`17,700` vs `945,000`) y **`+42.6 pp`** sobre Especialistas Independientes; invalidación en cascada verificada (`5/5` dependientes al cambiar `S2_discounts`).
+   - **Enrutamiento autónomo por flujo de tokens + Subespacio compartido en Transformer (`v5_transformer_autonomous_router_and_shared_lib.py`):** **`98.49%`** sin `domain_id` (`100%` Stories/Lean/LaTeX, `96.06%` Python), **`100.0%` abstención OOD**, bloqueo estricto de programas `REJECTED`, y cruce frente a los `102.17 MB` del Transformer 51M empujado de **12 dominios (v4 lineal) a 173 dominios (v5 compartido, `5.86×` menor a 100 dominios)**.
+   - **Frontera abierta honestamente para v6:** preentrenamiento GPU `100M+` con subespacio compartido + fusión CUDA-Graph / C++ vLLM para llevar el decode GPU de `0.95×` a `>= 2×`, y reproducciones independientes externas (`>= 2`).
 
 ---
 

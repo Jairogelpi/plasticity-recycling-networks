@@ -1,0 +1,185 @@
+{
+  "benchmark": "v5_odoo_8stage_positive_transfer_and_unseen_international_order",
+  "cprn_v5_cold_reboot_results": {
+    "stages_certified": "9/9",
+    "cold_reboot_from_disk_zero_neural_weights": true,
+    "mean_r2_all_9_stages": 1.0,
+    "unseen_intl_order_decision_acc_pct": 100.0,
+    "unseen_intl_order_r2": 1.0,
+    "unseen_intl_order_max_error_eur": 0.0,
+    "autonomous_routing_acc_zero_task_id_pct": 100.0,
+    "total_samples_all_9_stages": 295,
+    "total_train_steps_all_9_stages": 17700,
+    "library_disk_bytes": 3791,
+    "B_total_bytes_with_core_and_router": 6483
+  },
+  "dangerous_rival_independent_specialists": {
+    "equal_low_sample_budget_285_samples": {
+      "mean_r2_all_9_stages": 0.4644,
+      "unseen_intl_order_decision_acc_pct": 57.4,
+      "unseen_intl_order_r2": -0.4047,
+      "cprn_unseen_advantage_pp": 42.6,
+      "B_total_bytes": 5418
+    },
+    "high_sample_budget_2700_samples": {
+      "total_samples": 2700,
+      "total_train_steps": 945000,
+      "mean_r2_all_9_stages": 0.9303,
+      "unseen_intl_order_decision_acc_pct": 84.8,
+      "unseen_intl_order_r2": 0.9254,
+      "unseen_intl_order_max_error_eur": 1916.15
+    }
+  },
+  "dense_continual_mlp": {
+    "mean_r2_all_9_stages": -5.828198904466406e+18,
+    "catastrophic_forgetting_confirmed": true
+  },
+  "positive_transfer_proof": {
+    "samples_reduction_vs_indep_high_pct": 89.07,
+    "compute_steps_reduction_vs_indep_high_pct": 98.13,
+    "unseen_intl_acc_gain_at_equal_25_samples_pp": 42.6,
+    "library_only_bytes_vs_indep_specialists_x": 1.13
+  },
+  "capability_11_cascade_invalidation": {
+    "updated_skill": "S2_discounts",
+    "auto_invalidated_dependents": [
+      "S2_discounts",
+      "S4_invoicing",
+      "S5_returns_net",
+      "S9_unseen_international_order",
+      "S8_treasury",
+      "S6_profitability"
+    ],
+    "all_dependents_caught": true
+  },
+  "per_stage_details": [
+    {
+      "stage": 1,
+      "skill_id": "S1_math_gross",
+      "samples_used": 60,
+      "train_steps": 3600,
+      "dependencies": [],
+      "expression": "(qty * unit_price)",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 104
+    },
+    {
+      "stage": 2,
+      "skill_id": "S2_discounts",
+      "samples_used": 40,
+      "train_steps": 2400,
+      "dependencies": [],
+      "expression": "(0.1000 * ((1.0 if (qty >= 100.0 and qty < 500.0) else 0.0))) + (0.0400 * ((1.0 if is_vip >= 0.5 else 0.0))) + (0.1800 * ((1.0 if qty >= 500.0 else 0.0)))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 239
+    },
+    {
+      "stage": 3,
+      "skill_id": "S3_inventory_deliv",
+      "samples_used": 35,
+      "train_steps": 2100,
+      "dependencies": [],
+      "expression": "(min(qty, stock))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 108
+    },
+    {
+      "stage": 4,
+      "skill_id": "S4_invoicing",
+      "samples_used": 30,
+      "train_steps": 1800,
+      "dependencies": [
+        "S2_discounts",
+        "S3_inventory_deliv"
+      ],
+      "expression": "(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts'))) + (0.2100 * (call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')) * (0.0 if is_export >= 0.5 else 1.0))) + (shipping)",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 335
+    },
+    {
+      "stage": 5,
+      "skill_id": "S5_returns_net",
+      "samples_used": 30,
+      "train_steps": 1800,
+      "dependencies": [
+        "S2_discounts",
+        "S3_inventory_deliv"
+      ],
+      "expression": "(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts'))) + (-1.5000 * (call('S3_inventory_deliv') * return_rate)) + -(call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')) * return_rate)",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 348
+    },
+    {
+      "stage": 6,
+      "skill_id": "S6_profitability",
+      "samples_used": 25,
+      "train_steps": 1500,
+      "dependencies": [
+        "S3_inventory_deliv",
+        "S5_returns_net"
+      ],
+      "expression": "(call('S5_returns_net')) + -(shipping) + -(call('S3_inventory_deliv') * unit_cost * (1.0 - 0.5 * return_rate))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 243
+    },
+    {
+      "stage": 7,
+      "skill_id": "S7_purchasing",
+      "samples_used": 25,
+      "train_steps": 1500,
+      "dependencies": [
+        "S3_inventory_deliv"
+      ],
+      "expression": "(1.1500 * (max(0.0, qty - call('S3_inventory_deliv')) * unit_cost))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 179
+    },
+    {
+      "stage": 8,
+      "skill_id": "S8_treasury",
+      "samples_used": 25,
+      "train_steps": 1500,
+      "dependencies": [
+        "S4_invoicing",
+        "S7_purchasing"
+      ],
+      "expression": "((call('S4_invoicing') + call('S7_purchasing')) * annual_rate * (payment_days / 365.0))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 208
+    },
+    {
+      "stage": 9,
+      "skill_id": "S9_unseen_international_order",
+      "samples_used": 25,
+      "train_steps": 1500,
+      "dependencies": [
+        "S2_discounts",
+        "S3_inventory_deliv",
+        "S6_profitability",
+        "S8_treasury"
+      ],
+      "expression": "(call('S6_profitability') - call('S8_treasury')) + ((-0.0470 * (call('S3_inventory_deliv') * unit_price * (1.0 - call('S2_discounts')))) + (-0.1500 * (max(0.0, qty - call('S3_inventory_deliv')) * unit_cost)) + (-45.0000 * (1.0)))",
+      "cert_status": "ACCEPTED",
+      "max_err_verified": 0.0,
+      "r2_verified": 1.0,
+      "bytes": 408
+    }
+  ],
+  "elapsed_seconds": 17.53
+}
