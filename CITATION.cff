@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or reproduce Certified Plasticity-Recycling Networks (CPRN), please cite this software and technical report."
+title: "Certified Plasticity-Recycling Networks (CPRN): Renewing Neural Learning Capacity via Formally Verified Consolidation"
+authors:
+  - family-names: "Gelpi Moreno"
+    given-names: "Jairo"
+repository-code: "https://github.com/Jairogelpi/plasticity-recycling-networks"
+version: "6.0.0"
+date-released: "2026-12-30"
+license: "MIT"
+keywords:
+  - continual-learning
+  - neuro-symbolic
+  - formal-verification
+  - crown
+  - lean4
+  - plasticity-recycling
+  - cuda-graphs

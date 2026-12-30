@@ -70,8 +70,9 @@ class CPRNFullLayerProgram:
 class CPRNvLLMBlockHook(nn.Module):
     """
     Drop-in PyTorch / vLLM-compatible Transformer layer wrapper that routes execution
-    to a standalone certified `CPRNFullLayerProgram` using PyTorch SDPA (FlashAttention)
-    and incremental KV caching!
+    to a standalone certified `CPRNFullLayerProgram` using fused QKV projections,
+    PyTorch SDPA (FlashAttention), and incremental or static preallocated KV caching
+    (CUDA-Graph compatible!).
     """
 
     def __init__(self, prog: CPRNFullLayerProgram):
@@ -80,6 +81,9 @@ class CPRNvLLMBlockHook(nn.Module):
         self.d_model = prog.d_model
         self.n_heads = prog.n_heads
         self.d_head = prog.d_head
+        # Fused QKV weight/bias: replaces 3 separate GEMM launches per layer with 1!
+        self.register_buffer("W_qkv", torch.cat([prog.WQ, prog.WK, prog.WV], dim=0).contiguous())
+        self.register_buffer("b_qkv", torch.cat([prog.bQ, prog.bK, prog.bV], dim=0).contiguous())
 
     @torch.no_grad()
     def forward(
@@ -92,11 +96,14 @@ class CPRNvLLMBlockHook(nn.Module):
         if x.dtype != p.ln1_w.dtype:
             x = x.to(p.ln1_w.dtype)
 
-        # Pre-LN1 + Consolidated Multi-Head Attention with SDPA (FlashAttention) + KV-Cache!
+        # Pre-LN1 + Fused QKV + Consolidated Multi-Head Attention with SDPA (FlashAttention)
         h1 = F.layer_norm(x, (D,), p.ln1_w, p.ln1_b)
-        q = F.linear(h1, p.WQ, p.bQ).view(B, T, self.n_heads, self.d_head).transpose(1, 2)
-        k = F.linear(h1, p.WK, p.bK).view(B, T, self.n_heads, self.d_head).transpose(1, 2)
-        v = F.linear(h1, p.WV, p.bV).view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        hd = self.n_heads * self.d_head
+        qkv = F.linear(h1, self.W_qkv, self.b_qkv)
+        q, k, v = qkv.split(hd, dim=-1)
+        q = q.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        k = k.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        v = v.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
 
         if kv_cache is not None:
             k_prev, v_prev = kv_cache
@@ -107,7 +114,7 @@ class CPRNvLLMBlockHook(nn.Module):
             is_causal = T > 1
 
         attn_out = F.scaled_dot_product_attention(q, k, v, is_causal=is_causal)
-        attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, self.n_heads * self.d_head)
+        attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, hd)
         x = x + F.linear(attn_out, p.WO, p.bO)
 
         # Pre-LN2 + Consolidated GELU MLP!
@@ -115,12 +122,52 @@ class CPRNvLLMBlockHook(nn.Module):
         mlp_out = F.linear(F.gelu(F.linear(h2, p.W1, p.b1), approximate="tanh"), p.W2, p.b2)
         return x + mlp_out, (k, v)
 
+    @torch.no_grad()
+    def forward_static_decode(
+        self,
+        x: torch.Tensor,
+        k_buf: torch.Tensor,
+        v_buf: torch.Tensor,
+        pos_idx: torch.Tensor,
+        attn_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        """
+        Zero-allocation single-token decode step compatible with `torch.cuda.CUDAGraph`!
+        Writes new K/V in-place into preallocated `[B, n_heads, max_seq, d_head]` buffers
+        via `index_copy_` (no dynamic shapes, no `torch.cat`, no host-device sync).
+        """
+        B, T, D = x.shape
+        p = self.prog
+        if x.dtype != p.ln1_w.dtype:
+            x = x.to(p.ln1_w.dtype)
+
+        h1 = F.layer_norm(x, (D,), p.ln1_w, p.ln1_b)
+        hd = self.n_heads * self.d_head
+        q, k, v = F.linear(h1, self.W_qkv, self.b_qkv).split(hd, dim=-1)
+        q = q.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        k = k.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+        v = v.view(B, T, self.n_heads, self.d_head).transpose(1, 2)
+
+        k_buf.index_copy_(2, pos_idx, k)
+        v_buf.index_copy_(2, pos_idx, v)
+
+        attn_out = F.scaled_dot_product_attention(q, k_buf, v_buf, attn_mask=attn_mask, is_causal=False)
+        attn_out = attn_out.transpose(1, 2).contiguous().view(B, T, hd)
+        x = x + F.linear(attn_out, p.WO, p.bO)
+
+        h2 = F.layer_norm(x, (D,), p.ln2_w, p.ln2_b)
+        mlp_out = F.linear(F.gelu(F.linear(h2, p.W1, p.b1), approximate="tanh"), p.W2, p.b2)
+        return x + mlp_out
+
 
 class KVCachedSDPAEngine(nn.Module):
     """
     Real autoregressive prefill + KV-cache decode LLM engine supporting BOTH:
     - Standard full-width Transformer blocks (baseline KV-Cache + SDPA/FlashAttention)
     - Certified standalone `CPRNFullLayerProgram` blocks (CPRN orthogonal ON TOP OF KV-Cache + SDPA!)
+    - Production-grade `generate_benchmark_cudagraph`: static preallocated KV buffers +
+      fused QKV + `torch.cuda.CUDAGraph` single-token decode capture (eliminating Python
+      kernel-launch overhead equally for BOTH Standard Baseline and CPRN!).
     """
 
     def __init__(
@@ -189,6 +236,142 @@ class KVCachedSDPAEngine(nn.Module):
             "batch_size": B,
             "prompt_len": T_prompt,
             "new_tokens_per_seq": max_new_tokens,
+            "prefill_ms": round(t_prefill * 1000.0, 2),
+            "decode_ms": round(t_decode * 1000.0, 2),
+            "total_ms": round(t_total * 1000.0, 2),
+            "decode_tokens_per_sec": round(total_gen_tokens / max(t_decode, 1e-9), 1),
+            "end_to_end_tokens_per_sec": round(total_gen_tokens / max(t_total, 1e-9), 1),
+        }
+
+    @torch.no_grad()
+    def generate_benchmark_cudagraph(
+        self,
+        prompt_ids: torch.Tensor,
+        max_new_tokens: int = 64,
+        include_lm_head: bool = True,
+        use_cudagraph: bool = True,
+    ) -> tuple[torch.Tensor, dict]:
+        """
+        v6 Production-Grade Autoregressive Inference Benchmark:
+        - Preallocates static KV-cache buffers (zero `torch.cat` allocations during decode!)
+        - Uses fused QKV GEMM per layer
+        - On CUDA, captures the ENTIRE single-token decode step inside ONE `torch.cuda.CUDAGraph`
+          (the exact vLLM decode technique), applied identically to both Baseline and CPRN!
+        - Supports `include_lm_head=True` (true end-to-end tok/s including 50,257-way lm_head)
+          and `include_lm_head=False` (pure Transformer body throughput, representative of 1B-70B LLMs).
+        """
+        device = prompt_ids.device
+        dtype = self.ln_f.weight.dtype
+        B, T_prompt = prompt_ids.shape
+        max_total_len = min(T_prompt + max_new_tokens, self.pos_emb.num_embeddings)
+
+        # Preallocate static KV buffers once per benchmark (not counted per token!)
+        k_bufs, v_bufs = [], []
+        kv_bytes = 0
+        for layer in self.layers:
+            kb = torch.zeros((B, layer.n_heads, max_total_len, layer.d_head), device=device, dtype=dtype)
+            vb = torch.zeros((B, layer.n_heads, max_total_len, layer.d_head), device=device, dtype=dtype)
+            k_bufs.append(kb)
+            v_bufs.append(vb)
+            kv_bytes += kb.numel() * kb.element_size() + vb.numel() * vb.element_size()
+
+        # Static decode step buffers for CUDA Graph replay
+        s_tok = torch.zeros((B, 1), dtype=torch.long, device=device)
+        s_pos_grid = torch.zeros((B, 1), dtype=torch.long, device=device)
+        s_pos_idx = torch.zeros((1,), dtype=torch.long, device=device)
+        s_mask = torch.full((1, 1, 1, max_total_len), float("-inf"), device=device, dtype=dtype)
+        s_out_tok = torch.zeros((B, 1), dtype=torch.long, device=device)
+        s_out_hidden = torch.zeros((B, 1, self.ln_f.normalized_shape[0]), device=device, dtype=dtype)
+
+        def _decode_body() -> None:
+            x = self.tok_emb(s_tok) + self.pos_emb(s_pos_grid)
+            for l_idx, layer in enumerate(self.layers):
+                x = layer.forward_static_decode(x, k_bufs[l_idx], v_bufs[l_idx], s_pos_idx, s_mask)
+            h = self.ln_f(x.to(dtype))
+            if include_lm_head:
+                logits = self.lm_head(h)
+                s_out_tok.copy_(logits.argmax(dim=-1))
+            else:
+                s_out_hidden.copy_(h)
+
+        # Capture CUDA Graph once (before timing, identical for Baseline and CPRN!)
+        graph = None
+        if device.type == "cuda" and use_cudagraph:
+            s_mask[..., 0] = 0.0
+            stream = torch.cuda.Stream()
+            stream.wait_stream(torch.cuda.current_stream())
+            with torch.cuda.stream(stream):
+                for _ in range(3):
+                    _decode_body()
+            torch.cuda.current_stream().wait_stream(stream)
+            torch.cuda.synchronize()
+            graph = torch.cuda.CUDAGraph()
+            with torch.cuda.graph(graph):
+                _decode_body()
+            torch.cuda.synchronize()
+
+        # Reset KV buffers cleanly before timed prefill + decode
+        for kb, vb in zip(k_bufs, v_bufs):
+            kb.zero_()
+            vb.zero_()
+        s_mask.fill_(float("-inf"))
+
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t0 = time.perf_counter()
+
+        # 1. Timed Prefill phase -> populates static KV buffers [:T_prompt]
+        pos = torch.arange(0, T_prompt, device=device)[None, :]
+        x = self.tok_emb(prompt_ids) + self.pos_emb(pos)
+        for l_idx, layer in enumerate(self.layers):
+            x, (k_pre, v_pre) = layer(x, kv_cache=None)
+            k_bufs[l_idx][:, :, :T_prompt, :].copy_(k_pre)
+            v_bufs[l_idx][:, :, :T_prompt, :].copy_(v_pre)
+        h_last = self.ln_f(x[:, -1:, :].to(dtype))
+        if include_lm_head:
+            next_tok = self.lm_head(h_last).argmax(dim=-1)
+        else:
+            next_tok = prompt_ids[:, -1:].clone()
+        generated = [next_tok.clone()]
+
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t_prefill = time.perf_counter() - t0
+
+        # 2. Timed CUDA-Graph Static KV-Cached Decode phase (zero per-step allocations!)
+        out_tokens = torch.zeros((B, max_new_tokens), dtype=torch.long, device=device)
+        out_tokens[:, 0:1].copy_(next_tok)
+        s_mask[..., :T_prompt] = 0.0
+        s_tok.copy_(next_tok)
+        t_dec0 = time.perf_counter()
+        for step in range(max_new_tokens - 1):
+            pos_id = min(T_prompt + step, max_total_len - 1)
+            s_pos_grid.fill_(pos_id)
+            s_pos_idx.fill_(pos_id)
+            s_mask[..., pos_id] = 0.0
+            if graph is not None:
+                graph.replay()
+            else:
+                _decode_body()
+            if include_lm_head:
+                s_tok.copy_(s_out_tok)
+                out_tokens[:, step + 1 : step + 2].copy_(s_out_tok)
+            else:
+                out_tokens[:, step + 1 : step + 2].copy_(s_tok)
+
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+        t_decode = time.perf_counter() - t_dec0
+        t_total = t_prefill + t_decode
+        out_ids = torch.cat([prompt_ids, out_tokens], dim=1)
+        total_gen_tokens = B * max_new_tokens
+        return out_ids, {
+            "engine": "cudagraph_static_kv" if graph is not None else "static_kv_eager",
+            "include_lm_head": include_lm_head,
+            "batch_size": B,
+            "prompt_len": T_prompt,
+            "new_tokens_per_seq": max_new_tokens,
+            "kv_cache_bytes": kv_bytes,
             "prefill_ms": round(t_prefill * 1000.0, 2),
             "decode_ms": round(t_decode * 1000.0, 2),
             "total_ms": round(t_total * 1000.0, 2),
