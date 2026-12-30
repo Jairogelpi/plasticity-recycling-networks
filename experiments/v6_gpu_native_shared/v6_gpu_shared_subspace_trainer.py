@@ -459,7 +459,8 @@ def compile_and_certify_v6_shared(
         net_q = (WQ, bQ, WK, bK, WV, bV, WO, bO)
         prg_q = (WQp, bQq.astype(np.float64), WKp, bKq.astype(np.float64), WVp, bVq.astype(np.float64), WOp, bOq.astype(np.float64))
         c_attn = verify_attention_equivalence(net_q, prg_q, model.n_heads, act_h, x1_lo, x1_hi, eps_attn, seq_len=8, pgd_samples=24)
-        bad_q = (WQp, bQq.astype(np.float64), WKp, bKq.astype(np.float64), WVp, bVq.astype(np.float64), WOp + rng.normal(0, 0.25, size=WOp.shape), bOq.astype(np.float64))
+        # Guaranteed-violating negative control (bias shift + 3*eps guarantees true error > eps at ANY d_model!)
+        bad_q = (WQp, bQq.astype(np.float64), WKp, bKq.astype(np.float64), WVp, bVq.astype(np.float64), WOp + rng.normal(0, 0.25, size=WOp.shape), bOq.astype(np.float64) + 3.0 * eps_attn)
         if verify_attention_equivalence(net_q, bad_q, model.n_heads, act_h, x1_lo, x1_hi, eps_attn, seq_len=8, pgd_samples=16).status == "ACCEPTED":
             neg_fa += 1
 
@@ -467,7 +468,7 @@ def compile_and_certify_v6_shared(
         net_m = [(W1, b1, "gelu"), (W2, b2, "linear")]
         prg_m = [(W1p, b1q.astype(np.float64), "gelu"), (W2p, b2q.astype(np.float64), "linear")]
         c_mlp = verify_siamese_deep_equivalence(net_m, prg_m, x2_lo, x2_hi, eps_mlp, pgd_samples=32, matched_hidden_indices=top_i)
-        bad_m = [(W1p, b1q.astype(np.float64), "gelu"), (W2p + rng.normal(0, 0.25, size=W2p.shape), b2q.astype(np.float64), "linear")]
+        bad_m = [(W1p, b1q.astype(np.float64), "gelu"), (W2p + rng.normal(0, 0.25, size=W2p.shape), b2q.astype(np.float64) + 3.0 * eps_mlp, "linear")]
         if verify_siamese_deep_equivalence(net_m, bad_m, x2_lo, x2_hi, eps_mlp, pgd_samples=16, matched_hidden_indices=top_i).status == "ACCEPTED":
             neg_fa += 1
 

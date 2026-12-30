@@ -1,0 +1,177 @@
+{
+  "version": "v6_native_shared_subspace_cudagraph",
+  "preset": "124m",
+  "hardware": "Tesla T4",
+  "source": "Kaggle Free GPU (T4 x2, Driver 580.178.04, CUDA 13.0, notebookd6be1017ba, 0 EUR)",
+  "params": 123849984,
+  "original_fp16_mb": 247.7,
+  "active_weights_wiped_norm": 0.0,
+  "cprn_autonomous_mean_ppl": 783.9,
+  "cprn_autonomous_per_domain_ppl": {
+    "Narrative_Stories": 234.93,
+    "Wikipedia_Encyclopedic": 1964.28,
+    "Python_Source_Code": 152.8,
+    "Scientific_Formal": 783.57
+  },
+  "std_mean_ppl": 3818.0,
+  "std_per_domain_ppl": {
+    "Narrative_Stories": 1355.36,
+    "Wikipedia_Encyclopedic": 13287.9,
+    "Python_Source_Code": 196.13,
+    "Scientific_Formal": 432.6
+  },
+  "autonomous_routing_accuracy_pct": 99.81,
+  "autonomous_routing_per_domain_pct": {
+    "Narrative_Stories": 100.0,
+    "Wikipedia_Encyclopedic": 100.0,
+    "Python_Source_Code": 99.22,
+    "Scientific_Formal": 100.0
+  },
+  "ood_abstention_pct": 100.0,
+  "formal_certification": {
+    "attn_accepted": "0/48",
+    "mlp_accepted": "34/48",
+    "mean_attn_upper": 26.27093,
+    "mean_mlp_upper": 0.31198,
+    "negative_control_false_accepts": "0/96",
+    "strict_zero_bypass_fallbacks": 62
+  },
+  "storage_accounting": {
+    "shared_embeddings_mb": 77.59,
+    "shared_subspace_bank_mb": 2.36,
+    "autonomous_router_kb": 514.85,
+    "mean_incremental_mb_per_domain": 90.37,
+    "total_4_domains_mb": 441.96,
+    "crossover_domains_vs_original_fp16": 1
+  },
+  "cudagraph_benchmarks": {
+    "batch1_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 1,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 4718592,
+        "prefill_ms": 5.3,
+        "decode_ms": 114.24,
+        "total_ms": 119.54,
+        "decode_tokens_per_sec": 560.2,
+        "end_to_end_tokens_per_sec": 535.4
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 1,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 4718592,
+        "prefill_ms": 5.36,
+        "decode_ms": 95.47,
+        "total_ms": 100.83,
+        "decode_tokens_per_sec": 670.4,
+        "end_to_end_tokens_per_sec": 634.7
+      },
+      "prefill_speedup_x": 0.99,
+      "decode_speedup_x": 1.2,
+      "end_to_end_toks_speedup_x": 1.19,
+      "kv_cache_reduction_x": 1.0
+    },
+    "batch16_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 8.42,
+        "decode_ms": 168.59,
+        "total_ms": 177.01,
+        "decode_tokens_per_sec": 6073.9,
+        "end_to_end_tokens_per_sec": 5785.0
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 6.81,
+        "decode_ms": 144.01,
+        "total_ms": 150.82,
+        "decode_tokens_per_sec": 7110.6,
+        "end_to_end_tokens_per_sec": 6789.5
+      },
+      "prefill_speedup_x": 1.24,
+      "decode_speedup_x": 1.17,
+      "end_to_end_toks_speedup_x": 1.17,
+      "kv_cache_reduction_x": 1.0
+    },
+    "batch32_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 32,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 150994944,
+        "prefill_ms": 16.11,
+        "decode_ms": 231.49,
+        "total_ms": 247.6,
+        "decode_tokens_per_sec": 8847.0,
+        "end_to_end_tokens_per_sec": 8271.3
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 32,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 150994944,
+        "prefill_ms": 13.09,
+        "decode_ms": 199.25,
+        "total_ms": 212.34,
+        "decode_tokens_per_sec": 10278.5,
+        "end_to_end_tokens_per_sec": 9644.8
+      },
+      "prefill_speedup_x": 1.23,
+      "decode_speedup_x": 1.16,
+      "end_to_end_toks_speedup_x": 1.17,
+      "kv_cache_reduction_x": 1.0
+    },
+    "batch16_transformer_body": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": false,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 7.64,
+        "decode_ms": 127.21,
+        "total_ms": 134.85,
+        "decode_tokens_per_sec": 8049.7,
+        "end_to_end_tokens_per_sec": 7593.7
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": false,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 6.19,
+        "decode_ms": 105.94,
+        "total_ms": 112.14,
+        "decode_tokens_per_sec": 9665.4,
+        "end_to_end_tokens_per_sec": 9131.8
+      },
+      "prefill_speedup_x": 1.23,
+      "decode_speedup_x": 1.2,
+      "end_to_end_toks_speedup_x": 1.2,
+      "kv_cache_reduction_x": 1.0
+    }
+  }
+}

@@ -68,6 +68,15 @@ Lo imposible también es un resultado científico valioso. Consultar [vision/SUC
 - Si no supera a la síntesis simbólica directa en el benchmark → reformular o rechazar el papel del núcleo neuronal.
 - Si no recupera capacidad efectiva de aprendizaje tras liberar pesos → revisar o abandonar la hipótesis central.
 
+### 3.7 Regla Anti-Atajos y Prueba Kill-Switch Obligatoria (adoptada tras auditoría 2026-12-30)
+Ningún experimento podrá incorporar parte de la solución en su diseño:
+1. **Barrera estricta neural-only:** el compilador solo puede recibir pesos o consultas de la red entrenada $f_\theta$, **nunca** `y_true`, matrices verdaderas `W_true` ni listas de fórmulas preparadas para resolver el benchmark.
+2. **Prueba Kill-Switch obligatoria:** todo experimento que afirme consolidación o transferencia neuronal debe ejecutarse en el **mismo código con `0` pasos de entrenamiento neuronal** y **colapsar** (`R² < 0.05` o rechazo de habilidades). Si el resultado sobrevive sin entrenamiento neuronal, el experimento queda invalidado.
+3. **Rivales ejecutados realmente:** prohibido fijar a mano la capacidad o rendimiento de PackNet o de Especialistas Independientes; todo rival debe ejecutarse sobre exactamente los mismos datos y con `router.router_bytes()` real.
+4. **Enrutamiento honesto dentro de $D$:** prohibido desplazar consultas fuera del dominio certificado $D$ o codificar el índice real de la habilidad dentro de un vector de intención.
+5. **Certificación continua vs. validación empírica:** prohibido emitir `status="ACCEPTED"` desde muestras finitas (riesgo de bulto entre muestras); toda certificación universal requiere verificación continua (Z3 / CROWN / IBP).
+6. **Honestidad asintótica:** no llamar «sublineal sostenido» a una pendiente marginal constante; distinguir siempre coste medio, coste marginal y proyecciones analíticas frente a mediciones reales.
+
 ---
 
 ## 4. Protocolo de razonamiento y autonomía intelectual
