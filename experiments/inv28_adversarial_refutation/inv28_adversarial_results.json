@@ -1,0 +1,277 @@
+{
+  "investigation": "INV-28_Definitive_Adversarial_Refutation_Suite",
+  "elapsed_seconds": 2305.32,
+  "regime_A_honest_flat_linear_16KiB": {
+    "CPRN_INV28": {
+      "method": "CPRN_INV28",
+      "solved": 352,
+      "stored_certified": 353,
+      "stored_fallbacks": 0,
+      "max_recursive_depth": 12,
+      "bytes_used": 16374,
+      "mean_bytes_per_cert_task": 44.3,
+      "neg_false_accepts": "0/354",
+      "domain_inclusion_rejects": 0,
+      "wipe_norm": 0.0,
+      "time_train_s": 36.68,
+      "time_compile_verify_s": 1.85
+    },
+    "INT8_Plus_Ridge": {
+      "method": "INT8_Plus_Ridge",
+      "solved": 688,
+      "stored": 688,
+      "bytes_used": 16376
+    },
+    "Certified_INT8_Sparse_Ridge": {
+      "method": "Certified_INT8_Sparse_Ridge",
+      "solved": 398,
+      "stored": 398,
+      "bytes_used": 16364
+    },
+    "honest_note": "On purely flat linear readouts over 10 fixed base primitives, INT8+Ridge requires only ~22 B/task and is expected to tie or beat general nonlinear consolidation."
+  },
+  "regime_B_recursive_nonlinear_depth4_budgets": {
+    "8KiB": {
+      "b_max_bytes": 8192,
+      "stream_tasks": 1024,
+      "CPRN_INV28": {
+        "method": "CPRN_INV28",
+        "solved": 96,
+        "stored_certified": 131,
+        "stored_fallbacks": 0,
+        "max_recursive_depth": 9,
+        "bytes_used": 8175,
+        "mean_bytes_per_cert_task": 56.9,
+        "neg_false_accepts": "0/132",
+        "domain_inclusion_rejects": 0,
+        "wipe_norm": 0.0,
+        "time_train_s": 57.58,
+        "time_compile_verify_s": 2.04
+      },
+      "rivals_solved": {
+        "INT8_Plus_Ridge": 78,
+        "Certified_INT8_Sparse_Ridge": 49,
+        "MoCL_Modular": 54,
+        "LoRA_Adapters": 0,
+        "Optimized_PackNet": 10,
+        "Indep_Compressed_INT8": 12,
+        "Experience_Replay": 8,
+        "Continual_Backprop_CBP": 0,
+        "CPRN_No_Recycling": 2,
+        "CPRN_No_Reuse": 11
+      },
+      "best_rival": "INT8_Plus_Ridge",
+      "cprn_vs_best_rival_ratio_x": 1.23,
+      "kill_switch_zero_train_solved": 0
+    },
+    "16KiB": {
+      "b_max_bytes": 16384,
+      "stream_tasks": 1024,
+      "CPRN_INV28": {
+        "method": "CPRN_INV28",
+        "solved": 178,
+        "stored_certified": 261,
+        "stored_fallbacks": 0,
+        "max_recursive_depth": 12,
+        "bytes_used": 16354,
+        "mean_bytes_per_cert_task": 59.9,
+        "neg_false_accepts": "0/262",
+        "domain_inclusion_rejects": 0,
+        "wipe_norm": 0.0,
+        "time_train_s": 98.79,
+        "time_compile_verify_s": 3.04
+      },
+      "rivals_solved": {
+        "INT8_Plus_Ridge": 152,
+        "Certified_INT8_Sparse_Ridge": 94,
+        "MoCL_Modular": 86,
+        "LoRA_Adapters": 0,
+        "Optimized_PackNet": 10,
+        "Indep_Compressed_INT8": 13,
+        "Experience_Replay": 8,
+        "Continual_Backprop_CBP": 0,
+        "CPRN_No_Recycling": 2,
+        "CPRN_No_Reuse": 14
+      },
+      "best_rival": "INT8_Plus_Ridge",
+      "cprn_vs_best_rival_ratio_x": 1.17,
+      "kill_switch_zero_train_solved": 0
+    },
+    "32KiB": {
+      "b_max_bytes": 32768,
+      "stream_tasks": 1024,
+      "CPRN_INV28": {
+        "method": "CPRN_INV28",
+        "solved": 335,
+        "stored_certified": 526,
+        "stored_fallbacks": 0,
+        "max_recursive_depth": 13,
+        "bytes_used": 32742,
+        "mean_bytes_per_cert_task": 60.9,
+        "neg_false_accepts": "0/527",
+        "domain_inclusion_rejects": 0,
+        "wipe_norm": 0.0,
+        "time_train_s": 140.05,
+        "time_compile_verify_s": 4.85
+      },
+      "rivals_solved": {
+        "INT8_Plus_Ridge": 210,
+        "Certified_INT8_Sparse_Ridge": 173,
+        "MoCL_Modular": 160,
+        "LoRA_Adapters": 0,
+        "Optimized_PackNet": 11,
+        "Indep_Compressed_INT8": 15,
+        "Experience_Replay": 8,
+        "Continual_Backprop_CBP": 0,
+        "CPRN_No_Recycling": 2,
+        "CPRN_No_Reuse": 14
+      },
+      "best_rival": "INT8_Plus_Ridge",
+      "cprn_vs_best_rival_ratio_x": 1.6,
+      "kill_switch_zero_train_solved": 0
+    },
+    "64KiB": {
+      "b_max_bytes": 65536,
+      "stream_tasks": 4096,
+      "CPRN_INV28": {
+        "method": "CPRN_INV28",
+        "solved": 645,
+        "stored_certified": 1055,
+        "stored_fallbacks": 0,
+        "max_recursive_depth": 15,
+        "bytes_used": 65525,
+        "mean_bytes_per_cert_task": 61.4,
+        "neg_false_accepts": "0/1056",
+        "domain_inclusion_rejects": 0,
+        "wipe_norm": 0.0,
+        "time_train_s": 323.73,
+        "time_compile_verify_s": 11.27
+      },
+      "rivals_solved": {
+        "INT8_Plus_Ridge": 551,
+        "Certified_INT8_Sparse_Ridge": 336,
+        "MoCL_Modular": 312,
+        "LoRA_Adapters": 0,
+        "Optimized_PackNet": 11,
+        "Indep_Compressed_INT8": 19,
+        "Experience_Replay": 8,
+        "Continual_Backprop_CBP": 0,
+        "CPRN_No_Recycling": 2,
+        "CPRN_No_Reuse": 17
+      },
+      "best_rival": "INT8_Plus_Ridge",
+      "cprn_vs_best_rival_ratio_x": 1.17,
+      "kill_switch_zero_train_solved": 0
+    }
+  },
+  "regime_B_multiseed_16KiB": {
+    "cprn_mean_ci95": [
+      174.67,
+      11.33
+    ],
+    "best_rival_mean_ci95": [
+      148.0,
+      39.35
+    ],
+    "cprn_per_seed": [
+      174,
+      185,
+      165
+    ],
+    "best_rival_per_seed": [
+      153,
+      180,
+      111
+    ],
+    "blind_314159_cprn": 159,
+    "blind_314159_best_rival": 161,
+    "blind_314159_ratio_x": 0.99
+  },
+  "regime_C_adversarial_mixed_shuffled_unseen_generator": {
+    "CPRN_INV28": {
+      "method": "CPRN_INV28",
+      "solved": 230,
+      "stored_certified": 263,
+      "stored_fallbacks": 0,
+      "max_recursive_depth": 11,
+      "bytes_used": 16359,
+      "mean_bytes_per_cert_task": 59.4,
+      "neg_false_accepts": "0/264",
+      "domain_inclusion_rejects": 0,
+      "wipe_norm": 0.0,
+      "time_train_s": 14.63,
+      "time_compile_verify_s": 0.98
+    },
+    "INT8_Plus_Ridge": {
+      "method": "INT8_Plus_Ridge",
+      "solved": 302,
+      "stored": 400,
+      "bytes_used": 10040
+    },
+    "MoCL_Modular": {
+      "method": "MoCL_Modular",
+      "solved": 133,
+      "stored": 172,
+      "bytes_used": 16364
+    },
+    "Indep_Compressed_INT8": {
+      "method": "Indep_Compressed_INT8",
+      "solved": 78,
+      "stored": 112,
+      "bytes_used": 16352
+    }
+  },
+  "regime_D_progressive_accel_and_clean_subprocess": {
+    "progressive_learning_acceleration": {
+      "library_size_accumulated": 100,
+      "cprn_r2_by_n_examples": {
+        "15": 0.1356,
+        "25": 0.4284,
+        "40": 0.6544,
+        "70": 0.7,
+        "120": 0.7531,
+        "220": 0.7792
+      },
+      "scratch_r2_by_n_examples": {
+        "15": -0.0762,
+        "25": 0.1815,
+        "40": 0.3486,
+        "70": 0.4814,
+        "120": 0.6454,
+        "220": 0.7432
+      },
+      "n_examples_for_r2_085_cprn": null,
+      "n_examples_for_r2_085_scratch": ">220",
+      "sample_reduction_pct_at_least": 0.0
+    },
+    "clean_os_subprocess_reboot_and_post_learning": {
+      "clean_os_subprocess_verified": true,
+      "skills_loaded_from_disk": 100,
+      "skills_recovered_exact": "30/30",
+      "active_weight_norm_on_load": 0.0,
+      "active_weight_norm_after_post_reboot_learning": 0.0,
+      "cold_reboot_max_diff": 0.0,
+      "post_reboot_10_new_tasks_mean_r2": 0.928,
+      "post_reboot_forgetting_max_diff": 0.0,
+      "peak_python_ram_mb": 2.392,
+      "elapsed_seconds": 4.435,
+      "serialized_state_file_bytes": 28874
+    },
+    "recursive_dag_cascade_invalidation_from_task0_count": 54
+  },
+  "regime_D_odoo_cross_company_transfer": {
+    "company_A_to_B_trained": {
+      "comp_b_cprn_transfer_mean_r2": 0.74,
+      "comp_b_scratch_mean_r2": 0.6632,
+      "transfer_advantage_pp": 7.68,
+      "neg_false_accepts": "0/4"
+    },
+    "kill_switch_zero_train": {
+      "comp_b_cprn_transfer_mean_r2": -0.7618,
+      "comp_b_scratch_mean_r2": null,
+      "transfer_advantage_pp": null,
+      "neg_false_accepts": "0/4"
+    },
+    "kill_switch_passed": false
+  }
+}

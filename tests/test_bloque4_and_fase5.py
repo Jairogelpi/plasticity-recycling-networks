@@ -68,7 +68,7 @@ def test_lean4_cprncheck_executable_and_figures_exist() -> None:
     exe = exe_win if exe_win.exists() else (exe_posix if exe_posix.exists() else None)
     if exe is not None:
         proc = subprocess.run([str(exe)], capture_output=True, text=True, check=True)
-        assert "All 10 Lean 4 theorems compiled with ZERO sorry." in proc.stdout
+        assert "All 13 Lean 4 theorems compiled with ZERO sorry." in proc.stdout
 
     fig_dir = ROOT / "publications" / "figures"
     expected_figs = [

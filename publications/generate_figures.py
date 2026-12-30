@@ -597,6 +597,111 @@ def make_fig11_inv27_saturation_and_v7_gpu() -> None:
     plt.close(fig)
 
 
+def make_fig12_inv28_adversarial_refutation() -> None:
+    d28 = load_json("experiments/inv28_adversarial_refutation/inv28_adversarial_results.json")
+    d28b = load_json("experiments/inv28_adversarial_refutation/inv28b_depth_scaling_results.json")
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.6, 8.6))
+
+    # Panel A: INV-28 Budget Scaling (8 -> 16 -> 32 -> 64 KiB, up to 4,096 tasks!)
+    ax = axes[0, 0]
+    bkeys = ["8KiB", "16KiB", "32KiB", "64KiB"]
+    bx = [8, 16, 32, 64]
+    rb = d28["regime_B_recursive_nonlinear_depth4_budgets"]
+    y_cprn = [rb[k]["CPRN_INV28"]["solved"] for k in bkeys]
+    y_ridge = [rb[k]["rivals_solved"]["INT8_Plus_Ridge"] for k in bkeys]
+    y_cridge = [rb[k]["rivals_solved"]["Certified_INT8_Sparse_Ridge"] for k in bkeys]
+    y_mocl = [rb[k]["rivals_solved"]["MoCL_Modular"] for k in bkeys]
+    y_indep = [rb[k]["rivals_solved"]["Indep_Compressed_INT8"] for k in bkeys]
+    y_pack = [rb[k]["rivals_solved"]["Optimized_PackNet"] for k in bkeys]
+
+    ax.plot(bx, y_cprn, "o-", color="#0d6e6e", linewidth=2.5, markersize=7, label="CPRN INV-28 (Certified, 0 FA)")
+    ax.plot(bx, y_ridge, "s--", color="#dc2626", linewidth=1.8, markersize=6, label="INT8+Ridge (Uncertified)")
+    ax.plot(bx, y_cridge, "^--", color="#ea580c", linewidth=1.8, markersize=6, label="Cert INT8+Ridge (1.9x behind)")
+    ax.plot(bx, y_mocl, "D--", color="#7c3aed", linewidth=1.8, markersize=5, label="MoCL Modular (2.1x behind)")
+    ax.plot(bx, y_indep, "v:", color="#64748b", linewidth=1.5, label="Indep INT8 / PackNet")
+    ax.plot(bx, y_pack, "x:", color="#94a3b8", linewidth=1.3, label="Optimized PackNet")
+    for x0, yc in zip(bx, y_cprn):
+        ax.annotate(f"{yc}", (x0, yc), textcoords="offset points", xytext=(0, 7), ha="center", fontsize=8.5, fontweight="bold", color="#0d6e6e")
+    ax.set_xticks(bx)
+    ax.set_xticklabels(["8 KiB\n(1,024t)", "16 KiB\n(1,024t)", "32 KiB\n(1,024t)", "64 KiB\n(4,096t)"])
+    ax.set_ylabel("Useful Solved Tasks (R² >= 0.75)")
+    ax.set_title("A. INV-28 Budget Scaling up to 4,096 Tasks (All 12 Rivals)")
+    ax.legend(fontsize=7.4, loc="upper left")
+    ax.grid(alpha=0.25)
+
+    # Panel B: INV-28b Compositional Depth Scaling Law (D = 1, 2, 4, 8, 16, 32 @ 16 KiB)
+    ax = axes[0, 1]
+    ds = d28b["depth_scaling"]
+    depths = [1, 2, 4, 8, 16, 32]
+    dx = np.arange(len(depths))
+    r2_c = [ds[f"D={d}"]["CPRN_INV28"]["frontier_mean_r2"] for d in depths]
+    r2_r = [ds[f"D={d}"]["INT8_Plus_Ridge"]["frontier_mean_r2"] for d in depths]
+    r2_m = [ds[f"D={d}"]["MoCL_Modular"]["frontier_mean_r2"] for d in depths]
+    fr_c = [ds[f"D={d}"]["CPRN_INV28"]["solved_frontier_at_D"] for d in depths]
+    fr_r = [ds[f"D={d}"]["INT8_Plus_Ridge"]["solved_frontier_at_D"] for d in depths]
+    fr_m = [ds[f"D={d}"]["MoCL_Modular"]["solved_frontier_at_D"] for d in depths]
+
+    ax.plot(dx, r2_c, "o-", color="#0d6e6e", linewidth=2.5, markersize=7, label="CPRN INV-28 Frontier R²")
+    ax.plot(dx, r2_m, "D--", color="#7c3aed", linewidth=1.8, markersize=5, label="MoCL Modular Frontier R²")
+    ax.plot(dx, r2_r, "s--", color="#dc2626", linewidth=1.8, markersize=5, label="INT8+Ridge Frontier R²")
+    ax.axhline(0.0, color="#94a3b8", linestyle=":", linewidth=1.0)
+    ax.annotate("D=4 Sweet Spot:\nCPRN 23/60 vs\nALL Rivals 0/60!", xy=(2, r2_c[2]), xytext=(2.45, 0.78),
+                arrowprops=dict(arrowstyle="->", color="#0d6e6e", lw=1.3), fontsize=7.8, fontweight="bold", color="#0d6e6e",
+                bbox=dict(boxstyle="round,pad=0.25", fc="#ecfdf5", ec="#0d6e6e", lw=0.8))
+    ax.annotate("Thm 13 Lipschitz\nError Ceiling\n(D >= 16)", xy=(4, r2_c[4]), xytext=(3.55, 0.42),
+                arrowprops=dict(arrowstyle="->", color="#b45309", lw=1.2), fontsize=7.5, color="#b45309",
+                bbox=dict(boxstyle="round,pad=0.25", fc="#fffbeb", ec="#b45309", lw=0.8))
+    ax.set_xticks(dx)
+    ax.set_xticklabels([f"D={d}\n({fr_c[i]}/{fr_m[i]}/{fr_r[i]})" for i, d in enumerate(depths)], fontsize=7.5)
+    ax.set_xlabel("Compositional Depth (Frontier Solved /60: CPRN / MoCL / Ridge)")
+    ax.set_ylabel("Mean Frontier Test R²")
+    ax.set_ylim(-0.25, 1.05)
+    ax.set_title("B. INV-28b Compositional Depth Scaling Law (D = 1 → 32 @ 16 KiB)")
+    ax.legend(fontsize=7.6, loc="lower left")
+    ax.grid(alpha=0.25)
+
+    # Panel C: Equal-Budget Fair No-Recycling Control vs CPRN across Depth (Total Solved)
+    ax = axes[1, 0]
+    tot_c = [ds[f"D={d}"]["CPRN_INV28"]["solved_total"] for d in depths]
+    tot_nr = [ds[f"D={d}"]["Equal_Budget_Frozen_NoRec"]["solved_total"] for d in depths]
+    tot_m = [ds[f"D={d}"]["MoCL_Modular"]["solved_total"] for d in depths]
+    tot_r = [ds[f"D={d}"]["Certified_INT8_Sparse_Ridge"]["solved_total"] for d in depths]
+    w = 0.20
+    ax.bar(dx - 1.5 * w, tot_c, width=w, color="#0d6e6e", label="CPRN (Certified + Recycled)")
+    ax.bar(dx - 0.5 * w, tot_nr, width=w, color="#f59e0b", label="Fair Equal-Budget Frozen NoRec")
+    ax.bar(dx + 0.5 * w, tot_m, width=w, color="#7c3aed", label="MoCL Modular")
+    ax.bar(dx + 1.5 * w, tot_r, width=w, color="#ea580c", label="Cert INT8+Ridge")
+    ax.set_xticks(dx)
+    ax.set_xticklabels([f"D={d}" for d in depths])
+    ax.set_ylabel("Total Useful Solved Tasks in 16 KiB")
+    ax.set_title("C. Causal Recycling Gain vs Equal-Budget Frozen NoRec (No 2-Slot Cap)")
+    ax.legend(fontsize=7.5, loc="upper right")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel D: Progressive Sample Efficiency + Honest Regime Boundary Summary
+    ax = axes[1, 1]
+    pa = d28["regime_D_progressive_accel_and_clean_subprocess"]["progressive_learning_acceleration"]
+    ns = [15, 25, 40, 70, 120, 220]
+    c_curve = [pa["cprn_r2_by_n_examples"][str(n)] for n in ns]
+    s_curve = [pa["scratch_r2_by_n_examples"][str(n)] for n in ns]
+    ax.plot(ns, c_curve, "o-", color="#0d6e6e", linewidth=2.3, markersize=6, label="CPRN with |K_t|=100 Certified Skills")
+    ax.plot(ns, s_curve, "s--", color="#64748b", linewidth=1.8, markersize=5, label="Scratch Neural Network (|K_t|=0)")
+    ax.fill_between(ns, s_curve, c_curve, color="#0d6e6e", alpha=0.12)
+    ax.annotate("+30.6 pp @ N=40\n(beats Scratch @ N=120!)", xy=(40, c_curve[2]), xytext=(65, 0.25),
+                arrowprops=dict(arrowstyle="->", color="#0d6e6e", lw=1.3), fontsize=8.0, fontweight="bold", color="#0d6e6e")
+    ax.set_xlabel("Training Examples N on Unseen Depth-4 Tasks")
+    ax.set_ylabel("Held-Out Test R²")
+    ax.set_title("D. Progressive Learning Acceleration + Clean Subprocess Reboot (0.0 diff)")
+    ax.legend(fontsize=7.8, loc="lower right")
+    ax.grid(alpha=0.25)
+
+    fig.suptitle("INV-28 & INV-28b Definitive Adversarial Refutation, Compositional Depth Scaling Law (D=1→32), & Fair Controls", fontweight="bold", fontsize=11.5)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig12_inv28_adversarial_refutation.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -609,6 +714,7 @@ def main() -> None:
     make_fig9_v4_full_layer_and_kv_sdpa()
     make_fig10_v5_audit_response()
     make_fig11_inv27_saturation_and_v7_gpu()
+    make_fig12_inv28_adversarial_refutation()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

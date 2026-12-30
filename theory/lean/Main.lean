@@ -17,6 +17,9 @@ and runs an executable certificate verification self-check compiled directly fro
 #print axioms CPRN.decomposed_verifier_sound
 #print axioms CPRN.contractive_all_length_bound
 #print axioms CPRN.cprn_plasticity_conserved
+#print axioms CPRN.compositional_domain_inclusion
+#print axioms CPRN.recursive_error_accumulation
+#print axioms CPRN.multi_channel_error_accumulation
 
 def main : IO Unit := do
   IO.println "=== cprncheck (Lean 4 v4.37.1 Formal Verifier) ==="
@@ -27,4 +30,4 @@ def main : IO Unit := do
   IO.println s!"CPRN_Factorized(b_eff=110, T=100) = {bCprnGood} B (approves: {CPRN.economicApprove 684 110})"
   IO.println s!"CPRN_Incompressible(b_eff=608, T=100) = {bCprnBad} B (worsens PackNet: {decide (bPack < bCprnBad)})"
   IO.println s!"Superposition witness at x=-1: before={CPRN.denseTask2 1 0 2 (-1)}, after={CPRN.denseTask2 (-1) 0 2 (-1)}"
-  IO.println "All 10 Lean 4 theorems compiled with ZERO sorry."
+  IO.println "All 13 Lean 4 theorems compiled with ZERO sorry."

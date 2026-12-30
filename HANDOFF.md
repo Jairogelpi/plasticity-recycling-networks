@@ -1,8 +1,29 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1 + v2 + v3 + v4 + v5 (`INV-00` a `INV-25`, PYTORCH REALES + TESLA T4 51M GPU + RESPUESTA COMPLETA A AUDITORÍA ADVERSARIAL v5, LEAN 4, 10 FIGURAS, LATEX Y CI GITHUB) COMPLETADOS** — **`33/33` pruebas automatizadas pasando + `lake build` (26 jobs, 10 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados en v4/v5).  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28` + `INV-28b` (`INV-00` a `INV-28b`, 13 TEOREMAS LEAN 4 `0 sorry`, VERIFICADOR BINARIO INDEPENDIENTE, REFUTACIÓN ADVERSARIAL HASTA `4.096` TAREAS Y 12 MÉTODOS, LEY DE ESCALA EN PROFUNDIDAD `D=1→32`, SUBPROCESO LIMPIO SO, Y `123,85M` GPU TESLA T4) COMPLETADOS** — **`42/42` pruebas automatizadas pasando + `lake build` (29 jobs, 13 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados en v4–v7/INV-28).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 0. Resumen ejecutivo `INV-28` & `INV-28b` (2026-12-30)
+
+1. **Certificación Matemática End-to-End (cierre total del contraejemplo `2,825 > 2,7`):**
+   - **3 nuevos teoremas en Lean 4 (`0 sorry`, total `13` teoremas, `29` jobs `lake build`)** en `theory/lean/CPRN/CompositionDomain.lean`: `compositional_domain_inclusion` (0 axiomas), `recursive_error_accumulation` y `multi_channel_error_accumulation`.
+   - **Códec binario adaptativo por canal `C2`** + **verificador binario 100 % independiente sin código compartido** (`architecture/verifier/independent_binary_verifier.py`) + prueba de regresión permanente `tests/test_inv28_soundness_and_domain_inclusion.py` (**`0`** FA, **`0`** escapes de dominio, discrepancia de ejecución `<= 2,7e-7`).
+2. **Refutación Adversarial `INV-28` (`8/16/32/64 KiB`, hasta `4.096` tareas, 12 métodos reales ejecutados):**
+   - **Regime A (lineal plano @ `16 KiB`):** `INT8+Ridge = 688` (sin certificar) > `Cert_Ridge = 398` > `CPRN = 352` (certificado) — frontera honesta delimitada.
+   - **Regime B (recursivo no lineal Profundidad-4):** `CPRN` vence consistentemente en todos los presupuestos a todos los rivales certificados y modulares: **`8 KiB` `96` vs `78/49/54`** (`1,23×` Ridge, `1,96×` CertRidge, `1,78×` MoCL), **`16 KiB` `178` vs `152/94/86`** (`1,17× / 1,89× / 2,07×`; 3 semillas `174,7 ± 11,3` vs `148,0 ± 39,4`; ciega `314159`: `159` vs `161` empate), **`32 KiB` `335` vs `210/173/160`** (`1,60× / 1,94× / 2,09×`), **`64 KiB` (`4.096` tareas) `645` vs `551/336/312`** (`1,17× / 1,92× / 2,07×`; `33,9×` Indep; `58,6×` PackNet; `Kill0 = 0`).
+   - **Regime C (generador desconocido barajado @ `16 KiB`, ciega `314159`):** `INT8+Ridge = 302` > `CPRN = 230` > `MoCL = 133` > `Indep = 78`.
+   - **Subproceso OS limpio (`clean_process_reboot_worker.py`):** `100` habilidades desde disco (`2,392 MB` RAM), `active_norm = 0,0`, `cold_reboot_max_diff = 0,0`, aprende `10` tareas nuevas post-reinicio (`R² = 0,9280`) con **`0,0` olvido**.
+   - **Aceleración progresiva:** `+30,58 pp` en `N = 40` (`0,6544` vs `0,3486`), superando con `N = 40` el rendimiento de `N = 120` desde cero (`0,6454`).
+   - **Odoo Empresa A → B (neural-only):** `+7,68 pp` (`0,7400` vs `0,6632`, `0/4` FA) y colapso Kill-Switch a `-0,7618`.
+3. **Ley de Escala en Profundidad Composicional `INV-28b` (`D = 1, 2, 4, 8, 16, 32` @ `16 KiB` + Control Justo `Equal_Budget_Frozen_NoRec` sin límite de 2 ranuras):**
+   - `D=1`: `CPRN 59/60` vs `Ridge 60/60`, `FairNoRec 35/60`.
+   - `D=2`: **`CPRN 39/60 (R²=0,787, 51 tot)`** vs `MoCL 21/60 (33)`, `Ridge 16/60 (24)`, `FairNoRec 7/60 (17, 3,00×)`.
+   - **`D=4`:** **`CPRN 23/60 (R²=0,703, 40 tot)` frente a `0/60` en TODOS los rivales** (`Ridge 0,306`, `MoCL 0,371`, `FairNoRec 0`; **`3,08×` MoCL, `5,00×` Ridge/CertRidge, `3,33×` FairNoRec**).
+   - **`D=8 → 16 → 32`:** ventaja sostenida de `+0,30..+0,42 R²` sobre rivales (que colapsan a `-0,15`), pero degradación de `CPRN` (`0,563 → 0,260 → 0,177`) al crecer la cota Lipschitz del Teorema 13 (`0,65 → 63,1 → 106,2`) — límite teórico-experimental abierto para futura investigación en composiciones contractivas ($L < 1$).
+4. **Frentes abiertos reales:** (a) composiciones estrictamente contractivas ($L < 1$) para mantener `R² > 0,85` a `D >= 16`; (b) reproducciones externas por terceros independientes (`>= 2`).
 
 ---
 
