@@ -493,12 +493,12 @@ def make_fig10_v5_audit_response() -> None:
     cprn_kb = [r["cprn_v5_B_total_bytes"] / 1024.0 for r in sc]
     indep_kb = [r["indep_specialists_B_total_bytes"] / 1024.0 for r in sc]
     pack_kb = [r["packnet_B_total_bytes"] / 1024.0 for r in sc]
-    axes[0].plot(ts, cprn_kb, "o-", lw=2.5, color="#0d6e6e", label="CPRN v5 Shared Library (500/500, 28 atoms)")
-    axes[0].plot(ts, indep_kb, "s--", lw=2.0, color="#dc2626", label="Independent Compressed Specialists (2.55× KB)")
-    axes[0].plot(ts, pack_kb, "^:", lw=2.0, color="#d97706", label="PackNet (Saturates at 64/500 tasks)")
+    axes[0].plot(ts, cprn_kb, "o-", lw=2.5, color="#0d6e6e", label="CPRN v5 Shared Basis (500/500, 28 atoms)")
+    axes[0].plot(ts, indep_kb, "s--", lw=2.0, color="#dc2626", label="Indep. Specialists (+Exact 528B Router)")
+    axes[0].plot(ts, pack_kb, "^:", lw=2.0, color="#d97706", label="PackNet Ref. Capacity (64/500)")
     axes[0].set_xlabel("Sequential Tasks (T)")
     axes[0].set_ylabel("Total Storage B_total (KB)")
-    axes[0].set_title("A. 500-Task Sublinear Growth (-75% B/Task)")
+    axes[0].set_title("A. 500-Task Amortized Basis Sharing (2.75× Lib)")
     axes[0].legend(fontsize=7.4, loc="upper left")
 
     # Panel B: 8-Stage Odoo Positive Transfer & Unseen International Order Exam
@@ -528,12 +528,72 @@ def make_fig10_v5_audit_response() -> None:
     axes[2].axhline(102.17, color="#1b6ca8", ls=":", lw=1.8, label="Original 51M FP16 Model (102.2 MB)")
     axes[2].set_xlabel("Continual Domains Learned")
     axes[2].set_ylabel("Total Storage B_total (MB)")
-    axes[2].set_title("C. Cross-Domain Shared Subspace (5.86× Smaller @ 100)")
+    axes[2].set_title("C. Analytical Subspace Projection (v7 GPU Measured in Fig 11)")
     axes[2].legend(fontsize=7.3, loc="upper left")
 
     fig.suptitle("v5 Audit-Response Pillars: 500-Task Sublinear Library, 8-Stage Odoo Positive Transfer & Zero-Task-ID Routing", fontweight="bold")
     fig.tight_layout()
     fig.savefig(FIG_DIR / "fig10_v5_audit_odoo_500tasks_routing.png", bbox_inches="tight")
+    plt.close(fig)
+
+
+def make_fig11_inv27_saturation_and_v7_gpu() -> None:
+    d = load_json("experiments/inv27_saturation_showdown/inv27_saturation_results.json")
+    v7 = load_json("experiments/v6_gpu_native_shared/v7_124m_gpu_results.json")
+
+    fig, axes = plt.subplots(1, 3, figsize=(14.6, 4.4))
+
+    # Panel A: Family A (Scientific Physics) Saturation Curve @ Exact 16 KB (5-seed mean +/- 95% CI)
+    methods_plot = [
+        ("CPRN", "CPRN INV-27\n(Binary Bitmask)", "#0d6e6e"),
+        ("Direct_Symbolic", "Direct Symb.\n(PolyOMP)", "#9333ea"),
+        ("Frozen_INT8_WithTransfer", "Frozen INT8\n+Transfer", "#dc2626"),
+        ("Frozen_INT8", "Frozen\nINT8", "#ea580c"),
+        ("Frozen_FP16", "Frozen\nFP16", "#d97706"),
+        ("Real_PackNet", "Real\nPackNet", "#0284c7"),
+        ("Frozen_FP32", "Frozen\nFP32", "#64748b"),
+        ("Experience_Replay", "Exp.\nReplay", "#475569"),
+    ]
+    for ax_i, (fam, title) in enumerate([
+        ("scientific_physics", "A. Scientific Physics @ Strict 16 KB (5 Seeds)"),
+        ("enterprise_odoo", "B. Enterprise / Odoo @ Strict 16 KB (5 Seeds)"),
+    ]):
+        agg = d["families"][fam]["aggregated_5_seeds"]
+        labels = [lbl for _, lbl, _ in methods_plot]
+        means = [agg[k]["solved_mean"] for k, _, _ in methods_plot]
+        cis = [agg[k]["solved_ci95"] for k, _, _ in methods_plot]
+        cols = [c for _, _, c in methods_plot]
+        bars = axes[ax_i].bar(range(len(labels)), means, yerr=cis, capsize=3, color=cols)
+        axes[ax_i].set_xticks(range(len(labels)))
+        axes[ax_i].set_xticklabels(labels, fontsize=7.0)
+        axes[ax_i].set_ylim(0, 335)
+        axes[ax_i].set_ylabel("Useful Solved Tasks (R² >= 0.75) in 16 KB")
+        axes[ax_i].set_title(title)
+        for b, m in zip(bars, means):
+            axes[ax_i].text(b.get_x() + b.get_width() / 2, m + 9, f"{m:.0f}", ha="center", fontsize=7.6, fontweight="bold")
+
+    # Panel C: v7 123.85M Real Tesla T4 GPU (FP16-QK Causal Prefix + CUDA Graphs)
+    b32 = v7["cudagraph_benchmarks"]["batch32_e2e_with_lm_head"]
+    b16 = v7["cudagraph_benchmarks"]["batch16_transformer_body"]
+    cats = ["Attn Cert.\n(% of 48)", "MLP Cert.\n(% of 48)", "Causal Route\n(32-tok pref.)", "CUDA-Graph\nBody Speedup", "KV VRAM\nReduction"]
+    # Plot real v7 GPU key gains on normalized % / multiplier callout bars
+    x_pos = np.arange(4)
+    std_vals = [100.0, 247.7, b32["std"]["end_to_end_tokens_per_sec"] / 100.0, 151.0]
+    cprn_vals = [100.0 * (42.0 / 48.0), v7["storage_accounting"]["total_4_domains_mb"], b32["cprn"]["end_to_end_tokens_per_sec"] / 100.0, 75.5]
+    bar_labels = ["4-Dom Total\nStorage (MB)\n(< 247.7 Orig!)", "KV-Cache\nVRAM (MB)\n(2.0× Less)", "Batch-32 E2E\nTok/s (×100)\n(1.56× Faster)", "Attn Cert.\nBound (×10)\n(v6 26.3→1.05)"]
+    s_v = [247.7, 151.0, b32["std"]["end_to_end_tokens_per_sec"] / 100.0, 262.7]
+    c_v = [v7["storage_accounting"]["total_4_domains_mb"], 75.5, b32["cprn"]["end_to_end_tokens_per_sec"] / 100.0, 10.5]
+    w = 0.35
+    axes[2].bar(x_pos - w / 2, s_v, width=w, color="#dc2626", label="Baseline / v6")
+    axes[2].bar(x_pos + w / 2, c_v, width=w, color="#0d6e6e", label="CPRN v7 (42/48 Attn, 0/96 FA)")
+    axes[2].set_xticks(x_pos)
+    axes[2].set_xticklabels(bar_labels, fontsize=7.1)
+    axes[2].set_title("C. Real 123.85M Tesla T4 GPU (99.4% Causal Prefix)")
+    axes[2].legend(fontsize=7.3, loc="upper right")
+
+    fig.suptitle("INV-27 Definitive Saturation Showdown (Strict Equal 16 KB, 2 Families, 5 Seeds) & Real 123.85M T4 GPU v7", fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig11_inv27_saturation_and_v7_gpu.png", bbox_inches="tight")
     plt.close(fig)
 
 
@@ -548,6 +608,7 @@ def main() -> None:
     make_fig8_v3_cifar100_and_lm11m()
     make_fig9_v4_full_layer_and_kv_sdpa()
     make_fig10_v5_audit_response()
+    make_fig11_inv27_saturation_and_v7_gpu()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

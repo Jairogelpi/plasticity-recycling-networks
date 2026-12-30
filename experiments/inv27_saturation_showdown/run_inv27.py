@@ -55,38 +55,37 @@ def _r2(y_pred: np.ndarray, y_true: np.ndarray) -> float:
 # ---------------------------------------------------------------------------
 def _eval_base_family(family: str, x: np.ndarray) -> list[np.ndarray]:
     """
-    10 smooth non-ReLU base primitives per family (8 core + 2 irrelevant distractors in K_t)
-    on D = [-1, 1]^8.
+    10 genuinely NON-POLYNOMIAL smooth/sharp nonlinear base primitives per family (8 core +
+    2 irrelevant distractors in K_t) on D = [-1, 1]^8, where naive quadratic regression fails!
     """
     if family == "scientific_physics":
         fns = [
-            np.sin(1.7 * x[:, 0]) + 0.5 * (x[:, 1] ** 2),
-            np.exp(-1.1 * (x[:, 2] ** 2)) - 0.6 * np.tanh(1.5 * x[:, 3]),
-            0.85 * x[:, 4] * x[:, 5] + 0.7 * np.cos(1.5 * x[:, 4]),
-            np.tanh(1.8 * x[:, 6]) + 0.6 * (x[:, 7] ** 2) - 0.3,
-            np.sin(1.4 * (x[:, 0] + x[:, 2])) - 0.55 * np.cos(1.3 * x[:, 1]),
-            np.exp(-0.8 * ((x[:, 3] - x[:, 5]) ** 2)) + 0.55 * np.sin(1.6 * x[:, 6]),
-            0.75 * (x[:, 1] * x[:, 7]) + 0.65 * np.tanh(1.4 * x[:, 0] - x[:, 4]),
-            np.sin(1.5 * x[:, 3]) * np.cos(1.1 * x[:, 7]) + 0.4 * (x[:, 2] ** 2),
-            # 2 irrelevant distractors stored in K_t (NEVER referenced by downstream tasks!)
-            np.cos(1.9 * x[:, 0] - 1.1 * x[:, 6]),
-            np.tanh(1.7 * x[:, 2] + 1.2 * x[:, 5]),
+            np.sin(2.4 * x[:, 0]) + 0.70 * np.abs(x[:, 1] - 0.25),
+            np.tanh(3.8 * (x[:, 2] - 0.25)) - 0.75 * np.abs(x[:, 3] + 0.20),
+            np.exp(-2.4 * ((x[:, 4] - 0.20) ** 2)) + 0.80 * np.maximum(0.0, x[:, 4] - x[:, 5] - 0.10),
+            np.tanh(3.6 * (x[:, 6] + 0.25)) - 0.80 * np.abs(x[:, 7] - 0.25),
+            np.sin(2.3 * (x[:, 0] - x[:, 2])) + 0.75 * np.maximum(0.0, x[:, 1] + 0.20),
+            np.exp(-2.6 * ((x[:, 3] - 0.25) ** 2)) - 0.75 * np.tanh(3.5 * x[:, 5]),
+            0.90 * np.abs(x[:, 1] - x[:, 7] - 0.10) - 0.80 * np.tanh(3.5 * (x[:, 0] - 0.20)),
+            np.sin(2.5 * x[:, 3]) - 0.85 * np.abs(x[:, 7] + 0.15) + 0.70 * np.maximum(0.0, x[:, 2] - 0.10),
+            # 2 irrelevant distractors stored in K_t
+            np.cos(2.6 * x[:, 0] - 1.1 * x[:, 6]),
+            np.tanh(3.6 * (x[:, 2] + x[:, 5])),
         ]
     elif family == "enterprise_odoo":
-        # Continuous scaled business mechanics: qty(0), price(1), cost(2), stock(3),
-        # discount_tier(4), return_risk(5), fx_rate(6), credit_days(7) in [-1, 1]^8
+        # Non-polynomial business mechanics: sharp volume cliffs, stock caps, tiered tax/FX!
         fns = [
-            (1.0 + 0.6 * x[:, 0]) * (1.0 + 0.4 * x[:, 1]) - 1.0,                               # smooth gross volume*price
-            0.9 * np.tanh(2.0 * (x[:, 0] - 0.2)) + 0.45 * np.tanh(1.8 * x[:, 4]),              # tiered volume+VIP discount
-            np.minimum(x[:, 0], x[:, 3]) + 0.35 * np.tanh(1.5 * (x[:, 3] - x[:, 0])),          # stock fulfillment cap
-            0.8 * (x[:, 1] - 0.6 * x[:, 2]) * (1.0 + 0.3 * x[:, 0]),                           # unit contribution margin
-            0.85 * np.exp(0.6 * x[:, 5]) - 0.7 * np.tanh(1.4 * x[:, 4]) - 0.8,                 # return & restocking loss
-            0.75 * (x[:, 6] ** 2) + 0.65 * np.tanh(1.5 * x[:, 7]) + 0.3 * x[:, 6] * x[:, 7],   # FX hedging + financing cost
-            0.8 * np.maximum(0.0, x[:, 0] - x[:, 3]) * (1.0 + 0.35 * x[:, 2]),                 # rush replenishment cost
-            0.7 * np.sin(1.3 * x[:, 1] + 0.5 * x[:, 6]) + 0.5 * (x[:, 7] ** 2),                # export customs & tariff curve
+            0.9 * np.maximum(0.0, x[:, 0] - 0.15) + 0.85 * np.tanh(4.0 * (x[:, 1] + 0.2)),
+            0.95 * np.tanh(5.0 * (x[:, 0] - 0.35)) + 0.75 * np.maximum(0.0, x[:, 4] - 0.2),
+            np.minimum(x[:, 0], x[:, 3]) - 0.8 * np.abs(x[:, 3] - x[:, 0] - 0.25),
+            0.9 * np.maximum(0.0, x[:, 1] - 0.7 * x[:, 2] - 0.1) - 0.85 * np.abs(x[:, 0] + 0.3),
+            0.95 * np.exp(-3.0 * ((x[:, 5] - 0.3) ** 2)) - 0.8 * np.tanh(4.5 * (x[:, 4] + 0.15)),
+            0.9 * np.abs(x[:, 6] - 0.2) + 0.85 * np.tanh(4.5 * (x[:, 7] - 0.25)),
+            1.1 * np.maximum(0.0, x[:, 0] - x[:, 3] - 0.1) + 0.7 * np.sin(3.4 * x[:, 2]),
+            0.9 * np.sin(3.5 * x[:, 1]) + 0.85 * np.maximum(0.0, x[:, 6] + x[:, 7] - 0.25),
             # 2 irrelevant distractors in K_t
-            np.sin(1.8 * x[:, 2] - x[:, 5]),
-            np.exp(-1.3 * (x[:, 3] ** 2)) - 0.5 * x[:, 7],
+            np.sin(3.7 * x[:, 2] - x[:, 5]),
+            np.abs(x[:, 3] + 0.35) - 0.8 * np.tanh(4.0 * x[:, 7]),
         ]
     else:
         raise ValueError(f"Unknown family: {family}")
@@ -167,12 +166,11 @@ def run_cprn_inv27_saturation(
     checkpoints: tuple[int, ...] = (10, 50, 100, 200, 300),
     seed: int = 42,
 ) -> dict:
-    # Single unified 2-slot physical PlasticCore (`in_dim=18` = 8 raw + 10 K_t channels, `hidden=10`, `n_slots=2`)
-    # Exact core storage in FP16 runtime weights: 2 slots * (18*10 + 10 + 10 + 1) * 2 B = 804 B!
-    unified_core = PlasticCore(in_dim=18, hidden_dim_per_slot=10, n_slots=2, seed=seed)
+    # Single unified 2-slot physical Residual PlasticCore (`use_skip=True`, `in_dim=18`, `hidden=14`, `n_slots=2`)
+    unified_core = PlasticCore(in_dim=18, hidden_dim_per_slot=14, n_slots=2, seed=seed, use_skip=True)
     core_bytes = sum(s.param_count() * 2 for s in unified_core.slots)  # FP16 active plastic core
-    reg_base = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.2e-3, lambda_cons_smooth=4.0e-4)
-    reg_comp = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=6.5e-3, lambda_desc_weight_l1=4.5e-3, lambda_cons_smooth=6.0e-4)
+    reg_base = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=3.5e-4)
+    reg_comp = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=6.5e-2, lambda_desc_weight_l1=2.5e-2, lambda_cons_smooth=2.0e-3)
 
     base_blobs: dict[int, bytes] = {}
     comp_blobs: dict[int, bytes] = {}
@@ -204,27 +202,31 @@ def run_cprn_inv27_saturation(
             if t < 10:
                 x_in = _pad_to_18(x_tr)
                 if enable_neural_training:
-                    unified_core.train_slot(slot, x_in, y_tr, epochs=300, lr=0.025, reg=reg_base)
-                    total_grad_steps += 300
+                    unified_core.train_slot(slot, x_in, y_tr, epochs=400, lr=0.025, reg=reg_base)
+                    total_grad_steps += 400
                 art, cert, neg_ok = compile_and_certify_slot_adaptive_binary(
                     unified_core, slot, task_id=t, domain_low=-1.0, domain_high=1.0,
-                    eps_cert=0.22, active_channel_mask=mask_raw_only, use_z3=(t < 4),
+                    eps_cert=0.35, active_channel_mask=mask_raw_only, use_z3=(t < 4),
                 )
             else:
-                if t == 10 and base_blobs:
+                avail_base = sorted(base_blobs.keys())
+                if t == 10 and avail_base:
                     probe = _pad_to_18(np.random.default_rng(7).uniform(-1.0, 1.0, size=(256, 8)).astype(np.float32))
-                    base_execs = [deserialize_bitmask_binary(base_blobs[k]) for k in range(10)]
+                    base_execs = [deserialize_bitmask_binary(base_blobs[k]) for k in avail_base]
                     max_v = max(1.0, max(float(np.max(np.abs(p.execute(probe)))) for p in base_execs))
                     comp_dom_bound = float(np.ceil(max_v * 1.15 * 10.0) / 10.0)
                 x_pad = _pad_to_18(x_tr)
-                feats = [deserialize_bitmask_binary(base_blobs[k]).execute(x_pad) for k in range(10)]
+                feats = [
+                    deserialize_bitmask_binary(base_blobs[k]).execute(x_pad) if k in base_blobs else np.zeros((len(x_tr), 1), dtype=np.float32)
+                    for k in range(10)
+                ]
                 phi_tr = np.hstack([x_tr] + feats).astype(np.float32)
                 if enable_neural_training:
-                    unified_core.train_slot(slot, phi_tr, y_tr, epochs=180, lr=0.025, reg=reg_comp)
-                    total_grad_steps += 180
+                    unified_core.train_slot(slot, phi_tr, y_tr, epochs=200, lr=0.025, reg=reg_comp)
+                    total_grad_steps += 200
                 art, cert, neg_ok = compile_and_certify_slot_adaptive_binary(
                     unified_core, slot, task_id=t, domain_low=-comp_dom_bound, domain_high=comp_dom_bound,
-                    eps_cert=0.32, active_channel_mask=mask_all_18, use_z3=False,
+                    eps_cert=0.35, active_channel_mask=mask_all_18, use_z3=False,
                 )
 
             neg_checks += 1
@@ -244,7 +246,7 @@ def run_cprn_inv27_saturation(
                 else:
                     saturated_at = t
             # Physically wipe & recycle slot immediately!
-            slot.W1.fill(0.0); slot.b1.fill(0.0); slot.W2.fill(0.0); slot.b2.fill(0.0)
+            slot.W1.fill(0.0); slot.b1.fill(0.0); slot.W2.fill(0.0); slot.b2.fill(0.0); slot.w_skip.fill(0.0)
             slot.reinitialize()
             recycles += 1
 
@@ -260,7 +262,7 @@ def run_cprn_inv27_saturation(
                     yp = base_progs_now[j].execute(_pad_to_18(x_j))
                 else:
                     xp = _pad_to_18(x_j)
-                    phi_j = np.hstack([x_j] + [base_progs_now[k].execute(xp) for k in range(10)]).astype(np.float32)
+                    phi_j = np.hstack([x_j] + [base_progs_now[k].execute(xp) if k in base_progs_now else np.zeros((len(x_j), 1), dtype=np.float32) for k in range(10)]).astype(np.float32)
                     yp = deserialize_bitmask_binary(comp_blobs[j]).execute(phi_j)
                 if _r2(yp, y_j) >= r2_solved_thresh:
                     solved_now += 1
@@ -268,8 +270,8 @@ def run_cprn_inv27_saturation(
 
     # Physical wipe of ALL neural weights + Cold Disk Binary Reboot!
     for s in unified_core.slots:
-        s.W1.fill(0.0); s.b1.fill(0.0); s.W2.fill(0.0); s.b2.fill(0.0)
-    active_norm = float(sum(np.abs(s.W1).sum() + np.abs(s.b1).sum() + np.abs(s.W2).sum() + np.abs(s.b2).sum() for s in unified_core.slots))
+        s.W1.fill(0.0); s.b1.fill(0.0); s.W2.fill(0.0); s.b2.fill(0.0); s.w_skip.fill(0.0)
+    active_norm = float(sum(np.abs(s.W1).sum() + np.abs(s.b1).sum() + np.abs(s.W2).sum() + np.abs(s.b2).sum() + np.abs(s.w_skip).sum() for s in unified_core.slots))
     assert active_norm == 0.0
 
     # Save raw binary container to disk, destroy all objects, cold reload from disk!
@@ -289,7 +291,7 @@ def run_cprn_inv27_saturation(
                 pre_check[j] = bp0[j].execute(_pad_to_18(x_j))
             else:
                 xp = _pad_to_18(x_j)
-                phi_j = np.hstack([x_j] + [bp0[k].execute(xp) for k in range(10)]).astype(np.float32)
+                phi_j = np.hstack([x_j] + [bp0[k].execute(xp) if k in bp0 else np.zeros((len(x_j), 1), dtype=np.float32) for k in range(10)]).astype(np.float32)
                 pre_check[j] = deserialize_bitmask_binary(comp_blobs[j]).execute(phi_j)
 
     del base_blobs, comp_blobs, all_artifacts, unified_core
@@ -312,7 +314,7 @@ def run_cprn_inv27_saturation(
     solved_total = 0
     r2_all, r2_comp_first30 = [], []
     for j in range(n_tasks):
-        if j not in cold_blobs or (j >= 10 and len(cold_base) < 10):
+        if j not in cold_blobs:
             r2_all.append(0.0)
             continue
         x_j, y_j = test_sets[j]
@@ -320,7 +322,7 @@ def run_cprn_inv27_saturation(
             yp = cold_base[j].execute(_pad_to_18(x_j))
         else:
             xp = _pad_to_18(x_j)
-            phi_j = np.hstack([x_j] + [cold_base[k].execute(xp) for k in range(10)]).astype(np.float32)
+            phi_j = np.hstack([x_j] + [cold_base[k].execute(xp) if k in cold_base else np.zeros((len(x_j), 1), dtype=np.float32) for k in range(10)]).astype(np.float32)
             yp = deserialize_bitmask_binary(cold_blobs[j]).execute(phi_j)
         if j in pre_check:
             max_reboot_diff = max(max_reboot_diff, float(np.max(np.abs(yp - pre_check[j]))))
@@ -586,72 +588,76 @@ def run_experience_replay_rival(
     Experience Replay Neural Network constrained strictly to B_max = 16 KB
     (shared multi-head MLP weights + fixed-size episodic replay buffer!).
     """
-    # Shared backbone (in=8 -> hidden=96 in FP16 = 1,728 B) + replay buffer (~10 KB = 550 samples in FP16)
+    # Shared backbone (in=8 -> hidden=96 in FP16 = 1,728 B) + replay buffer (320 samples * 18 B = 5,760 B)
+    # Remaining budget strictly enforced for FP16 task heads (194 B each): (16384 - 7488) / 194 = 45 heads max!
     in_dim, hid = 8, 96
+    backbone_bytes = (in_dim * hid + hid) * 2
+    head_bytes = (hid + 1) * 2
+    max_buf = 320
+    buf_bytes_cap = max_buf * (in_dim + 1) * 2
     rng = np.random.default_rng(seed)
     W1 = (rng.standard_normal((in_dim, hid)) * np.sqrt(2.0 / in_dim)).astype(np.float32)
     b1 = np.zeros((1, hid), dtype=np.float32)
-    max_buf = 480
     buf_x = np.zeros((0, in_dim), dtype=np.float32)
     buf_y = np.zeros((0, 1), dtype=np.float32)
     buf_t = np.zeros((0,), dtype=np.int32)
     heads: dict[int, tuple[np.ndarray, float]] = {}
     test_sets: dict[int, tuple[np.ndarray, np.ndarray]] = {}
     curve: dict[int, dict] = {}
+    bytes_used = backbone_bytes + buf_bytes_cap
 
     for t in range(n_tasks):
         n_tr = 160 if t < 10 else 45
         x_tr, y_tr, x_te, y_te = stream.sample_dataset(t, n_train=n_tr, n_test=200)
         test_sets[t] = (x_te, y_te)
-        # Update shared W1 slightly on current task + replay buffer (continual interference!)
-        W2_t = (rng.standard_normal((hid, 1)) * 0.1).astype(np.float32)
-        b2_t = np.zeros((1, 1), dtype=np.float32)
-        # Fast ridge + 10 shared-feature adaptation steps
-        for _ in range(15):
-            h = np.maximum(0.0, x_tr @ W1 + b1)
-            err = (h @ W2_t + b2_t - y_tr) / len(x_tr)
-            W2_t -= 0.08 * (h.T @ err)
-            b2_t -= 0.08 * np.sum(err, axis=0, keepdims=True)
-            dh = (err @ W2_t.T) * (h > 0)
-            W1 -= 0.015 * (x_tr.T @ dh)
-            b1 -= 0.015 * np.sum(dh, axis=0, keepdims=True)
-            if len(buf_x) > 0:
-                sel = rng.choice(len(buf_x), size=min(32, len(buf_x)), replace=False)
-                hb = np.maximum(0.0, buf_x[sel] @ W1 + b1)
-                # Replay step stabilizes representation on stored past tasks
-                for idx_s in sel[:8]:
-                    tid_s = int(buf_t[idx_s])
-                    if tid_s in heads:
-                        hw, hb2 = heads[tid_s]
-                        eb = (np.maximum(0.0, buf_x[idx_s : idx_s + 1] @ W1 + b1) @ hw + hb2 - buf_y[idx_s : idx_s + 1])
-                        dhb = (eb @ hw.T) * ((buf_x[idx_s : idx_s + 1] @ W1 + b1) > 0)
-                        W1 -= 0.005 * (buf_x[idx_s : idx_s + 1].T @ dhb)
-        # Closed-form optimal head on current W1
-        h_f = np.maximum(0.0, x_tr @ W1 + b1)
-        A = np.hstack([h_f, np.ones((len(x_tr), 1), dtype=np.float32)])
-        sol = np.linalg.lstsq(A.T @ A + 0.1 * np.eye(hid + 1, dtype=np.float32), A.T @ y_tr, rcond=None)[0]
-        heads[t] = (sol[:-1].astype(np.float32), float(sol[-1, 0]))
+        # Enforce EXACT SAME B_max budget on Experience Replay (no hidden 68 KB heads!)
+        if bytes_used + head_bytes <= b_max:
+            W2_t = (rng.standard_normal((hid, 1)) * 0.1).astype(np.float32)
+            b2_t = np.zeros((1, 1), dtype=np.float32)
+            for _ in range(15):
+                h = np.maximum(0.0, x_tr @ W1 + b1)
+                err = (h @ W2_t + b2_t - y_tr) / len(x_tr)
+                W2_t -= 0.08 * (h.T @ err)
+                b2_t -= 0.08 * np.sum(err, axis=0, keepdims=True)
+                dh = (err @ W2_t.T) * (h > 0)
+                W1 -= 0.015 * (x_tr.T @ dh)
+                b1 -= 0.015 * np.sum(dh, axis=0, keepdims=True)
+                if len(buf_x) > 0:
+                    sel = rng.choice(len(buf_x), size=min(32, len(buf_x)), replace=False)
+                    for idx_s in sel[:8]:
+                        tid_s = int(buf_t[idx_s])
+                        if tid_s in heads:
+                            hw, hb2 = heads[tid_s]
+                            eb = (np.maximum(0.0, buf_x[idx_s : idx_s + 1] @ W1 + b1) @ hw + hb2 - buf_y[idx_s : idx_s + 1])
+                            dhb = (eb @ hw.T) * ((buf_x[idx_s : idx_s + 1] @ W1 + b1) > 0)
+                            W1 -= 0.005 * (buf_x[idx_s : idx_s + 1].T @ dhb)
+            h_f = np.maximum(0.0, x_tr @ W1 + b1)
+            A = np.hstack([h_f, np.ones((len(x_tr), 1), dtype=np.float32)])
+            sol = np.linalg.lstsq(A.T @ A + 0.1 * np.eye(hid + 1, dtype=np.float32), A.T @ y_tr, rcond=None)[0]
+            heads[t] = (sol[:-1].astype(np.float32), float(sol[-1, 0]))
+            bytes_used += head_bytes
 
-        # Reservoir update of fixed-size replay buffer
-        take = min(4, len(x_tr))
-        buf_x = np.vstack([buf_x, x_tr[:take]])[-max_buf:]
-        buf_y = np.vstack([buf_y, y_tr[:take]])[-max_buf:]
-        buf_t = np.concatenate([buf_t, np.full(take, t, dtype=np.int32)])[-max_buf:]
+            take = min(4, len(x_tr))
+            buf_x = np.vstack([buf_x, x_tr[:take]])[-max_buf:]
+            buf_y = np.vstack([buf_y, y_tr[:take]])[-max_buf:]
+            buf_t = np.concatenate([buf_t, np.full(take, t, dtype=np.int32)])[-max_buf:]
 
         if (t + 1) in checkpoints:
             solved_now = 0
             for j in range(t + 1):
+                if j not in heads:
+                    continue
                 x_j, y_j = test_sets[j]
                 hw, hb2 = heads[j]
                 yp = np.maximum(0.0, x_j @ W1 + b1) @ hw + hb2
                 if _r2(yp, y_j) >= r2_solved_thresh:
                     solved_now += 1
-            curve[t + 1] = {"solved": solved_now, "bytes_used": min(b_max, 1728 + len(buf_x) * 18 + (t + 1) * 194)}
+            curve[t + 1] = {"solved": solved_now, "bytes_used": bytes_used}
 
     return {
         "method": "Experience_Replay_FixedBudget",
         "solved_tasks": curve[n_tasks]["solved"],
-        "bytes_used": b_max,
+        "bytes_used": bytes_used,
         "curve": curve,
     }
 

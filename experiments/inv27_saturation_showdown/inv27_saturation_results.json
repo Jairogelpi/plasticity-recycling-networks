@@ -1,0 +1,624 @@
+{
+  "investigation": "INV-27_Saturation_Showdown_Equal_Bmax",
+  "b_max_bytes": 16384,
+  "n_tasks_per_family": 300,
+  "elapsed_seconds": 1301.49,
+  "families": {
+    "scientific_physics": {
+      "b_max_bytes": 16384,
+      "n_tasks": 300,
+      "aggregated_5_seeds": {
+        "CPRN": {
+          "solved_mean": 254.4,
+          "solved_ci95": 36.59,
+          "per_seed": [
+            227,
+            300,
+            219,
+            300,
+            226
+          ],
+          "mean_bytes_used": 16185,
+          "curve_seed11": {
+            "10": {
+              "solved": 8,
+              "bytes_used": 2224
+            },
+            "50": {
+              "solved": 36,
+              "bytes_used": 4292
+            },
+            "100": {
+              "solved": 75,
+              "bytes_used": 6883
+            },
+            "200": {
+              "solved": 153,
+              "bytes_used": 11768
+            },
+            "300": {
+              "solved": 227,
+              "bytes_used": 16373
+            }
+          }
+        },
+        "Frozen_INT8_WithTransfer": {
+          "solved_mean": 69.6,
+          "solved_ci95": 3.48,
+          "per_seed": [
+            71,
+            72,
+            73,
+            63,
+            69
+          ],
+          "mean_bytes_used": 16244,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 1460
+            },
+            "50": {
+              "solved": 47,
+              "bytes_used": 10420
+            },
+            "100": {
+              "solved": 71,
+              "bytes_used": 16244
+            },
+            "200": {
+              "solved": 71,
+              "bytes_used": 16244
+            },
+            "300": {
+              "solved": 71,
+              "bytes_used": 16244
+            }
+          }
+        },
+        "Frozen_INT8": {
+          "solved_mean": 36.0,
+          "solved_ci95": 4.8,
+          "per_seed": [
+            28,
+            34,
+            40,
+            36,
+            42
+          ],
+          "mean_bytes_used": 16352,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 1460
+            },
+            "50": {
+              "solved": 16,
+              "bytes_used": 7300
+            },
+            "100": {
+              "solved": 25,
+              "bytes_used": 14600
+            },
+            "200": {
+              "solved": 28,
+              "bytes_used": 16352
+            },
+            "300": {
+              "solved": 28,
+              "bytes_used": 16352
+            }
+          }
+        },
+        "Frozen_FP16": {
+          "solved_mean": 23.8,
+          "solved_ci95": 3.36,
+          "per_seed": [
+            19,
+            23,
+            26,
+            22,
+            29
+          ],
+          "mean_bytes_used": 16250,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 2500
+            },
+            "50": {
+              "solved": 16,
+              "bytes_used": 12500
+            },
+            "100": {
+              "solved": 19,
+              "bytes_used": 16250
+            },
+            "200": {
+              "solved": 19,
+              "bytes_used": 16250
+            },
+            "300": {
+              "solved": 19,
+              "bytes_used": 16250
+            }
+          }
+        },
+        "Frozen_FP32": {
+          "solved_mean": 14.0,
+          "solved_ci95": 2.06,
+          "per_seed": [
+            12,
+            13,
+            14,
+            13,
+            18
+          ],
+          "mean_bytes_used": 16236,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 4920
+            },
+            "50": {
+              "solved": 12,
+              "bytes_used": 16236
+            },
+            "100": {
+              "solved": 12,
+              "bytes_used": 16236
+            },
+            "200": {
+              "solved": 12,
+              "bytes_used": 16236
+            },
+            "300": {
+              "solved": 12,
+              "bytes_used": 16236
+            }
+          }
+        },
+        "Real_PackNet": {
+          "solved_mean": 22.2,
+          "solved_ci95": 2.27,
+          "per_seed": [
+            20,
+            19,
+            23,
+            24,
+            25
+          ],
+          "mean_bytes_used": 13320,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 9420
+            },
+            "50": {
+              "solved": 19,
+              "bytes_used": 12540
+            },
+            "100": {
+              "solved": 20,
+              "bytes_used": 13320
+            },
+            "200": {
+              "solved": 20,
+              "bytes_used": 13320
+            },
+            "300": {
+              "solved": 20,
+              "bytes_used": 13320
+            }
+          }
+        },
+        "Experience_Replay": {
+          "solved_mean": 8.0,
+          "solved_ci95": 0.62,
+          "per_seed": [
+            7,
+            8,
+            8,
+            9,
+            8
+          ],
+          "mean_bytes_used": 16218,
+          "curve_seed11": {
+            "10": {
+              "solved": 6,
+              "bytes_used": 9428
+            },
+            "50": {
+              "solved": 7,
+              "bytes_used": 16218
+            },
+            "100": {
+              "solved": 7,
+              "bytes_used": 16218
+            },
+            "200": {
+              "solved": 7,
+              "bytes_used": 16218
+            },
+            "300": {
+              "solved": 7,
+              "bytes_used": 16218
+            }
+          }
+        },
+        "Direct_Symbolic": {
+          "solved_mean": 131.0,
+          "solved_ci95": 8.54,
+          "per_seed": [
+            122,
+            128,
+            135,
+            146,
+            124
+          ],
+          "mean_bytes_used": 7800,
+          "curve_seed11": {
+            "10": {
+              "solved": 7,
+              "bytes_used": 260
+            },
+            "50": {
+              "solved": 22,
+              "bytes_used": 1300
+            },
+            "100": {
+              "solved": 35,
+              "bytes_used": 2600
+            },
+            "200": {
+              "solved": 75,
+              "bytes_used": 5200
+            },
+            "300": {
+              "solved": 122,
+              "bytes_used": 7800
+            }
+          }
+        }
+      },
+      "best_rival": "Direct_Symbolic",
+      "cprn_vs_best_rival_capacity_ratio_x": 1.94,
+      "cprn_wins_vs_best_rival_out_of_5": "5/5",
+      "cprn_mean_bytes_per_task_seed11": 52.3,
+      "cprn_cold_reboot_max_diff": 0.0,
+      "cprn_active_weight_norm_after_wipe": 0.0,
+      "cprn_negative_control_false_accepts_all_5_seeds": [
+        "0/293",
+        "0/300",
+        "0/288",
+        "0/300",
+        "0/282"
+      ],
+      "transfer_r2_first30_at_N45": {
+        "cprn_mean": 0.9068,
+        "frozen_int8_no_transfer_mean": 0.5374,
+        "advantage_pp": 36.93,
+        "cprn_wins_out_of_5": "5/5"
+      },
+      "kill_switch_zero_neural_training": {
+        "solved_tasks_out_of_60": 0,
+        "mean_r2": -0.6318,
+        "passed": true
+      },
+      "blind_seed_9999": {
+        "cprn_solved": 208,
+        "frozen_int8_with_transfer_solved": 72,
+        "frozen_int8_solved": 35,
+        "ratio_vs_frozen_int8_tr_x": 2.89
+      }
+    },
+    "enterprise_odoo": {
+      "b_max_bytes": 16384,
+      "n_tasks": 300,
+      "aggregated_5_seeds": {
+        "CPRN": {
+          "solved_mean": 252.8,
+          "solved_ci95": 32.42,
+          "per_seed": [
+            299,
+            248,
+            229,
+            208,
+            280
+          ],
+          "mean_bytes_used": 15964,
+          "curve_seed11": {
+            "10": {
+              "solved": 9,
+              "bytes_used": 2203
+            },
+            "50": {
+              "solved": 49,
+              "bytes_used": 4094
+            },
+            "100": {
+              "solved": 99,
+              "bytes_used": 6366
+            },
+            "200": {
+              "solved": 199,
+              "bytes_used": 10988
+            },
+            "300": {
+              "solved": 299,
+              "bytes_used": 15510
+            }
+          }
+        },
+        "Frozen_INT8_WithTransfer": {
+          "solved_mean": 70.4,
+          "solved_ci95": 2.95,
+          "per_seed": [
+            74,
+            72,
+            70,
+            65,
+            71
+          ],
+          "mean_bytes_used": 16244,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 1460
+            },
+            "50": {
+              "solved": 49,
+              "bytes_used": 10420
+            },
+            "100": {
+              "solved": 74,
+              "bytes_used": 16244
+            },
+            "200": {
+              "solved": 74,
+              "bytes_used": 16244
+            },
+            "300": {
+              "solved": 74,
+              "bytes_used": 16244
+            }
+          }
+        },
+        "Frozen_INT8": {
+          "solved_mean": 30.4,
+          "solved_ci95": 2.67,
+          "per_seed": [
+            31,
+            32,
+            29,
+            34,
+            26
+          ],
+          "mean_bytes_used": 16352,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 1460
+            },
+            "50": {
+              "solved": 16,
+              "bytes_used": 7300
+            },
+            "100": {
+              "solved": 27,
+              "bytes_used": 14600
+            },
+            "200": {
+              "solved": 31,
+              "bytes_used": 16352
+            },
+            "300": {
+              "solved": 31,
+              "bytes_used": 16352
+            }
+          }
+        },
+        "Frozen_FP16": {
+          "solved_mean": 19.4,
+          "solved_ci95": 1.59,
+          "per_seed": [
+            18,
+            17,
+            21,
+            21,
+            20
+          ],
+          "mean_bytes_used": 16250,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 2500
+            },
+            "50": {
+              "solved": 16,
+              "bytes_used": 12500
+            },
+            "100": {
+              "solved": 18,
+              "bytes_used": 16250
+            },
+            "200": {
+              "solved": 18,
+              "bytes_used": 16250
+            },
+            "300": {
+              "solved": 18,
+              "bytes_used": 16250
+            }
+          }
+        },
+        "Frozen_FP32": {
+          "solved_mean": 14.2,
+          "solved_ci95": 1.14,
+          "per_seed": [
+            13,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mean_bytes_used": 16236,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 4920
+            },
+            "50": {
+              "solved": 13,
+              "bytes_used": 16236
+            },
+            "100": {
+              "solved": 13,
+              "bytes_used": 16236
+            },
+            "200": {
+              "solved": 13,
+              "bytes_used": 16236
+            },
+            "300": {
+              "solved": 13,
+              "bytes_used": 16236
+            }
+          }
+        },
+        "Real_PackNet": {
+          "solved_mean": 18.4,
+          "solved_ci95": 2.29,
+          "per_seed": [
+            20,
+            14,
+            20,
+            18,
+            20
+          ],
+          "mean_bytes_used": 13320,
+          "curve_seed11": {
+            "10": {
+              "solved": 10,
+              "bytes_used": 9420
+            },
+            "50": {
+              "solved": 19,
+              "bytes_used": 12540
+            },
+            "100": {
+              "solved": 20,
+              "bytes_used": 13320
+            },
+            "200": {
+              "solved": 20,
+              "bytes_used": 13320
+            },
+            "300": {
+              "solved": 20,
+              "bytes_used": 13320
+            }
+          }
+        },
+        "Experience_Replay": {
+          "solved_mean": 6.8,
+          "solved_ci95": 2.0,
+          "per_seed": [
+            9,
+            5,
+            4,
+            7,
+            9
+          ],
+          "mean_bytes_used": 16218,
+          "curve_seed11": {
+            "10": {
+              "solved": 7,
+              "bytes_used": 9428
+            },
+            "50": {
+              "solved": 9,
+              "bytes_used": 16218
+            },
+            "100": {
+              "solved": 9,
+              "bytes_used": 16218
+            },
+            "200": {
+              "solved": 9,
+              "bytes_used": 16218
+            },
+            "300": {
+              "solved": 9,
+              "bytes_used": 16218
+            }
+          }
+        },
+        "Direct_Symbolic": {
+          "solved_mean": 70.2,
+          "solved_ci95": 4.57,
+          "per_seed": [
+            74,
+            68,
+            68,
+            64,
+            77
+          ],
+          "mean_bytes_used": 7800,
+          "curve_seed11": {
+            "10": {
+              "solved": 6,
+              "bytes_used": 260
+            },
+            "50": {
+              "solved": 16,
+              "bytes_used": 1300
+            },
+            "100": {
+              "solved": 30,
+              "bytes_used": 2600
+            },
+            "200": {
+              "solved": 52,
+              "bytes_used": 5200
+            },
+            "300": {
+              "solved": 74,
+              "bytes_used": 7800
+            }
+          }
+        }
+      },
+      "best_rival": "Frozen_INT8_WithTransfer",
+      "cprn_vs_best_rival_capacity_ratio_x": 3.59,
+      "cprn_wins_vs_best_rival_out_of_5": "5/5",
+      "cprn_mean_bytes_per_task_seed11": 47.9,
+      "cprn_cold_reboot_max_diff": 0.0,
+      "cprn_active_weight_norm_after_wipe": 0.0,
+      "cprn_negative_control_false_accepts_all_5_seeds": [
+        "0/300",
+        "0/300",
+        "0/300",
+        "0/296",
+        "0/300"
+      ],
+      "transfer_r2_first30_at_N45": {
+        "cprn_mean": 0.8892,
+        "frozen_int8_no_transfer_mean": 0.5231,
+        "advantage_pp": 36.61,
+        "cprn_wins_out_of_5": "5/5"
+      },
+      "kill_switch_zero_neural_training": {
+        "solved_tasks_out_of_60": 0,
+        "mean_r2": -0.4752,
+        "passed": true
+      },
+      "blind_seed_9999": {
+        "cprn_solved": 255,
+        "frozen_int8_with_transfer_solved": 74,
+        "frozen_int8_solved": 29,
+        "ratio_vs_frozen_int8_tr_x": 3.45
+      }
+    }
+  }
+}

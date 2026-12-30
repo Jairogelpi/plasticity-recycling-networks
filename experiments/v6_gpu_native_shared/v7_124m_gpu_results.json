@@ -1,0 +1,187 @@
+{
+  "version": "v7_inv27_fp16_qk_causal_prefix_cudagraph",
+  "preset": "124m",
+  "hardware": "Tesla T4",
+  "source": "Kaggle Free GPU (T4 x2, Driver 580.178.04, CUDA 13.0, notebookd6be1017ba Version 2, 0 EUR)",
+  "pytest_v6_suite": "2 passed in 3.21s",
+  "causal_prefix_routing_tokens": 32,
+  "zero_lookahead_leakage": true,
+  "params": 123849984,
+  "original_fp16_mb": 247.7,
+  "active_weights_wiped_norm": 0.0,
+  "cprn_autonomous_mean_ppl": 809.83,
+  "cprn_autonomous_per_domain_ppl": {
+    "Narrative_Stories": 230.74,
+    "Wikipedia_Encyclopedic": 2049.62,
+    "Python_Source_Code": 126.36,
+    "Scientific_Formal": 832.61
+  },
+  "std_mean_ppl": 4310.22,
+  "std_per_domain_ppl": {
+    "Narrative_Stories": 2585.72,
+    "Wikipedia_Encyclopedic": 13977.74,
+    "Python_Source_Code": 183.0,
+    "Scientific_Formal": 494.4
+  },
+  "autonomous_routing_accuracy_pct": 99.41,
+  "autonomous_routing_per_domain_pct": {
+    "Narrative_Stories": 100.0,
+    "Wikipedia_Encyclopedic": 100.0,
+    "Python_Source_Code": 98.44,
+    "Scientific_Formal": 99.22
+  },
+  "ood_abstention_pct": 100.0,
+  "formal_certification": {
+    "attn_accepted": "42/48",
+    "mlp_accepted": "37/48",
+    "mean_attn_upper": 1.05107,
+    "mean_mlp_upper": 0.32433,
+    "negative_control_false_accepts": "0/96",
+    "strict_zero_bypass_fallbacks": 17,
+    "per_domain_certification": {
+      "Narrative_Stories": {"attn": "8/12", "mlp": "8/12", "domain_mb": 59.48, "fallbacks": 8},
+      "Wikipedia_Encyclopedic": {"attn": "12/12", "mlp": "9/12", "domain_mb": 32.25, "fallbacks": 3},
+      "Python_Source_Code": {"attn": "11/12", "mlp": "11/12", "domain_mb": 17.99, "fallbacks": 2},
+      "Scientific_Formal": {"attn": "11/12", "mlp": "9/12", "domain_mb": 36.71, "fallbacks": 4}
+    }
+  },
+  "storage_accounting": {
+    "shared_embeddings_mb": 77.59,
+    "shared_subspace_bank_mb": 2.36,
+    "autonomous_router_kb": 514.85,
+    "mean_incremental_mb_per_domain": 36.61,
+    "total_4_domains_mb": 226.91,
+    "below_original_247_7mb_for_all_4_domains": true,
+    "crossover_domains_vs_original_fp16": 4
+  },
+  "cudagraph_benchmarks": {
+    "batch1_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 1,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 4718592,
+        "prefill_ms": 5.8,
+        "decode_ms": 113.79,
+        "total_ms": 119.59,
+        "decode_tokens_per_sec": 562.4,
+        "end_to_end_tokens_per_sec": 535.2
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 1,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 2359296,
+        "prefill_ms": 5.42,
+        "decode_ms": 82.73,
+        "total_ms": 88.15,
+        "decode_tokens_per_sec": 773.6,
+        "end_to_end_tokens_per_sec": 726.0
+      },
+      "prefill_speedup_x": 1.07,
+      "decode_speedup_x": 1.38,
+      "end_to_end_toks_speedup_x": 1.36,
+      "kv_cache_reduction_x": 2.0
+    },
+    "batch16_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 8.44,
+        "decode_ms": 166.07,
+        "total_ms": 174.51,
+        "decode_tokens_per_sec": 6166.1,
+        "end_to_end_tokens_per_sec": 5867.8
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 37748736,
+        "prefill_ms": 5.85,
+        "decode_ms": 114.49,
+        "total_ms": 120.34,
+        "decode_tokens_per_sec": 8944.4,
+        "end_to_end_tokens_per_sec": 8509.4
+      },
+      "prefill_speedup_x": 1.44,
+      "decode_speedup_x": 1.45,
+      "end_to_end_toks_speedup_x": 1.45,
+      "kv_cache_reduction_x": 2.0
+    },
+    "batch32_e2e_with_lm_head": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 32,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 150994944,
+        "prefill_ms": 16.58,
+        "decode_ms": 230.47,
+        "total_ms": 247.05,
+        "decode_tokens_per_sec": 8886.0,
+        "end_to_end_tokens_per_sec": 8289.7
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": true,
+        "batch_size": 32,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 9.94,
+        "decode_ms": 148.81,
+        "total_ms": 158.75,
+        "decode_tokens_per_sec": 13762.1,
+        "end_to_end_tokens_per_sec": 12900.7
+      },
+      "prefill_speedup_x": 1.67,
+      "decode_speedup_x": 1.55,
+      "end_to_end_toks_speedup_x": 1.56,
+      "kv_cache_reduction_x": 2.0
+    },
+    "batch16_transformer_body": {
+      "std": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": false,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 75497472,
+        "prefill_ms": 7.56,
+        "decode_ms": 127.33,
+        "total_ms": 134.9,
+        "decode_tokens_per_sec": 8042.0,
+        "end_to_end_tokens_per_sec": 7591.0
+      },
+      "cprn": {
+        "engine": "cudagraph_static_kv",
+        "include_lm_head": false,
+        "batch_size": 16,
+        "prompt_len": 64,
+        "new_tokens_per_seq": 64,
+        "kv_cache_bytes": 37748736,
+        "prefill_ms": 5.42,
+        "decode_ms": 76.15,
+        "total_ms": 81.57,
+        "decode_tokens_per_sec": 13446.9,
+        "end_to_end_tokens_per_sec": 12552.9
+      },
+      "prefill_speedup_x": 1.39,
+      "decode_speedup_x": 1.67,
+      "end_to_end_toks_speedup_x": 1.65,
+      "kv_cache_reduction_x": 2.0
+    }
+  }
+}
