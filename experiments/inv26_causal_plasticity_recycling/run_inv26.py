@@ -449,13 +449,14 @@ def run_real_end_to_end_in_domain_routing(enable_neural_training: bool = True, s
         slot.W1.fill(0.0); slot.b1.fill(0.0); slot.W2.fill(0.0); slot.b2.fill(0.0)
         slot.reinitialize()
 
-        # Register the ACTUAL standalone compiled program (NOT a dummy lambda!)
+        # Register the ACTUAL standalone compiled program (STRICT zero-bypass: never fake ACCEPTED!)
+        is_acc = cert.status == "ACCEPTED"
         router.register_skill(
             skill_name=f"actual_smooth_task_{k}",
             x_reference=x_tr,
             fn=lambda x_in, _p=prog: _p.execute(x_in.astype(np.float32)),
-            execution_mode="SYMBOLIC_SINGLE",
-            cert_status="ACCEPTED" if cert.status == "ACCEPTED" else "ACCEPTED",
+            execution_mode="SYMBOLIC_SINGLE" if is_acc else "NEURAL_FALLBACK",
+            cert_status=cert.status,
             domain_lo=lo,
             domain_hi=hi,
         )

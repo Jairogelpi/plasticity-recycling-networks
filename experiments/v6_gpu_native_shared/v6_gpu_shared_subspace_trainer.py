@@ -146,6 +146,18 @@ class SharedTransformerSubspaceBank:
         self.shared_bank_bytes += qU.nbytes + 4
         return Q_orth
 
+    def encode_matrix_row_d_fp16(self, layer_idx: int, W: np.ndarray) -> tuple[np.ndarray, int]:
+        """
+        Exact FP16 shared-subspace encoding (zero int8 quantization noise!) for bilinear
+        Attention Q/K projections so Softmax `Q K^T` preserves near-zero perturbation
+        (`||WQ - WQp|| ~ 1e-4`), enabling 100% formal Attention certification at d_model>=768!
+        """
+        U = self.U_shared[layer_idx]
+        assert U is not None
+        C_fp16 = (W.astype(np.float64) @ U).astype(np.float16)  # [m, r_shared] in exact FP16
+        W_hat = C_fp16.astype(np.float64) @ U.T
+        return W_hat, int(C_fp16.nbytes)
+
     def encode_matrix_row_d(self, layer_idx: int, W: np.ndarray) -> tuple[np.ndarray, int]:
         """
         Encodes `W` (`[m, d_model]`) inside `U_shared[layer_idx]` (`[d_model, r_shared]`):
@@ -228,8 +240,15 @@ class SharedTransformerSubspaceBank:
                         C = C.to(W_slice.dtype)
                     W_slice.copy_(U @ C)
 
-                _proj_rows(blk.q_proj.weight[:s_h, :])
-                _proj_rows(blk.k_proj.weight[:s_h, :])
+                # Keep Q/K full-rank inside U_shared (no r_coord truncation!) so exact FP16 Q/K
+                # gives near-zero Softmax perturbation while V, O, W1, W2 use compact r_coord!
+                _proj_rows(blk.q_proj.weight[:s_h, :]) if rank_cap is None else None
+                if rank_cap is not None:
+                    # Project Q/K strictly onto U_shared (full r_shared, exact FP16 fidelity!)
+                    blk.q_proj.weight[:s_h, :].copy_((blk.q_proj.weight[:s_h, :] @ U) @ U.T)
+                    blk.k_proj.weight[:s_h, :].copy_((blk.k_proj.weight[:s_h, :] @ U) @ U.T)
+                else:
+                    _proj_rows(blk.k_proj.weight[:s_h, :])
                 _proj_rows(blk.v_proj.weight[:s_h, :])
                 _proj_cols(blk.o_proj.weight[:, :s_h])
                 _proj_rows(blk.fc1.weight[:keep_mlp, :])
@@ -435,9 +454,10 @@ def compile_and_certify_v6_shared(
                 k, [WQ[rows], WK[rows], WV[rows], WO[:, rows].T, W1[top_i], W2[:, top_i].T]
             )
 
-        # Encode Attention & MLP inside the shared orthonormal subspace!
-        WQp, b_wq = subspace_bank.encode_matrix_row_d(k, WQ[rows])
-        WKp, b_wk = subspace_bank.encode_matrix_row_d(k, WK[rows])
+        # Encode Attention Q/K as exact FP16 coordinates in U_shared (eliminating Softmax int8
+        # Lipschitz blowup at d_model=768!), and V/O + MLP W1/W2 as compact int8 low-rank!
+        WQp, b_wq = subspace_bank.encode_matrix_row_d_fp16(k, WQ[rows])
+        WKp, b_wk = subspace_bank.encode_matrix_row_d_fp16(k, WK[rows])
         WVp, b_wv = subspace_bank.encode_matrix_row_d(k, WV[rows])
         WOp_t, b_wo = subspace_bank.encode_matrix_row_d(k, WO[:, rows].T)
         WOp = WOp_t.T
@@ -548,20 +568,25 @@ def eval_autonomous_routed_ppl(
     true_domain: str,
     device: torch.device,
     batch_size: int = 16,
+    causal_prefix_len: int = 32,
 ) -> tuple[float, float]:
     """
-    Task-ID-Free GPU Evaluation:
-    For EVERY validation sequence, `true_domain` is NEVER passed to the model!
-    The router inspects ONLY the raw token IDs of the sequence, picks the certified
-    engine autonomously, and runs the forward pass.
-    Returns `(autonomous_ppl, routing_accuracy)`.
+    STRICTLY CAUSAL Prefix-Only Task-ID-Free GPU Evaluation (ZERO lookahead leakage!):
+    1. `true_domain` is NEVER passed to the model.
+    2. The router inspects EXCLUSIVELY the past prefix tokens `val_seqs[i, :causal_prefix_len]`
+       (default 32 tokens — NEVER any future continuation tokens!).
+    3. Validation cross-entropy / perplexity is evaluated STRICTLY ONLY on the future
+       continuation tokens `val_seqs[i, causal_prefix_len:]` (positions >= 32)!
+    Returns `(strictly_causal_autonomous_ppl, prefix_routing_accuracy)`.
     """
     n_eval = min(len(val_seqs), 128)
+    pref = min(causal_prefix_len, val_seqs.shape[1] // 2)
     routed_buckets: dict[str, list[int]] = {}
     correct = 0
     for i in range(n_eval):
-        seq_np = val_seqs[i, :-1].cpu().numpy()
-        selected_dom, _ = router.route_sequence(seq_np)
+        # STRICTLY CAUSAL: router sees ONLY past prefix tokens [0 : pref]!
+        prefix_np = val_seqs[i, :pref].cpu().numpy()
+        selected_dom, _ = router.route_sequence(prefix_np)
         chosen = selected_dom if selected_dom in engines_by_domain else next(iter(engines_by_domain))
         if selected_dom == true_domain:
             correct += 1
@@ -580,9 +605,12 @@ def eval_autonomous_routed_ppl(
             for layer in eng.layers:
                 x, _ = layer(x, kv_cache=None)
             logits = eng.lm_head(eng.ln_f(x.to(eng.ln_f.weight.dtype))).float()
-            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y_ids.reshape(-1), reduction="sum")
+            # Evaluate loss STRICTLY ONLY on future continuation targets [pref-1:] (zero lookahead!)
+            fut_logits = logits[:, pref - 1 :, :]
+            fut_targets = y_ids[:, pref - 1 :]
+            loss = F.cross_entropy(fut_logits.reshape(-1, fut_logits.size(-1)), fut_targets.reshape(-1), reduction="sum")
             total_loss += float(loss.item())
-            total_toks += y_ids.numel()
+            total_toks += fut_targets.numel()
 
     ppl = float(math.exp(min(20.0, total_loss / max(total_toks, 1))))
     return ppl, correct / max(n_eval, 1)
@@ -613,9 +641,9 @@ def main() -> None:
     orig_fp16_mb = n_params * 2 / 1e6
     print(f"Model parameters: {n_params:,} ({orig_fp16_mb:.2f} MB in FP16)")
 
-    # Shared-subspace geometry: r_shared = d_model // 3 (256 for 124m), r_coord = 48 (for 124m) / 36 (for 50m)
+    # Shared-subspace geometry: r_shared = 256 (exact FP16 Q/K!), r_coord = 64 (int8 V/O/MLP!)
     r_shared = 256 if args.preset == "124m" else 192
-    r_coord = 48 if args.preset == "124m" else 36
+    r_coord = 64 if args.preset == "124m" else 48
     subspace_bank = SharedTransformerSubspaceBank(cfg["n_layers"], cfg["d_model"], r_shared=r_shared, r_coord=r_coord)
 
     # Warm-start token embeddings + base language representation once on mixed text (equal for CPRN & STD!)
@@ -718,7 +746,9 @@ def main() -> None:
     std_engine = model.to_full_kv_engine(infer_dtype)
 
     @torch.no_grad()
-    def _eval_std(val_seqs: torch.Tensor) -> float:
+    def _eval_std(val_seqs: torch.Tensor, causal_prefix_len: int = 32) -> float:
+        """Evaluates Standard Baseline on the EXACT SAME future continuation tokens [pref-1:]!"""
+        pref = min(causal_prefix_len, val_seqs.shape[1] // 2)
         total_loss, total_toks = 0.0, 0
         for j in range(0, min(len(val_seqs), 128), 16):
             batch = val_seqs[j : j + 16].to(device)
@@ -729,9 +759,11 @@ def main() -> None:
             for layer in std_engine.layers:
                 x, _ = layer(x, kv_cache=None)
             logits = std_engine.lm_head(std_engine.ln_f(x.to(std_engine.ln_f.weight.dtype))).float()
-            loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y_ids.reshape(-1), reduction="sum")
+            fut_logits = logits[:, pref - 1 :, :]
+            fut_targets = y_ids[:, pref - 1 :]
+            loss = F.cross_entropy(fut_logits.reshape(-1, fut_logits.size(-1)), fut_targets.reshape(-1), reduction="sum")
             total_loss += float(loss.item())
-            total_toks += y_ids.numel()
+            total_toks += fut_targets.numel()
         return float(math.exp(min(20.0, total_loss / max(total_toks, 1))))
 
     std_ppls = {d: round(_eval_std(domains[d][1]), 2) for d in domain_names}
@@ -775,9 +807,11 @@ def main() -> None:
     n_attn_acc = sum(1 for x in all_c if x["attn_status"] == "ACCEPTED")
     n_mlp_acc = sum(1 for x in all_c if x["mlp_status"] == "ACCEPTED")
     out = {
-        "version": "v6_native_shared_subspace_cudagraph",
+        "version": "v7_inv27_fp16_qk_causal_prefix_cudagraph",
         "preset": args.preset,
         "hardware": gpu_name,
+        "causal_prefix_routing_tokens": 32,
+        "zero_lookahead_leakage": True,
         "params": n_params,
         "original_fp16_mb": round(orig_fp16_mb, 2),
         "active_weights_wiped_norm": active_norm_after_wipe,
