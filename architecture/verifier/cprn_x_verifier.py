@@ -829,19 +829,26 @@ def _sound_diff_bound_bab(
         return True, float(ub_q[0]), boxes_explored, None, None
 
     # Branch-and-Bound refinement loop
+    # CRITICAL SOUNDNESS INVARIANT: Track the maximum upper bound across ALL discharged/certified
+    # sub-boxes so that NO certified region's bound is ever discarded (fixes Audit Counterexample 1)!
+    max_certified_ub = 0.0
     splits_done = 0
     while splits_done < max_bab_splits:
-        # Keep only boxes whose upper bound still exceeds max_allowed_delta
-        viol_idx = np.where(ub_q > max_allowed_delta)[0]
+        # Discharge any queued boxes already <= max_allowed_delta while preserving their max UB!
+        cert_q = ub_q <= max_allowed_delta
+        if np.any(cert_q):
+            max_certified_ub = max(max_certified_ub, float(np.max(ub_q[cert_q])))
+        viol_idx = np.where(~cert_q)[0]
         if len(viol_idx) == 0:
-            # Every single sub-box covering D has UB <= max_allowed_delta!
-            return True, float(np.max(ub_q)), boxes_explored, None, None
+            # Every single sub-box partitioning D has UB <= max_certified_ub <= max_allowed_delta!
+            return True, float(max_certified_ub), boxes_explored, None, None
 
         # Pick up to `batch_split_k` worst violating boxes to split simultaneously
         order = viol_idx[np.argsort(ub_q[viol_idx])[::-1]]
         take = order[: min(batch_split_k, max_bab_splits - splits_done)]
         keep_mask = np.ones(len(ub_q), dtype=bool)
         keep_mask[take] = False
+        keep_mask[cert_q] = False
 
         # Split each taken box along its chosen dimension
         p_lo = lo_q[take]
@@ -866,28 +873,129 @@ def _sound_diff_bound_bab(
         max_m_idx = int(np.argmax(c_mdiff))
         if float(c_mdiff[max_m_idx]) > max_allowed_delta:
             cx = (0.5 * (child_lo[max_m_idx] + child_hi[max_m_idx])).tolist()
-            return False, float(max(np.max(ub_q), np.max(c_ub))), boxes_explored, cx, float(c_mdiff[max_m_idx])
+            worst_ub = float(max(max_certified_ub, float(np.max(ub_q)), float(np.max(c_ub))))
+            return False, worst_ub, boxes_explored, cx, float(c_mdiff[max_m_idx])
 
-        # Rebuild queue keeping only remaining unresolved boxes + tracking global max certified UB
+        # Record max UB of EVERY newly certified child box before dropping it from active splitting!
+        c_cert = c_ub <= max_allowed_delta
+        if np.any(c_cert):
+            max_certified_ub = max(max_certified_ub, float(np.max(c_ub[c_cert])))
+        unresolved_c = ~c_cert
+
         rem_lo = lo_q[keep_mask]
         rem_hi = hi_q[keep_mask]
         rem_ub = ub_q[keep_mask]
         rem_dim = dim_q[keep_mask]
 
-        # Drop children already certified <= max_allowed_delta from future splitting,
-        # but preserve max certified bound!
-        unresolved_c = c_ub > max_allowed_delta
         if not np.any(unresolved_c) and len(rem_ub) == 0:
-            return True, float(np.max(c_ub)), boxes_explored, None, None
-        if not np.any(unresolved_c) and np.all(rem_ub <= max_allowed_delta):
-            return True, float(max(np.max(rem_ub), np.max(c_ub))), boxes_explored, None, None
+            return True, float(max_certified_ub), boxes_explored, None, None
 
-        lo_q = np.vstack([rem_lo, child_lo[unresolved_c]]) if len(rem_lo) > 0 else child_lo[unresolved_c]
-        hi_q = np.vstack([rem_hi, child_hi[unresolved_c]]) if len(rem_hi) > 0 else child_hi[unresolved_c]
-        ub_q = np.concatenate([rem_ub, c_ub[unresolved_c]]) if len(rem_ub) > 0 else c_ub[unresolved_c]
-        dim_q = np.concatenate([rem_dim, c_dim[unresolved_c]]) if len(rem_dim) > 0 else c_dim[unresolved_c]
+        lo_q = np.vstack([rem_lo, child_lo[unresolved_c]]) if (len(rem_lo) > 0 and np.any(unresolved_c)) else (rem_lo if len(rem_lo) > 0 else child_lo[unresolved_c])
+        hi_q = np.vstack([rem_hi, child_hi[unresolved_c]]) if (len(rem_hi) > 0 and np.any(unresolved_c)) else (rem_hi if len(rem_hi) > 0 else child_hi[unresolved_c])
+        ub_q = np.concatenate([rem_ub, c_ub[unresolved_c]]) if (len(rem_ub) > 0 and np.any(unresolved_c)) else (rem_ub if len(rem_ub) > 0 else c_ub[unresolved_c])
+        dim_q = np.concatenate([rem_dim, c_dim[unresolved_c]]) if (len(rem_dim) > 0 and np.any(unresolved_c)) else (rem_dim if len(rem_dim) > 0 else c_dim[unresolved_c])
 
-    return False, float(np.max(ub_q)) if len(ub_q) > 0 else 0.0, boxes_explored, None, None
+    worst_rem = float(np.max(ub_q)) if len(ub_q) > 0 else 0.0
+    return False, float(max(max_certified_ub, worst_rem)), boxes_explored, None, None
+
+
+def indep_verify_local_x1_diff(
+    old_body: bytes,
+    new_body: bytes,
+    in_dim: int,
+    channel_bounds: list[tuple[float, float]],
+    max_allowed_delta: float,
+    uses_raw: bool = True,
+    raw_dim: int = 8,
+    ref_ids: tuple[int, ...] = (),
+    relu_pool: dict[int, bytes] | None = None,
+) -> IndepEquivalenceReport:
+    """
+    100% SOUND local differential equivalence proof over the certified local input box `B_z`
+    for two `X1` bodies sharing identical `ref_ids` (e.g., Continuous-Stitch ReLU atom pooling!).
+    Runs in O(k) for ANY DAG depth D = 1..32, with mandatory bias-corrupted negative control!
+    """
+    def _local_bound(b_old: bytes, b_new: bytes) -> float:
+        ch_rad = np.array([max(abs(lo), abs(hi)) for lo, hi in channel_bounds], dtype=np.float64)
+
+        def _decomp(b_raw: bytes):
+            p = indep_parse_x1_body(b_raw, in_dim)
+            units = _expand_parsed_units_with_pool(p, uses_raw, raw_dim, ref_ids, relu_pool)
+            wl = np.zeros(in_dim, dtype=np.float64)
+            for j, w in p["lin_vec"]:
+                wl[j] += w
+            bl = float(p["out_bias"])
+            nl = []
+            for idxs, w_vals, bi, ai in units:
+                if abs(ai) < 1e-12:
+                    continue
+                wv = np.zeros(in_dim, dtype=np.float64)
+                for j, w in zip(idxs, w_vals):
+                    wv[j] = w
+                plo = bi + sum(wv[j] * (channel_bounds[j][0] if wv[j] >= 0.0 else channel_bounds[j][1]) for j in range(in_dim))
+                phi = bi + sum(wv[j] * (channel_bounds[j][1] if wv[j] >= 0.0 else channel_bounds[j][0]) for j in range(in_dim))
+                if phi <= 0.0:
+                    continue
+                if plo >= 0.0:
+                    wl += ai * wv
+                    bl += ai * bi
+                else:
+                    nl.append((wv, bi, ai))
+            return wl, bl, nl
+
+        w1, b1, nl1 = _decomp(b_old)
+        w2, b2, nl2 = _decomp(b_new)
+        err = abs(b1 - b2) + float(np.sum(np.abs(w1 - w2) * ch_rad))
+        used: set[int] = set()
+        for pw, pb, pa in nl2:
+            best_i, best_b = -1, float("inf")
+            for i, (sw, sb, sa) in enumerate(nl1):
+                if i in used:
+                    continue
+                max_a = max(0.0, sb + sum(sw[j] * (channel_bounds[j][1] if sw[j] >= 0.0 else channel_bounds[j][0]) for j in range(in_dim)))
+                tb = abs(sa - pa) * max_a + abs(pa) * (float(np.sum(np.abs(sw - pw) * ch_rad)) + abs(sb - pb))
+                if tb < best_b:
+                    best_b, best_i = tb, i
+            if best_i >= 0:
+                used.add(best_i)
+                err += best_b
+            else:
+                max_p = max(0.0, pb + sum(pw[j] * (channel_bounds[j][1] if pw[j] >= 0.0 else channel_bounds[j][0]) for j in range(in_dim)))
+                err += abs(pa) * max_p
+        for i, (sw, sb, sa) in enumerate(nl1):
+            if i not in used:
+                max_a = max(0.0, sb + sum(sw[j] * (channel_bounds[j][1] if sw[j] >= 0.0 else channel_bounds[j][0]) for j in range(in_dim)))
+                err += abs(sa) * max_a
+        return float(err + 1e-9)
+
+    ub = _local_bound(old_body, new_body)
+    # Mandatory corrupted negative control
+    bad = bytearray(new_body)
+    orig_b = float(struct.unpack_from("<e", bad, 2)[0])
+    struct.pack_into("<e", bad, 2, float(np.float16(orig_b + max(0.50, 3.0 * float(max_allowed_delta)))))
+    bad_ub = _local_bound(old_body, bytes(bad))
+    neg_ok = bool(bad_ub > max_allowed_delta)
+    if ub <= max_allowed_delta and neg_ok:
+        return IndepEquivalenceReport(
+            status="ACCEPTED",
+            sound_diff_bound=round(ub, 6),
+            max_allowed_delta=round(float(max_allowed_delta), 6),
+            bab_boxes_explored=1,
+            counterexample_x=None,
+            counterexample_diff=None,
+            neg_control_rejected=True,
+            reason=f"ACCEPTED (Local Box Differential IBP): sound diff {ub:.6f} <= {max_allowed_delta:.6f}.",
+        )
+    return IndepEquivalenceReport(
+        status="REJECTED",
+        sound_diff_bound=round(ub, 6),
+        max_allowed_delta=round(float(max_allowed_delta), 6),
+        bab_boxes_explored=1,
+        counterexample_x=None,
+        counterexample_diff=None,
+        neg_control_rejected=neg_ok,
+        reason=f"REJECTED (Local Box Differential IBP): sound diff {ub:.6f} > {max_allowed_delta:.6f} (neg_ok={neg_ok}).",
+    )
 
 
 def indep_verify_refactoring_equivalence(

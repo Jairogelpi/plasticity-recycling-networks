@@ -34,6 +34,7 @@ from architecture.verifier.cprn_x_verifier import (
     indep_sound_x1_lipschitz,
     indep_verify_cprnx_file,
     indep_verify_dag_composition,
+    indep_verify_local_x1_diff,
     indep_verify_refactoring_equivalence,
     indep_verify_slot_vs_x1,
 )
@@ -385,7 +386,7 @@ class CPRNXEngine:
         self.memory_trajectory: list[dict] = []
 
         # Deterministic domain probe set X_probe in [-1, 1]^raw_dim (ZERO training data!)
-        self._probe_x: np.ndarray = self._build_domain_probe_grid(n_points=512)
+        self._probe_x: np.ndarray = self._build_domain_probe_grid(n_points=768)
 
     def _build_domain_probe_grid(self, n_points: int = 512) -> np.ndarray:
         """Deterministic domain-only probe set covering interior and corners of [-1,1]^d."""
@@ -1334,6 +1335,12 @@ class CPRNXEngine:
             self.reorg_rollbacks += 1
             return False, 0, {"reason": f"dag_overflow: {dag_rep.reason}"}
 
+        # Domain Inclusion Guard (Lean 4 Theorem 11): if `tid` has downstream consumers,
+        # its refactored sound output envelope MUST NOT expand beyond its previously certified range!
+        if self._get_descendants(tid) and dag_rep.sound_output_bound > old_ent.sound_output_bound + 1e-9:
+            self.reorg_rollbacks += 1
+            return False, 0, {"reason": "output_envelope_expansion_with_descendants"}
+
         # Snapshot for atomic rollback if descendants overflow
         backup_ent = old_ent
         new_depth = 1 + max((self._get_entry(r).depth for r in new_ref_ids), default=0)
@@ -1444,12 +1451,21 @@ class CPRNXEngine:
                     np.array([[b_l]], dtype=np.float32),
                     w_l.reshape(-1, 1),
                 )
-            elif old_ent.record_bytes() >= 68:
-                # Try compact 2-unit nonlinear refactor if linear wasn't enough and old skill is big
-                reg_r = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=6e-3, lambda_desc_weight_l1=1.5e-3, lambda_cons_smooth=3e-4)
-                p2 = self._train_width_k_slot(slot, z_ref, y_prog, min(2, self.max_hidden), epochs=140, lr=0.03, reg=reg_r)
-                if self._r2(self._pred_params(z_ref, *p2), y_prog) >= 0.965:
+            elif old_ent.record_bytes() >= 60:
+                # Try compact 2-unit, then 6->4 Lipschitz-pruned nonlinear refactor over new principles!
+                reg_r = ConsolidationRegConfig(enabled=True, lambda_exec_group_l1=4e-3, lambda_desc_weight_l1=1.2e-3, lambda_cons_smooth=2.5e-4)
+                p2 = self._train_width_k_slot(slot, z_ref, y_prog, min(2, self.max_hidden), epochs=180, lr=0.03, reg=reg_r)
+                r2_p2 = self._r2(self._pred_params(z_ref, *p2), y_prog)
+                if r2_p2 >= 0.975:
                     chosen_params = p2
+                elif self.max_hidden >= 4:
+                    p_raw = self._train_width_k_slot(slot, z_ref, y_prog, min(8, self.max_hidden), epochs=220, lr=0.028, reg=reg_r)
+                    p4 = self._lipschitz_prune_finetune(z_ref, y_prog, *p_raw, keep_k=4, lr=0.02, reg=reg_r)
+                    r2_p4 = self._r2(self._pred_params(z_ref, *p4), y_prog)
+                    if r2_p4 >= 0.970 and r2_p4 > r2_p2:
+                        chosen_params = p4
+                    elif r2_p2 >= 0.960:
+                        chosen_params = p2
                 slot.reinitialize()
 
             if chosen_params is None:
@@ -1463,7 +1479,7 @@ class CPRNXEngine:
                 continue
 
             ok, saved, _ = self._certify_and_commit_single_refactor(
-                tid, False, cand_refs, body, max_total_eps=max_total_eps, max_bab_splits=256
+                tid, False, cand_refs, body, max_total_eps=max_total_eps, max_bab_splits=512
             )
             if ok:
                 total_saved += saved
@@ -1579,18 +1595,18 @@ class CPRNXEngine:
                 )
             else:
                 reg_a = ConsolidationRegConfig(
-                    enabled=True, lambda_exec_group_l1=3.0e-3, lambda_desc_weight_l1=1.5e-3, lambda_cons_smooth=3.0e-4
+                    enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=2.5e-4
                 )
                 w2 = min(2, self.max_hidden)
-                params_a = self._train_width_k_slot(slot, self._probe_x, yk, w2, epochs=260, lr=0.030, reg=reg_a)
-                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.985 and self.max_hidden >= 4:
-                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, min(4, self.max_hidden), epochs=280, lr=0.026, reg=reg_a)
-                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.985 and self.max_hidden > 4:
-                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, self.max_hidden, epochs=300, lr=0.024, reg=reg_a)
+                params_a = self._train_width_k_slot(slot, self._probe_x, yk, w2, epochs=280, lr=0.030, reg=reg_a)
+                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.992 and self.max_hidden >= 4:
+                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, min(4, self.max_hidden), epochs=320, lr=0.026, reg=reg_a)
+                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.992 and self.max_hidden > 4:
+                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, self.max_hidden, epochs=340, lr=0.024, reg=reg_a)
                 slot.reinitialize()
 
             body_a, _, neg_ok = compile_and_certify_slot_x1_adaptive(
-                *params_a, channel_bounds=ch_bounds_raw, eps_cert=0.02, uses_raw=True, raw_dim=self.raw_dim, ref_ids=()
+                *params_a, channel_bounds=ch_bounds_raw, eps_cert=0.008, uses_raw=True, raw_dim=self.raw_dim, ref_ids=()
             )
             if body_a is None or not neg_ok:
                 return 0
@@ -1747,21 +1763,25 @@ class CPRNXEngine:
 
     def _pass_pool_shared_relu_atoms(self, max_total_eps: float) -> int:
         """
-        Pass C (Continuous Stitch): Pools aligned private ReLU hyperplanes across certified skills
-        into `self.relu_pool` (stored ONCE; each member skill pays only 4 bytes/unit!) and certifies
-        exact equivalence via `indep_verify_refactoring_equivalence`!
+        Pass C (Continuous Stitch — Works across ALL DAG depths D = 1..32!):
+        Pools aligned private ReLU hyperplanes (both 1-input when m >= 4 and >=2-input when m >= 2)
+        into `self.relu_pool` (stored ONCE; each member pays only 4 bytes/unit!).
+        Uses 100% SOUND `indep_verify_local_x1_diff` over each skill's certified local channel box
+        AND strictly propagates updated bounds to ALL DAG descendants with atomic rollback
+        (completely fixing Audit Bug 2: zero stale descendant bounds!).
         """
+        from copy import deepcopy
         from architecture.verifier.cprn_x_verifier import indep_parse_x1_body
 
         # Collect all private ReLU units normalized by ||w||_2 keyed by exact channel signature
         groups: dict[tuple, list[dict]] = {}
         for tid, ent in sorted(self.library.items()):
-            if not ent.valid or ent.depth > 4:
+            if not ent.valid:
                 continue
             in_d = (self.raw_dim if ent.uses_raw else 0) + len(ent.ref_ids)
             parsed = indep_parse_x1_body(ent.body, in_d)
             for u_idx, (idxs, w_vals, b_i, a_i) in enumerate(parsed["units"]):
-                if len(idxs) < 2:  # 1-input fp16 private ReLU is already 7 B vs 4 B ref + atom overhead
+                if len(idxs) == 0:
                     continue
                 w_arr = np.asarray(w_vals, dtype=np.float64)
                 wn = float(np.linalg.norm(w_arr))
@@ -1770,7 +1790,6 @@ class CPRNXEngine:
                 w_hat = w_arr / wn
                 b_hat = b_i / wn
                 a_scaled = a_i * wn
-                # Canonical signature of exact upstream channels used by this hinge
                 sig_raw = tuple(j for j in idxs if ent.uses_raw and j < self.raw_dim)
                 sig_refs = tuple(
                     ent.ref_ids[(j - self.raw_dim) if ent.uses_raw else j]
@@ -1781,36 +1800,37 @@ class CPRNXEngine:
                 groups.setdefault(sig, []).append({
                     "tid": tid,
                     "u_idx": u_idx,
+                    "n_in": len(idxs),
                     "w_hat": w_hat,
                     "b_hat": b_hat,
                     "a_scaled": a_scaled,
-                    "parsed": parsed,
-                    "ent": ent,
                 })
 
         total_saved = 0
         for sig, items in groups.items():
-            if len(items) < 2:
+            min_cluster = 4 if items[0]["n_in"] == 1 else 2
+            if len(items) < min_cluster:
                 continue
-            # Greedy tight hyperplane clustering
             used_flags = [False] * len(items)
             for i in range(len(items)):
                 if used_flags[i]:
                     continue
                 cluster = [items[i]]
                 used_flags[i] = True
+                tids_in_cluster = {items[i]["tid"]}
+                tol_c = 0.045 if items[i]["n_in"] == 1 else 0.055
                 for j in range(i + 1, len(items)):
-                    if used_flags[j] or items[j]["tid"] == items[i]["tid"]:
+                    if used_flags[j] or items[j]["tid"] in tids_in_cluster:
                         continue
                     dw = float(np.max(np.abs(items[i]["w_hat"] - items[j]["w_hat"])))
                     db = abs(items[i]["b_hat"] - items[j]["b_hat"])
-                    if max(dw, db) <= 0.05:
+                    if max(dw, db) <= tol_c:
                         cluster.append(items[j])
+                        tids_in_cluster.add(items[j]["tid"])
                         used_flags[j] = True
-                if len(cluster) < 2:
+                if len(cluster) < min_cluster:
                     continue
 
-                # Build centroid shared ReLU atom
                 w_cent = np.mean([c["w_hat"] for c in cluster], axis=0)
                 b_cent = float(np.mean([c["b_hat"] for c in cluster]))
                 uses_raw_sig, sig_raw, sig_refs = sig
@@ -1828,10 +1848,12 @@ class CPRNXEngine:
                 atom_cost = 4 + len(atom_blob)
                 aid = self._next_atom_id
 
-                # Stage atom temporarily and check how many members pass certification with net savings!
+                # Snapshot full library before staging atom so rollback is 100% atomic!
+                backup_lib = deepcopy(self.library)
                 self.relu_pool[aid] = atom_blob
-                accepted_members: list[tuple[int, bytes, int, float, float, float]] = []
+                committed_tids: list[int] = []
                 member_savings = 0
+
                 for c in cluster:
                     tid = c["tid"]
                     ent = self.library[tid]
@@ -1856,12 +1878,21 @@ class CPRNXEngine:
                     delta_allow = self._compute_downstream_margin(tid, max_total_eps)
                     if delta_allow <= 1e-4:
                         continue
-                    temp_k = 0x7FFD
-                    vmap = self._build_nodes_map_for_verifier({
-                        temp_k: {"uses_raw": ent.uses_raw, "ref_ids": ent.ref_ids, "body": new_body}
-                    })
-                    eq = indep_verify_refactoring_equivalence(
-                        tid, temp_k, vmap, self.raw_dim, min(delta_allow, 0.04), self.relu_pool, max_bab_splits=64
+
+                    ch_b = ([(-1.0, 1.0)] * self.raw_dim if ent.uses_raw else []) + [
+                        (-fp16_ceil(self._get_entry(r).sound_output_bound), fp16_ceil(self._get_entry(r).sound_output_bound))
+                        for r in ent.ref_ids
+                    ]
+                    eq = indep_verify_local_x1_diff(
+                        ent.body,
+                        new_body,
+                        in_d,
+                        ch_b,
+                        max_allowed_delta=min(delta_allow, 0.045),
+                        uses_raw=ent.uses_raw,
+                        raw_dim=self.raw_dim,
+                        ref_ids=ent.ref_ids,
+                        relu_pool=self.relu_pool,
                     )
                     self.neg_checks += 1
                     if not eq.neg_control_rejected:
@@ -1869,7 +1900,8 @@ class CPRNXEngine:
                     if eq.status != "ACCEPTED" or not eq.neg_control_rejected:
                         self.reorg_rollbacks += 1
                         continue
-                    new_dir = fp16_ceil(ent.accumulated_cert_bound + eq.sound_diff_bound)
+
+                    new_dir = fp16_ceil(ent.direct_cert_bound + eq.sound_diff_bound)
                     up_r = {r: self._get_entry(r).sound_output_bound for r in ent.ref_ids}
                     up_e = {r: self._get_entry(r).accumulated_cert_bound for r in ent.ref_ids}
                     drep = indep_verify_dag_composition(
@@ -1877,22 +1909,33 @@ class CPRNXEngine:
                     )
                     if drep.status != "ACCEPTED" or drep.accumulated_end_to_end_bound > max_total_eps:
                         continue
-                    accepted_members.append((tid, new_body, gain, drep.sound_output_bound, new_dir, drep.accumulated_end_to_end_bound))
+                    # Domain Inclusion Guard (Lean 4 Theorem 11) for nodes with downstream consumers!
+                    if self._get_descendants(tid) and drep.sound_output_bound > ent.sound_output_bound + 1e-9:
+                        self.reorg_rollbacks += 1
+                        continue
+
+                    # Tentatively apply and strictly propagate to ALL DAG descendants (Audit Bug 2 fix!)
+                    member_snap = deepcopy(self.library)
+                    ent.body = new_body
+                    ent.sound_output_bound = drep.sound_output_bound
+                    ent.direct_cert_bound = new_dir
+                    ent.accumulated_cert_bound = drep.accumulated_end_to_end_bound
+                    if not self._propagate_descendant_bounds_after_refactor(tid, max_total_eps):
+                        self.library = member_snap
+                        self.reorg_rollbacks += 1
+                        continue
+
+                    ent.refactor_count += 1
+                    committed_tids.append(tid)
                     member_savings += gain
 
-                if member_savings > atom_cost and len(accepted_members) >= 2:
+                if member_savings > atom_cost and len(committed_tids) >= min_cluster:
                     self._next_atom_id += 1
-                    for tid, nb, _, sb, db, ab in accepted_members:
-                        e = self.library[tid]
-                        e.body = nb
-                        e.sound_output_bound = sb
-                        e.direct_cert_bound = db
-                        e.accumulated_cert_bound = ab
-                        e.refactor_count += 1
-                        self.reorg_skills_refactored += 1
+                    self.reorg_skills_refactored += len(committed_tids)
                     total_saved += (member_savings - atom_cost)
                 else:
-                    # Rollback unused atom!
+                    # Atomic full rollback of library and unused atom!
+                    self.library = backup_lib
                     del self.relu_pool[aid]
 
         return total_saved

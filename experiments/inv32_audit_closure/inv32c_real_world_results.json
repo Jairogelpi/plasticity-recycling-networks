@@ -1,0 +1,215 @@
+{
+  "investigation": "INV-32c_RealWorld_Generalization_BreastCancer_and_DigitsBoundary",
+  "elapsed_seconds": 32.07,
+  "part1_real_breast_cancer_5splits": {
+    "dataset": "UCI Wisconsin Breast Cancer (569 real biopsies, 9 real measured targets)",
+    "per_seed": {
+      "42": {
+        "disk_6_initial": 550,
+        "disk_6_after_reorg": 438,
+        "reorg_bytes_saved": 112,
+        "abstractions_discovered": 3,
+        "skills_refactored": 4,
+        "disk_9_CPRN_X": 515,
+        "disk_9_ForwardOnly": 620,
+        "9_skills_smaller_than_6_initial": true,
+        "mean_r2_6_before": 0.8708,
+        "mean_r2_6_after": 0.8641,
+        "unseen_3_r2_N35_CPRN_X": 0.9401,
+        "unseen_3_r2_N35_ForwardOnly": 0.9423,
+        "unseen_3_r2_N35_Scratch": 0.9294,
+        "wipe_norm": 0.0,
+        "reload_max_diff": 0.0,
+        "neg_false_accepts": "0/13",
+        "post_reload_audit": {
+          "file_bytes": 515,
+          "b_max": 16384,
+          "n_relu_pool": 0,
+          "n_abstractions": 3,
+          "n_skills": 9,
+          "n_fallbacks": 0,
+          "checked": 12,
+          "dag_cycles": 0,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.347900390625,
+          "all_passed": true
+        }
+      },
+      "101": {
+        "disk_6_initial": 509,
+        "disk_6_after_reorg": 427,
+        "reorg_bytes_saved": 82,
+        "abstractions_discovered": 3,
+        "skills_refactored": 5,
+        "disk_9_CPRN_X": 490,
+        "disk_9_ForwardOnly": 572,
+        "9_skills_smaller_than_6_initial": true,
+        "mean_r2_6_before": 0.867,
+        "mean_r2_6_after": 0.8574,
+        "unseen_3_r2_N35_CPRN_X": 0.9343,
+        "unseen_3_r2_N35_ForwardOnly": 0.9493,
+        "unseen_3_r2_N35_Scratch": 0.9566,
+        "wipe_norm": 0.0,
+        "reload_max_diff": 0.0,
+        "neg_false_accepts": "0/14",
+        "post_reload_audit": {
+          "file_bytes": 490,
+          "b_max": 16384,
+          "n_relu_pool": 0,
+          "n_abstractions": 3,
+          "n_skills": 9,
+          "n_fallbacks": 0,
+          "checked": 12,
+          "dag_cycles": 0,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.347412109375,
+          "all_passed": true
+        }
+      },
+      "202": {
+        "disk_6_initial": 645,
+        "disk_6_after_reorg": 514,
+        "reorg_bytes_saved": 131,
+        "abstractions_discovered": 3,
+        "skills_refactored": 4,
+        "disk_9_CPRN_X": 584,
+        "disk_9_ForwardOnly": 715,
+        "9_skills_smaller_than_6_initial": true,
+        "mean_r2_6_before": 0.8676,
+        "mean_r2_6_after": 0.8641,
+        "unseen_3_r2_N35_CPRN_X": 0.9358,
+        "unseen_3_r2_N35_ForwardOnly": 0.9453,
+        "unseen_3_r2_N35_Scratch": 0.9478,
+        "wipe_norm": 0.0,
+        "reload_max_diff": 0.0,
+        "neg_false_accepts": "0/15",
+        "post_reload_audit": {
+          "file_bytes": 584,
+          "b_max": 16384,
+          "n_relu_pool": 0,
+          "n_abstractions": 3,
+          "n_skills": 9,
+          "n_fallbacks": 0,
+          "checked": 12,
+          "dag_cycles": 0,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.347900390625,
+          "all_passed": true
+        }
+      },
+      "303": {
+        "disk_6_initial": 522,
+        "disk_6_after_reorg": 416,
+        "reorg_bytes_saved": 106,
+        "abstractions_discovered": 3,
+        "skills_refactored": 5,
+        "disk_9_CPRN_X": 500,
+        "disk_9_ForwardOnly": 606,
+        "9_skills_smaller_than_6_initial": true,
+        "mean_r2_6_before": 0.8609,
+        "mean_r2_6_after": 0.851,
+        "unseen_3_r2_N35_CPRN_X": 0.918,
+        "unseen_3_r2_N35_ForwardOnly": 0.9346,
+        "unseen_3_r2_N35_Scratch": 0.9089,
+        "wipe_norm": 0.0,
+        "reload_max_diff": 0.0,
+        "neg_false_accepts": "0/14",
+        "post_reload_audit": {
+          "file_bytes": 500,
+          "b_max": 16384,
+          "n_relu_pool": 0,
+          "n_abstractions": 3,
+          "n_skills": 9,
+          "n_fallbacks": 0,
+          "checked": 12,
+          "dag_cycles": 0,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.347900390625,
+          "all_passed": true
+        }
+      },
+      "314159": {
+        "disk_6_initial": 447,
+        "disk_6_after_reorg": 371,
+        "reorg_bytes_saved": 76,
+        "abstractions_discovered": 0,
+        "skills_refactored": 2,
+        "disk_9_CPRN_X": 441,
+        "disk_9_ForwardOnly": 517,
+        "9_skills_smaller_than_6_initial": true,
+        "mean_r2_6_before": 0.8877,
+        "mean_r2_6_after": 0.8823,
+        "unseen_3_r2_N35_CPRN_X": 0.9706,
+        "unseen_3_r2_N35_ForwardOnly": 0.9736,
+        "unseen_3_r2_N35_Scratch": 0.9618,
+        "wipe_norm": 0.0,
+        "reload_max_diff": 0.0,
+        "neg_false_accepts": "0/14",
+        "post_reload_audit": {
+          "file_bytes": 441,
+          "b_max": 16384,
+          "n_relu_pool": 0,
+          "n_abstractions": 0,
+          "n_skills": 9,
+          "n_fallbacks": 0,
+          "checked": 9,
+          "dag_cycles": 0,
+          "domain_failures": 0,
+          "bound_decreases_after_reload": 0,
+          "eps_overflows_after_reload": 0,
+          "max_stored_accum_eps_after_reload": 0.338623046875,
+          "all_passed": true
+        }
+      }
+    },
+    "aggregate": {
+      "seeds_with_reorg_savings": 5,
+      "seeds_9_skills_smaller_than_6_initial": 5,
+      "reorg_bytes_saved_mean_ci95": [
+        101.4,
+        19.752
+      ],
+      "disk_9_CPRN_X_mean_ci95": [
+        506.0,
+        45.297
+      ],
+      "disk_9_ForwardOnly_mean_ci95": [
+        606.0,
+        63.744
+      ],
+      "unseen_r2_CPRN_X_mean_ci95": [
+        0.94,
+        0.017
+      ],
+      "unseen_r2_ForwardOnly_mean_ci95": [
+        0.949,
+        0.013
+      ],
+      "unseen_r2_Scratch_mean_ci95": [
+        0.941,
+        0.019
+      ],
+      "all_5_audits_passed": true,
+      "kill_switch_r2": 0.0485
+    }
+  },
+  "part2_real_digits_8d_boundary": {
+    "dataset": "UCI Handwritten Digits (1,797 real images, 8D PCA \u2014 sparse ambient hypercube boundary test)",
+    "disk_before_reorg": 2744,
+    "disk_after_reorg": 2744,
+    "reorg_bytes_saved": 0,
+    "skills_refactored": 0,
+    "mean_test_acc_12": 0.9745,
+    "post_reload_audit_all_passed": true,
+    "neg_false_accepts": "0/12",
+    "scientific_interpretation": "On sparse 8D visual manifolds, 99.9% of ambient [-1,1]^8 corners contain no real digits; independent models diverge in empty ambient corners, so strict global [-1,1]^8 certification conservatively rejects refactoring (0 FA). Certifying Cycle 2 on high-D sparse manifolds requires manifold-tight domain enclosures (future work)."
+  }
+}

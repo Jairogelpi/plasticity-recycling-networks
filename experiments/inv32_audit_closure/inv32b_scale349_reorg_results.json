@@ -1,0 +1,499 @@
+{
+  "investigation": "INV-32b_Scale349_ActiveCycle2_12KiB_16KiB_and_HybridINT8",
+  "elapsed_seconds": 359.01,
+  "per_seed": {
+    "42": {
+      "budget_12KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 12288,
+          "solved_certified_only": 207,
+          "solved_total_with_fallbacks": 215,
+          "stored_certified": 264,
+          "stored_fallbacks": 13,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 11561,
+          "total_accounted_bytes": 12285,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 11561,
+            "b_max": 12288,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 264,
+            "n_fallbacks": 13,
+            "checked": 264,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.346435546875,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/278",
+          "wipe_norm": 0.0,
+          "elapsed_s": 94.84
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 12288,
+          "solved_total": 226,
+          "stored": 279,
+          "total_accounted_bytes": 12268,
+          "elapsed_s": 46.22,
+          "certified": false
+        }
+      },
+      "budget_16KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 16384,
+          "solved_certified_only": 253,
+          "solved_total_with_fallbacks": 267,
+          "stored_certified": 326,
+          "stored_fallbacks": 23,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 14076,
+          "total_accounted_bytes": 14800,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 14076,
+            "b_max": 16384,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 326,
+            "n_fallbacks": 23,
+            "checked": 326,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.346435546875,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/349",
+          "wipe_norm": 0.0,
+          "elapsed_s": 113.93
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 16384,
+          "solved_total": 280,
+          "stored": 349,
+          "total_accounted_bytes": 14900,
+          "elapsed_s": 60.11,
+          "certified": false
+        }
+      }
+    },
+    "101": {
+      "budget_12KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 12288,
+          "solved_certified_only": 153,
+          "solved_total_with_fallbacks": 164,
+          "stored_certified": 234,
+          "stored_fallbacks": 16,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 11537,
+          "total_accounted_bytes": 12261,
+          "disk_within_budget": true,
+          "reload_max_diff": 1.192e-07,
+          "post_reload_cert_verification": {
+            "file_bytes": 11537,
+            "b_max": 12288,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 234,
+            "n_fallbacks": 16,
+            "checked": 234,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.3486328125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/251",
+          "wipe_norm": 0.0,
+          "elapsed_s": 90.87
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 12288,
+          "solved_total": 157,
+          "stored": 270,
+          "total_accounted_bytes": 12269,
+          "elapsed_s": 45.77,
+          "certified": false
+        }
+      },
+      "budget_16KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 16384,
+          "solved_certified_only": 217,
+          "solved_total_with_fallbacks": 233,
+          "stored_certified": 320,
+          "stored_fallbacks": 29,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 15224,
+          "total_accounted_bytes": 15948,
+          "disk_within_budget": true,
+          "reload_max_diff": 1.192e-07,
+          "post_reload_cert_verification": {
+            "file_bytes": 15224,
+            "b_max": 16384,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 320,
+            "n_fallbacks": 29,
+            "checked": 320,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.3486328125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/349",
+          "wipe_norm": 0.0,
+          "elapsed_s": 120.96
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 16384,
+          "solved_total": 205,
+          "stored": 349,
+          "total_accounted_bytes": 15271,
+          "elapsed_s": 61.63,
+          "certified": false
+        }
+      }
+    },
+    "202": {
+      "budget_12KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 12288,
+          "solved_certified_only": 218,
+          "solved_total_with_fallbacks": 226,
+          "stored_certified": 270,
+          "stored_fallbacks": 10,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 11544,
+          "total_accounted_bytes": 12268,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 11544,
+            "b_max": 12288,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 270,
+            "n_fallbacks": 10,
+            "checked": 270,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.3486328125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/283",
+          "wipe_norm": 0.0,
+          "elapsed_s": 98.7
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 12288,
+          "solved_total": 229,
+          "stored": 278,
+          "total_accounted_bytes": 12286,
+          "elapsed_s": 47.08,
+          "certified": false
+        }
+      },
+      "budget_16KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 16384,
+          "solved_certified_only": 273,
+          "solved_total_with_fallbacks": 284,
+          "stored_certified": 334,
+          "stored_fallbacks": 15,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 13864,
+          "total_accounted_bytes": 14588,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 13864,
+            "b_max": 16384,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 334,
+            "n_fallbacks": 15,
+            "checked": 334,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.3486328125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/349",
+          "wipe_norm": 0.0,
+          "elapsed_s": 113.41
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 16384,
+          "solved_total": 287,
+          "stored": 349,
+          "total_accounted_bytes": 14851,
+          "elapsed_s": 61.21,
+          "certified": false
+        }
+      }
+    },
+    "303": {
+      "budget_12KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 12288,
+          "solved_certified_only": 240,
+          "solved_total_with_fallbacks": 244,
+          "stored_certified": 279,
+          "stored_fallbacks": 7,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 11556,
+          "total_accounted_bytes": 12280,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 11556,
+            "b_max": 12288,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 279,
+            "n_fallbacks": 7,
+            "checked": 279,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.342041015625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/289",
+          "wipe_norm": 0.0,
+          "elapsed_s": 96.56
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 12288,
+          "solved_total": 209,
+          "stored": 278,
+          "total_accounted_bytes": 12265,
+          "elapsed_s": 46.42,
+          "certified": false
+        }
+      },
+      "budget_16KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 16384,
+          "solved_certified_only": 293,
+          "solved_total_with_fallbacks": 299,
+          "stored_certified": 339,
+          "stored_fallbacks": 10,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 13661,
+          "total_accounted_bytes": 14385,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 13661,
+            "b_max": 16384,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 339,
+            "n_fallbacks": 10,
+            "checked": 339,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.342041015625,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/350",
+          "wipe_norm": 0.0,
+          "elapsed_s": 109.97
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 16384,
+          "solved_total": 267,
+          "stored": 349,
+          "total_accounted_bytes": 14900,
+          "elapsed_s": 60.72,
+          "certified": false
+        }
+      }
+    },
+    "314159": {
+      "budget_12KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 12288,
+          "solved_certified_only": 236,
+          "solved_total_with_fallbacks": 243,
+          "stored_certified": 271,
+          "stored_fallbacks": 11,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 11542,
+          "total_accounted_bytes": 12266,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 11542,
+            "b_max": 12288,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 271,
+            "n_fallbacks": 11,
+            "checked": 271,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.346923828125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/284",
+          "wipe_norm": 0.0,
+          "elapsed_s": 96.2
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 12288,
+          "solved_total": 227,
+          "stored": 280,
+          "total_accounted_bytes": 12278,
+          "elapsed_s": 46.79,
+          "certified": false
+        }
+      },
+      "budget_16KiB": {
+        "CPRN_X": {
+          "method": "CPRN_X_Scale349_ActiveCycle2",
+          "b_max": 16384,
+          "solved_certified_only": 295,
+          "solved_total_with_fallbacks": 303,
+          "stored_certified": 337,
+          "stored_fallbacks": 12,
+          "shared_relu_atoms_count": 0,
+          "reorg_skills_refactored": 0,
+          "reorg_bytes_reclaimed": 0,
+          "actual_disk_binary_bytes": 13481,
+          "total_accounted_bytes": 14205,
+          "disk_within_budget": true,
+          "reload_max_diff": 5.96e-08,
+          "post_reload_cert_verification": {
+            "file_bytes": 13481,
+            "b_max": 16384,
+            "n_relu_pool": 0,
+            "n_abstractions": 0,
+            "n_skills": 337,
+            "n_fallbacks": 12,
+            "checked": 337,
+            "dag_cycles": 0,
+            "domain_failures": 0,
+            "bound_decreases_after_reload": 0,
+            "eps_overflows_after_reload": 0,
+            "max_stored_accum_eps_after_reload": 0.346923828125,
+            "all_passed": true
+          },
+          "neg_false_accepts": "0/349",
+          "wipe_norm": 0.0,
+          "elapsed_s": 109.95
+        },
+        "Hybrid_INT8_h12b_h4r": {
+          "method": "Compact_INT8_Hybrid_h12Base_h4Rec",
+          "b_max": 16384,
+          "solved_total": 293,
+          "stored": 349,
+          "total_accounted_bytes": 14774,
+          "elapsed_s": 60.51,
+          "certified": false
+        }
+      }
+    }
+  },
+  "aggregate": {
+    "budget_12KiB": {
+      "CPRN_X_cert_mean_ci95": [
+        210.8,
+        30.66
+      ],
+      "CPRN_X_tot_mean_ci95": [
+        218.4,
+        28.7
+      ],
+      "Hybrid_INT8_mean_ci95": [
+        209.6,
+        26.71
+      ],
+      "CPRN_X_cert_wins_vs_Hybrid_INT8": 2,
+      "CPRN_X_tot_wins_vs_Hybrid_INT8": 3,
+      "reorg_bytes_reclaimed_mean": 0.0,
+      "seeds_with_positive_reorg_savings": 0,
+      "shared_relu_atoms_mean": 0.0,
+      "all_5_post_audits_passed": true
+    },
+    "budget_16KiB": {
+      "CPRN_X_cert_mean_ci95": [
+        266.2,
+        28.37
+      ],
+      "CPRN_X_tot_mean_ci95": [
+        277.2,
+        24.97
+      ],
+      "Hybrid_INT8_mean_ci95": [
+        266.4,
+        31.26
+      ],
+      "CPRN_X_cert_wins_vs_Hybrid_INT8": 3,
+      "CPRN_X_tot_wins_vs_Hybrid_INT8": 3,
+      "reorg_bytes_reclaimed_mean": 0.0,
+      "seeds_with_positive_reorg_savings": 0,
+      "shared_relu_atoms_mean": 0.0,
+      "all_5_post_audits_passed": true
+    }
+  },
+  "kill_switch_solved_total": 0
+}

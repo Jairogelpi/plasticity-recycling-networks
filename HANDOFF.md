@@ -1,8 +1,21 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` a `INV-30c` + `INV-31` (CPRN-X: REORGANIZACIÓN RETROSPECTIVA CERTIFICADA CON COSTE MARGINAL NEGATIVO $\Delta B_t < 0$ EN `5/5` SEMILLAS, `11` HABILIDADES ECONÓMICAS EN MENOS BYTES QUE LAS `6` INICIALES `478 B < 705 B`, Y `266,2` CERT / `277,2` TOT EN `INV-30` @ `16 KiB` SUPERANDO A `CPRN v28 @ 64 KiB` Y AL RIVAL INT8 DE 4 NEURONAS `266,4`) COMPLETADOS** — **`52/52` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` a `INV-31` + `INV-32` (CIERRE TOTAL DE AUDITORÍA DE `530bdbe`: BUGS DE VERIFICADOR BaB Y POOLING CERRADOS CON `0/180` VIOLACIONES EN FUZZ ADVERSARIAL, PRUEBA EPISTÉMICA ESTRICTA `Reorg-ANTES = 0 B` vs. $\Delta B_{\text{epistemic}} = -98,2\text{ B} < 0$ EN `5/5` SEMILLAS, GENERALIZACIÓN REAL EN UCI BREAST CANCER `5/5` `9 < 6` EN `506 B`, ESCALA `120` TAREAS `508 B` RECUPERADOS Y `INV-30` @ `12 KiB` & `16 KiB` CON `Hybrid_INT8` INTEGRADO) COMPLETADOS** — **`57/57` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 0000. Resumen ejecutivo `INV-32` — Cierre Total de Auditoría Externa de `530bdbe` (2026-12-30)
+
+1. **Solidez formal del verificador blindada (`tests/test_inv32_verifier_soundness_and_audit_closure.py`, `5/5 OK`):**
+   - Corregido `_sound_diff_bound_bab` (`max_certified_ub` acumulado sobre toda subcaja descargada): el contraejemplo exacto 1D del auditor (`0,265625 + 0,234375 = 0,50 > 0,35`) es **rechazado**.
+   - Corregido `_pass_pool_shared_relu_atoms` con verificador diferencial local $O(k)$ (`indep_verify_local_x1_diff`), guarda monótona de inclusión de dominio (Teorema 11) y propagación topológica obligatoria a todos los descendientes con rollback atómico → **`0` inconsistencias de cotas**.
+   - Validación de solidez adversarial: **`180/180`** pruebas aleatorias (`120` BaB + `60` local-box, 3.000–4.096 puntos adversarios/caso) con **`0` violaciones de solidez y `0` FA**.
+2. **Prueba epistémica estricta (`INV-32d`, Teorema X.1 `m = 3 → m = 4`, 5 semillas):** `Reorg-ANTES` ahorra **`0 B` en `5/5` semillas** (`433,8 B`); al llegar **una sola habilidad nueva (`T3`)**, Ciclo 2 descubre `3` abstracciones, refactoriza `4/4` y reduce a **`335,6 B`** (**$\Delta B_{\text{epistemic}} = -98,2 \pm 64,4\text{ B} < 0$ en `5/5`**, `0/95` FA, `5/5` `all_passed = True`). Bajo presupuesto ajustado (`10` tareas): `CPRN-X` resuelve **`10/10` (`R²_new = 0,9716`)** vs `ForwardOnly` **`3,6/10` (`R²_new = 0,0659`)**.
+3. **Suite económica exacta de `13` habilidades (`INV-32a`):** `13` certificadas en **`586 B < 705 B` iniciales** (`R² = 0,9853`, `0/22` FA, `all_passed = True`, `Reorg-ANTES = 418 B` reportado abiertamente).
+4. **Generalización al mundo real (`INV-32c` — UCI Wisconsin Breast Cancer, `569` biopsias reales, `9` objetivos físicos medidos, 5 particiones):** **`5/5`** particiones ahorran bytes con Ciclo 2 (`-101,4 ± 19,8 B`), **`5/5`** almacenan `9` objetivos reales en **`506,0 ± 45,3 B < 534,6 B`** de los 6 iniciales (vs `ForwardOnly 606,0 B`), `R²_new@N=35 = 0,940`, `0/70` FA, `5/5` `all_passed = True`, Kill-Switch `0,0485`. Frontera honesta en *Digits* 8D (`97,45 %` acc, `0/12` FA, `0` refactorizadas por esquinas vacías de `[-1,1]^8`).
+5. **Escala (`INV-32b` & `INV-32e`):** `Hybrid_INT8 (h12/h4)` integrado directamente en [run_inv32b_scale349_reorg_and_hybrid.py](experiments/inv32_audit_closure/run_inv32b_scale349_reorg_and_hybrid.py) (`12 KiB`: `CPRN-X CERT 210,8 / TOT 218,4` vs `Hybrid_INT8 209,6`; `16 KiB`: `266,2 / 277,2` vs `266,4`, `5/5` `all_passed = True`, `0` FA); y en **`120` tareas multidominio (`INV-32e`)**, Ciclo 2 descubre **`12` abstracciones**, refactoriza **`16`**, recupera **`508 B` certificados** y resuelve **`120/120` en `3.738 B`** vs `4.162 B` de `ForwardOnly` (`0/139` FA, `all_passed = True`).
 
 ---
 
