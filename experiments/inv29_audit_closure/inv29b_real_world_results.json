@@ -1,0 +1,63 @@
+{
+  "investigation": "INV-29b_Real_World_External_Data_Validation",
+  "elapsed_seconds": 14.63,
+  "california_housing_cross_region_transfer": {
+    "dataset": "US Census California Housing (20,640 real block groups: North CA -> South CA)",
+    "trained": {
+      "socal_cprn_transfer_mean_r2": 0.1862,
+      "socal_per_task_r2": [
+        0.6265,
+        -0.3954,
+        0.1384,
+        0.3755
+      ],
+      "socal_scratch_mean_r2": -0.0336,
+      "transfer_advantage_pp": 21.98,
+      "regionA_disk_bytes": 1007,
+      "regionB_disk_bytes": 1395,
+      "reload_max_diff": 0.0,
+      "max_accumulated_cert_bound": 0.14498,
+      "neg_false_accepts": "0/4"
+    },
+    "kill_switch_zero_train": {
+      "socal_cprn_transfer_mean_r2": -0.1572,
+      "socal_per_task_r2": [
+        -0.0293,
+        -0.4578,
+        0.0086,
+        -0.1502
+      ],
+      "socal_scratch_mean_r2": null,
+      "transfer_advantage_pp": null,
+      "regionA_disk_bytes": 1163,
+      "regionB_disk_bytes": 1665,
+      "reload_max_diff": 0.0,
+      "max_accumulated_cert_bound": 0.11352,
+      "neg_false_accepts": "0/4"
+    },
+    "kill_switch_passed": false
+  },
+  "real_visual_and_clinical_benchmarks": {
+    "digits_55_real_visual_tasks_4KiB": {
+      "b_max_bytes": 4096,
+      "CPRN_solved_acc88": 32,
+      "CPRN_stored_certified": 32,
+      "CPRN_stored_fallbacks": 0,
+      "CPRN_mean_acc": 0.9764,
+      "CPRN_actual_disk_bytes": 3274,
+      "CPRN_max_acc_eps": 0.16711,
+      "CPRN_neg_false_accepts": "0/33",
+      "Recursive_Frozen_INT8_solved_acc88": 19,
+      "Recursive_Frozen_INT8_stored": 19,
+      "cprn_vs_rec_int8_ratio_x": 1.68,
+      "KillSwitch_mean_acc": 0.4471
+    },
+    "clinical_biomedical_certified_2_real_datasets": {
+      "breast_cancer_test_accuracy": 0.9645,
+      "diabetes_test_r2": 0.2429,
+      "both_certified_within_035": true,
+      "disk_bytes_both_models": 458,
+      "neg_false_accepts": "0/2"
+    }
+  }
+}

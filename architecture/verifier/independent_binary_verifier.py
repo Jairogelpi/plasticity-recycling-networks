@@ -349,3 +349,41 @@ def verify_recursive_dag_composition_independent(
             f"sound IBP (max req={worst_req:.5f}); accumulated end-to-end bound = {accum_err:.5f}."
         ),
     )
+
+
+def verify_ridge_ibp_formal(
+    w_float: np.ndarray,
+    b_float: float,
+    q_w: np.ndarray,
+    scale: float,
+    b_fp16: float,
+    feature_ranges: np.ndarray,
+    feature_errors: np.ndarray,
+    max_total_eps: float = 0.35,
+) -> tuple[str, float, float, bool]:
+    """
+    REAL mathematical continuous-domain IBP formal verifier for `Certified_INT8_Sparse_Ridge`
+    (closes Auditor Bug C — zero fake 16-byte labels!):
+      1. Computes exact sound quantization error over the continuous box `prod_j [-R_j, R_j]`:
+         `eps_direct = |b_float - b_fp16| + sum_j |w_float[j] - q_w[j]*scale| * R_j + 1e-9`
+      2. Propagates upstream base-model errors via Lean 4 Theorem 13:
+         `eps_total = eps_direct + sum_j |q_w[j]*scale| * feature_errors[j]`
+      3. Runs mandatory corrupted negative control (`b_fp16 + max(0.5, 3*max_total_eps)` MUST fail!).
+    Returns `(status, eps_direct, eps_total, neg_control_rejected)`.
+    """
+    w_q = q_w.astype(np.float64) * float(scale)
+    w_f = np.asarray(w_float, dtype=np.float64)
+    R = np.asarray(feature_ranges, dtype=np.float64)
+    E = np.asarray(feature_errors, dtype=np.float64)
+
+    eps_direct = abs(float(b_float) - float(b_fp16)) + float(np.sum(np.abs(w_f - w_q) * R)) + 1e-9
+    eps_total = eps_direct + float(np.sum(np.abs(w_q) * E))
+
+    # Mandatory corrupted negative control
+    bad_b = float(b_fp16) + max(0.50, 3.0 * float(max_total_eps))
+    bad_direct = abs(float(b_float) - bad_b) + float(np.sum(np.abs(w_f - w_q) * R)) + 1e-9
+    bad_total = bad_direct + float(np.sum(np.abs(w_q) * E))
+    neg_ok = bool(bad_total > max_total_eps)
+
+    status = "ACCEPTED" if (eps_total <= max_total_eps and neg_ok) else "REJECTED"
+    return status, round(eps_direct, 6), round(eps_total, 6), neg_ok

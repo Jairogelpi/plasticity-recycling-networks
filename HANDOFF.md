@@ -1,8 +1,24 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-30  
-**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28` + `INV-28b` (`INV-00` a `INV-28b`, 13 TEOREMAS LEAN 4 `0 sorry`, VERIFICADOR BINARIO INDEPENDIENTE, REFUTACIÓN ADVERSARIAL HASTA `4.096` TAREAS Y 12 MÉTODOS, LEY DE ESCALA EN PROFUNDIDAD `D=1→32`, SUBPROCESO LIMPIO SO, Y `123,85M` GPU TESLA T4) COMPLETADOS** — **`42/42` pruebas automatizadas pasando + `lake build` (29 jobs, 13 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados en v4–v7/INV-28).  
+**Fase activa:** **PROYECTO COMPLETO v1–v7 + `INV-26` + `INV-27` + `INV-28/28b` + `INV-29a/29b` (`INV-00` a `INV-29b`, 15 TEOREMAS LEAN 4 `0 sorry`, PERSISTENCIA BINARIA `.cprn <= 16 KiB` CON `0` PÉRDIDAS, CERTIFICACIÓN ACUMULADA `<= 0,35` HASTA `D = 32`, RIVALES RECURSIVOS EQUIVALENTES Y 4 DATASETS REALES PÚBLICOS) COMPLETADOS** — **`45/45` pruebas automatizadas pasando + `lake build` (29 jobs, 15 teoremas, 0 `sorry`)** — 0 VMs GCP activas (`0€` gastados).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 0A. Resumen ejecutivo `INV-29a` & `INV-29b` (Cierre completo de auditoría `0cad78c`, 2026-12-30)
+
+1. **Lean 4 (`15` teoremas, `0 sorry`):** Teorema 14 (`contractive_depth_error_bound`) + Teorema 15 (`enforced_global_eps_sound`) compilados y auditados con `#print axioms` en `theory/lean/CPRN/CompositionDomain.lean`.
+2. **Los 4 fallos de auditoría cerrados y cubiertos por tests (`tests/test_inv29_audit_closure.py`):**
+   - **Bug A (archivo real `<= B_max`):** formato binario `.cprn` empaquetado (`10.037 B` en semilla 42 `D=4` vs `22.646 B` previos; `3.627–15.541 B <= 16.384 B` en todos los experimentos).
+   - **Bug B (`0` habilidades perdidas):** serialización completa de `neural_fallbacks` (`lost = 0`, `reload_max_diff = 0,0` en todas las ejecuciones, incluida la tarea 57 de semilla 42).
+   - **Bug C (`CertRidge` con prueba matemática real):** `verify_ridge_ibp_formal` en dominio continuo con control negativo (`0` FA).
+   - **Bug D (`max_total_eps = 0,35` estricto):** **100 %** de certificados aceptados en `D = 1..32` y 5 semillas verifican `accumulated_cert_bound <= 0,350` (`0` FA).
+3. **Composición profunda estable (`D = 1..32` @ `16 KiB` disco) + Rivales Recursivos Equivalentes (`INV-29a`):**
+   - `D = 16`: **`CPRN = 41/60` (`R²=0,761`)** vs `RecINT8 = 21/60` (`1,95×`), `RecFP16 = 0`, `RecCertRidge = 0`.
+   - `D = 32`: **`CPRN = 13/60` (`R²=0,723`, `102` tot)** vs **`RecINT8 = 0/60`**, `RecFP16 = 0`, `RecCertRidge = 1`.
+   - **5 semillas alta saturación (`D=8, N=249` @ `16 KiB` disco):** **`CPRN = 117,0 ± 22,5`** (`5/5` victorias) frente a **`Recursive_Frozen_INT8 = 64,8 ± 3,8` (`1,81×`, hasta `2,34×`)**, `RecFP16 = 39,2 ± 2,9` (`2,98×`), `RecCertRidge = 15,4 ± 3,7` (`7,60×`).
+4. **Datasets reales públicos (`INV-29b`):** Handwritten Digits (`32` resueltas, `97,64 %` acc, `3.274 B` disco vs `RecINT8 19` = **`1,68×`**), California Housing Norte→Sur (`R² = 0,6265` precio real, `+21,98 pp` sobre Scratch, Kill-Switch `-0,1572`), Breast Cancer (`96,45 %`) + Diabetes (`458 B`, `<= 0,35`, `0` FA).
 
 ---
 

@@ -885,14 +885,15 @@ def compile_and_certify_slot_c2_adaptive(
     last_bound: float = float("inf")
     last_neg_ok = True
 
-    # Try progressive compression ladder (smallest first!)
+    # Try progressive compression ladder (smallest first, extending down to ultra-tight fp16!)
     candidates = [
-        (0.060, 0.060, False),
-        (0.035, 0.035, False),
-        (0.018, 0.018, False),
-        (0.008, 0.008, False),
-        (0.018, 0.018, True),
+        (0.055, 0.055, False),
+        (0.030, 0.030, False),
+        (0.015, 0.015, False),
+        (0.006, 0.006, False),
+        (0.015, 0.015, True),
         (0.004, 0.004, True),
+        (0.001, 0.001, True),
         (0.0, 0.0, True),
     ]
     for w_tol, u_tol, use_fp16 in candidates:

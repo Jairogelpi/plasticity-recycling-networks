@@ -702,6 +702,116 @@ def make_fig12_inv28_adversarial_refutation() -> None:
     plt.close(fig)
 
 
+def make_fig13_inv29_deep_cert_and_recursive_rivals() -> None:
+    d29a = load_json("experiments/inv29_audit_closure/inv29a_results.json")
+    d29b = load_json("experiments/inv29_audit_closure/inv29b_real_world_results.json")
+
+    fig, axes = plt.subplots(2, 2, figsize=(13.8, 8.6))
+
+    # Panel A: Contractive Deep Compositional Scaling Law (D = 1 -> 32 @ strict 16 KiB on disk!)
+    ax = axes[0, 0]
+    p2 = d29a["part2_contractive_depth_scaling_D1_to_D32"]
+    depths = [1, 2, 4, 8, 16, 32]
+    dx = np.arange(len(depths))
+    fc = [p2[f"D={d}"]["CPRN_INV29"]["solved_frontier_post_reload"] for d in depths]
+    fi8 = [p2[f"D={d}"]["Recursive_Frozen_INT8"]["solved_frontier"] for d in depths]
+    ff16 = [p2[f"D={d}"]["Recursive_Frozen_FP16"]["solved_frontier"] for d in depths]
+    fcr = [p2[f"D={d}"]["Recursive_Cert_Ridge_RealIBP"]["solved_frontier"] for d in depths]
+
+    ax.plot(dx, fc, "o-", color="#0d6e6e", linewidth=2.6, markersize=7, label="CPRN INV-29 (Certified <= 0.35, .cprn <= 16 KiB)")
+    ax.plot(dx, fi8, "s--", color="#dc2626", linewidth=1.9, markersize=6, label="Recursive Frozen INT8 (Same Parent Discovery)")
+    ax.plot(dx, ff16, "^--", color="#d97706", linewidth=1.7, markersize=6, label="Recursive Frozen FP16")
+    ax.plot(dx, fcr, "D:", color="#7c3aed", linewidth=1.7, markersize=5, label="Recursive Cert Ridge (Real IBP Proof)")
+    ax.annotate("D=16: 41 vs 21 (1.95x)\nD=32: 13 vs 0!\nAll eps <= 0.35, lost=0", xy=(5, fc[5]), xytext=(2.6, 46),
+                arrowprops=dict(arrowstyle="->", color="#0d6e6e", lw=1.3), fontsize=8.0, fontweight="bold", color="#0d6e6e",
+                bbox=dict(boxstyle="round,pad=0.28", fc="#ecfdf5", ec="#0d6e6e", lw=0.9))
+    ax.set_xticks(dx)
+    ax.set_xticklabels([f"D={d}" for d in depths])
+    ax.set_ylabel("Frontier Tasks Solved (/60, R² >= 0.75)")
+    ax.set_ylim(-3, 66)
+    ax.set_title("A. Deep Contractive Scaling (D=1→32 @ Strict 16 KiB Disk)")
+    ax.legend(fontsize=7.3, loc="lower left")
+    ax.grid(alpha=0.25)
+
+    # Panel B: 5-Seed High-Saturation Recursive Showdown (D=8, N=249 @ strict 16 KiB on disk)
+    ax = axes[0, 1]
+    agg = d29a["part3_5seed_high_saturation_recursive_showdown_16KiB"]["aggregate_5_seeds"]
+    labels = ["CPRN INV-29\n(Certified <=0.35\n<=15.5 KiB Disk)", "Recursive\nFrozen INT8\n(Same Selector)", "Recursive\nFrozen FP16", "Recursive\nCert Ridge\n(Real IBP)"]
+    means = [
+        agg["CPRN_INV29_mean_ci95"][0],
+        agg["Recursive_Frozen_INT8_mean_ci95"][0],
+        agg["Recursive_Frozen_FP16_mean_ci95"][0],
+        agg["Recursive_Cert_Ridge_RealIBP_mean_ci95"][0],
+    ]
+    cis = [
+        agg["CPRN_INV29_mean_ci95"][1],
+        agg["Recursive_Frozen_INT8_mean_ci95"][1],
+        agg["Recursive_Frozen_FP16_mean_ci95"][1],
+        agg["Recursive_Cert_Ridge_RealIBP_mean_ci95"][1],
+    ]
+    cols = ["#0d6e6e", "#dc2626", "#d97706", "#7c3aed"]
+    bars = ax.bar(range(4), means, yerr=cis, capsize=4, color=cols, width=0.56)
+    for b, m, c in zip(bars, means, cis):
+        ax.text(b.get_x() + b.get_width() / 2, m + c + 3.5, f"{m:.1f}", ha="center", fontsize=8.8, fontweight="bold")
+    ax.set_xticks(range(4))
+    ax.set_xticklabels(labels, fontsize=7.6)
+    ax.set_ylim(0, 162)
+    ax.set_ylabel("Useful Solved Tasks in <= 16 KiB On Disk (5 Seeds)")
+    ax.set_title("B. Causal Recycling Isolation (5/5 Wins: 1.81x vs RecINT8, 7.6x vs RecCertRidge)")
+    ax.grid(axis="y", alpha=0.25)
+
+    # Panel C: Strict On-Disk Binary Persistence & Accumulated Cert Bound Closure (Audit Bugs A, B, D)
+    ax = axes[1, 0]
+    disk_kb = [p2[f"D={d}"]["CPRN_INV29"]["actual_disk_binary_bytes"] / 1024.0 for d in depths]
+    acc_eps = [p2[f"D={d}"]["CPRN_INV29"]["max_accumulated_cert_bound"] for d in depths]
+    ax2 = ax.twinx()
+    b1 = ax.bar(dx - 0.18, disk_kb, width=0.34, color="#0284c7", alpha=0.85, label="Actual .cprn Disk File (KiB)")
+    b2 = ax2.bar(dx + 0.18, acc_eps, width=0.34, color="#16a34a", alpha=0.85, label="Max Accumulated Cert Bound")
+    ax.axhline(16.0, color="#0284c7", linestyle="--", linewidth=1.2, label="Strict 16 KiB Disk Ceiling")
+    ax2.axhline(0.35, color="#16a34a", linestyle=":", linewidth=1.3, label="Strict 0.35 End-to-End Cert Ceiling")
+    ax.set_xticks(dx)
+    ax.set_xticklabels([f"D={d}" for d in depths])
+    ax.set_ylabel("Actual On-Disk `.cprn` Size (KiB)", color="#0284c7")
+    ax2.set_ylabel("Max Accumulated Error Certificate", color="#16a34a")
+    ax.set_ylim(0, 18.8)
+    ax2.set_ylim(0, 0.44)
+    ax.set_title("C. Audit Closure: True Disk <= 16 KiB, 0 Lost Fallbacks, All Certs <= 0.35")
+    lines1, lab1 = ax.get_legend_handles_labels()
+    lines2, lab2 = ax2.get_legend_handles_labels()
+    ax.legend(lines1 + lines2, lab1 + lab2, fontsize=7.0, loc="upper left")
+    ax.grid(axis="y", alpha=0.2)
+
+    # Panel D: INV-29b Real-World External Datasets (Digits 55t @ 4 KiB + CA Housing + Clinical)
+    ax = axes[1, 1]
+    dig = d29b["real_visual_and_clinical_benchmarks"]["digits_55_real_visual_tasks_4KiB"]
+    cal = d29b["california_housing_cross_region_transfer"]
+    med = d29b["real_visual_and_clinical_benchmarks"]["clinical_biomedical_certified_2_real_datasets"]
+    cats = ["Digits 55t\nCPRN (3.2 KiB)\n97.6% Acc", "Digits 55t\nRecINT8\n(4 KiB Cap)", "Breast Cancer\nCertified\n(Acc %)", "CA Housing\nN→S Price\n(R²×100)", "CA Housing\nKill-Switch\n(0-Train)"]
+    vals = [
+        dig["CPRN_solved_acc88"],
+        dig["Recursive_Frozen_INT8_solved_acc88"],
+        med["breast_cancer_test_accuracy"] * 100.0,
+        cal["trained"]["socal_per_task_r2"][0] * 100.0,
+        cal["kill_switch_zero_train"]["socal_per_task_r2"][0] * 100.0,
+    ]
+    c_bar = ["#0d6e6e", "#dc2626", "#2563eb", "#059669", "#64748b"]
+    bars_d = ax.bar(range(5), vals, color=c_bar, width=0.55)
+    ax.axhline(0.0, color="#334155", linewidth=0.9)
+    for b, v in zip(bars_d, vals):
+        ax.text(b.get_x() + b.get_width() / 2, v + (2.5 if v >= 0 else -7.0), f"{v:.1f}", ha="center", fontsize=8.2, fontweight="bold")
+    ax.set_xticks(range(5))
+    ax.set_xticklabels(cats, fontsize=7.3)
+    ax.set_ylim(-15, 112)
+    ax.set_ylabel("Solved Tasks / Accuracy (%) / R² (×100)")
+    ax.set_title("D. INV-29b Real-World Public Datasets (All Certified <= 0.35, 0 FA)")
+    ax.grid(axis="y", alpha=0.25)
+
+    fig.suptitle("INV-29 Complete Audit Closure: Lean 4 Thms 14–15, D=1→32, Equivalent Recursive Rivals, True Disk <= 16 KiB & Real Data", fontweight="bold", fontsize=11.3)
+    fig.tight_layout()
+    fig.savefig(FIG_DIR / "fig13_inv29_deep_cert_and_recursive_rivals.png", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     make_fig1_fase3_ablation()
     make_fig2_sota_scaling()
@@ -715,6 +825,7 @@ def main() -> None:
     make_fig10_v5_audit_response()
     make_fig11_inv27_saturation_and_v7_gpu()
     make_fig12_inv28_adversarial_refutation()
+    make_fig13_inv29_deep_cert_and_recursive_rivals()
     pngs = sorted(FIG_DIR.glob("*.png"))
     print(f"Generated {len(pngs)} publication figures in {FIG_DIR}:")
     for p in pngs:

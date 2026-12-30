@@ -105,4 +105,56 @@ theorem multi_channel_error_accumulation
   have hsum := multi_channel_perturb_bound h_ch
   omega
 
+/-- Theorem 14 (Contractive Arbitrary-Depth Uniform Error Bound — INV-29):
+    For any recursive DAG where each composition layer has rational Lipschitz contraction
+    factor `p / q < 1` (`p < q`, `q > 0`) and direct per-layer certification error `≤ eps0`,
+    any error sequence `E : Nat → Nat` obeying `E 0 = 0` and
+    `q * E (d + 1) ≤ p * E d + q * eps0` satisfies the uniform depth-independent bound
+    `(q - p) * E d ≤ q * eps0` (i.e., `E d ≤ eps0 / (1 - p/q)`) for EVERY depth `d : Nat`
+    (covering `D = 1, 2, 4, 8, 16, 32, ...` uniformly without exponential blowup!). -/
+theorem contractive_depth_error_bound
+    (p q eps0 : Nat) (E : Nat → Nat)
+    (hpq : p < q)
+    (h0 : E 0 = 0)
+    (hstep : ∀ d : Nat, q * E (d + 1) ≤ p * E d + q * eps0) :
+    ∀ d : Nat, (q - p) * E d ≤ q * eps0 := by
+  intro d
+  induction d with
+  | zero =>
+    rw [h0]
+    simp
+  | succ k ih =>
+    have hq_pos : 0 < q := Nat.lt_of_le_of_lt (Nat.zero_le p) hpq
+    have hsplit : q = (q - p) + p := (Nat.sub_add_cancel (Nat.le_of_lt hpq)).symm
+    have hs := hstep k
+    -- Multiply `hs` by `(q - p)` and apply IH `p * ((q - p) * E k) ≤ p * (q * eps0)`:
+    have h1 : (q - p) * (q * E (k + 1)) ≤ (q - p) * (p * E k + q * eps0) :=
+      Nat.mul_le_mul_left (q - p) hs
+    have h2 : (q - p) * (p * E k + q * eps0) = p * ((q - p) * E k) + (q - p) * (q * eps0) := by
+      rw [Nat.mul_add]
+      have hcomm : (q - p) * (p * E k) = p * ((q - p) * E k) := by
+        rw [← Nat.mul_assoc, Nat.mul_comm (q - p) p, Nat.mul_assoc]
+      rw [hcomm]
+    have h3 : p * ((q - p) * E k) ≤ p * (q * eps0) := Nat.mul_le_mul_left p ih
+    have h4 : p * (q * eps0) + (q - p) * (q * eps0) = q * (q * eps0) := by
+      rw [← Nat.add_mul, Nat.add_comm p (q - p), Nat.sub_add_cancel (Nat.le_of_lt hpq)]
+    have h5 : q * ((q - p) * E (k + 1)) ≤ q * (q * eps0) := by
+      have hcomm2 : q * ((q - p) * E (k + 1)) = (q - p) * (q * E (k + 1)) := by
+        rw [← Nat.mul_assoc, Nat.mul_comm q (q - p), Nat.mul_assoc]
+      rw [hcomm2]
+      exact Nat.le_trans h1 (by rw [h2]; exact Nat.le_trans (Nat.add_le_add_right h3 _) (Nat.le_of_eq h4))
+    exact Nat.le_of_mul_le_mul_left h5 hq_pos
+
+/-- Theorem 15 (Enforced Global `max_total_eps` Acceptance Soundness — INV-29):
+    Whenever the independent DAG verifier enforces `eps_comp + sumWeightedErr ls es ≤ eps_max`,
+    the true end-to-end composed error is guaranteed to satisfy `≤ eps_max`. -/
+theorem enforced_global_eps_sound
+    (d_comp : Int) (eps_comp eps_max : Nat)
+    (ch_diffs : List Int) (ls es : List Nat)
+    (h_comp : Int.natAbs d_comp ≤ eps_comp)
+    (h_ch : AllChannelLipschitz ch_diffs ls es)
+    (h_gate : eps_comp + sumWeightedErr ls es ≤ eps_max) :
+    Int.natAbs (d_comp + sumDiffs ch_diffs) ≤ eps_max :=
+  Nat.le_trans (multi_channel_error_accumulation d_comp eps_comp ch_diffs ls es h_comp h_ch) h_gate
+
 end CPRN
