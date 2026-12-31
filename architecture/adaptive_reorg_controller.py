@@ -28,9 +28,9 @@ import numpy as np
 
 @dataclass
 class AdaptiveEconomicReorgController:
-    min_cluster_raw_skills: int = 4
-    min_expected_byte_gain: int = 80
-    cooldown_tasks_after_noop: int = 4
+    min_cluster_raw_skills: int = 5
+    min_expected_byte_gain: int = 120
+    cooldown_tasks_after_noop: int = 12
     max_raw_window: int = 64
     incompressible_tids: set[int] = field(default_factory=set)
     iso_strikes: dict[int, int] = field(default_factory=dict)
@@ -115,18 +115,18 @@ class AdaptiveEconomicReorgController:
             tid_c = cand_raw[orig_i]
             row = np.sort(C[idx_local])[::-1]
             top2 = float(np.sum(row[: min(2, len(row))]))
-            if top2 >= 0.55:
+            if top2 >= 0.38:
                 coherent_tids.append(tid_c)
                 self.iso_strikes[tid_c] = 0
             else:
                 isolated_tids.append(tid_c)
 
-        # Only mark a raw skill incompressible after 3 separate checks without finding any sibling!
+        # Only mark a raw skill incompressible after 2 separate checks without finding any sibling!
         if len(valid_i) >= 12:
             for tid_iso in isolated_tids:
                 strikes = self.iso_strikes.get(tid_iso, 0) + 1
                 self.iso_strikes[tid_iso] = strikes
-                if strikes >= 3:
+                if strikes >= 2:
                     self.incompressible_tids.add(tid_iso)
 
         if len(coherent_tids) < self.min_cluster_raw_skills:

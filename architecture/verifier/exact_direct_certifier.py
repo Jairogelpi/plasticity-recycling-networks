@@ -253,7 +253,8 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
     tmp_p = bundle_path.with_suffix(".tmp_verify.cprnx")
     try:
         tmp_p.write_bytes(cprnx_bytes)
-        file_q = exact_verify_cprnx_file(tmp_p, max_total_eps=max_total_eps)
+        stored_nodes: dict[int, dict] = {}
+        file_q = exact_verify_cprnx_file(tmp_p, max_total_eps=max_total_eps, nodes_out=stored_nodes)
     finally:
         tmp_p.unlink(missing_ok=True)
 
@@ -269,29 +270,6 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
         relu_pool[int(aid)] = cprnx_bytes[off : off + blen]
         off += blen
 
-    rec_fmt = "<HBBeeeH"
-    rec_sz = struct.calcsize(rec_fmt)
-    stored_bounds: dict[int, Fraction] = {}
-    stored_nodes: dict[int, dict] = {}
-    for is_abs, cnt in ((True, n_abs), (False, n_skills)):
-        for _ in range(cnt):
-            nid, rflags, n_refs = struct.unpack_from("<HBB", cprnx_bytes, off)
-            (sb_f, db_f, ab_f, blen) = struct.unpack_from("<eeeH", cprnx_bytes, off + 4)
-            off += rec_sz
-            ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", cprnx_bytes, off)) if n_refs > 0 else ()
-            off += 2 * n_refs
-            body = cprnx_bytes[off : off + blen]
-            off += blen
-            key = (0x8000 | int(nid)) if is_abs else int(nid)
-            stored_bounds[key] = f_exact(sb_f)
-            stored_nodes[key] = {
-                "uses_raw": bool(rflags & 0x02),
-                "ref_ids": ref_ids,
-                "db_q": f_exact(db_f),
-                "ab_q": f_exact(ab_f),
-                "body": body,
-            }
-
     direct_checked = 0
     direct_violations = 0
     for tid_s, wit in witnesses.items():
@@ -304,7 +282,7 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
         if nd["uses_raw"]:
             ch_b_q.extend([(-ONE, ONE)] * raw_dim)
         for r in nd["ref_ids"]:
-            br = stored_bounds[r]
+            br = stored_nodes[r]["sb_q"]
             ch_b_q.append((-br, br))
         eps_dir_q = exact_certify_neural_vs_x1(
             np.array(wit["W1"], dtype=np.float64),

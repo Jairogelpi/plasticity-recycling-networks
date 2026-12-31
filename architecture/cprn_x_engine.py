@@ -40,6 +40,10 @@ from architecture.verifier.cprn_x_verifier import (
 )
 
 
+def _is_fp16_linear_over_refs(body: bytes, k: int) -> bool:
+    return 1 <= k <= 3 and len(body) == 5 + 2 * k and body[0] == 0x80 and body[1] == 0 and body[4] == (1 << k) - 1
+
+
 @dataclass
 class CPRNXNodeEntry:
     """Certified skill or shared abstraction stored in compact X1 binary format."""
@@ -59,8 +63,62 @@ class CPRNXNodeEntry:
     def key(self) -> int:
         return (ABS_ID_FLAG | self.node_id) if self.is_abs else self.node_id
 
+    def is_compact_abs_linear_i8(self) -> bool:
+        """True iff compact abs linear AND bias/weights are exact dyadic multiples of 1/64 in [-127/64, 127/64]."""
+        if not self.is_compact_abs_linear():
+            return False
+        k = len(self.ref_ids)
+        b_val = float(struct.unpack_from("<e", self.body, 2)[0])
+        qb = round(b_val * 64.0)
+        if qb < -127 or qb > 127 or abs(b_val - qb / 64.0) > 1e-9:
+            return False
+        for j in range(k):
+            wj = float(struct.unpack_from("<e", self.body, 5 + 2 * j)[0])
+            qw = round(wj * 64.0)
+            if qw < -127 or qw > 127 or abs(wj - qw / 64.0) > 1e-9:
+                return False
+        return True
+
+    def is_compact_abs_linear(self) -> bool:
+        """True iff this skill is a pure-linear composition over 1..3 zero-error abstractions (<256) with exact k/512 cert bound."""
+        k = len(self.ref_ids)
+        if self.is_abs or self.uses_raw or k < 1 or k > 3:
+            return False
+        if not all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in self.ref_ids):
+            return False
+        if abs(self.direct_cert_bound - self.accumulated_cert_bound) > 1e-12:
+            return False
+        u_ab = round(self.accumulated_cert_bound * 512.0)
+        if u_ab < 0 or u_ab > 255 or abs(self.accumulated_cert_bound - u_ab / 512.0) > 1e-9:
+            return False
+        if len(self.body) != 5 + 2 * k:
+            return False
+        return (self.body[0] == 0x80) and (self.body[1] == 0) and (self.body[4] == ((1 << k) - 1))
+
+    def is_compact_ref_linear(self) -> bool:
+        """True iff this skill is pure-linear over 1..3 refs of ANY kind with direct bound exactly k/512 (output/accumulated bounds are derived on load)."""
+        if self.is_abs or self.uses_raw or not _is_fp16_linear_over_refs(self.body, len(self.ref_ids)):
+            return False
+        u_db = self.direct_cert_bound * 512.0
+        return 0.0 <= u_db <= 255.0 and u_db == int(u_db)
+
+    def _dyadic_i8(self) -> list[int] | None:
+        """Bias and weights as exact int8 multiples of 1/64, or None (only for FP16-linear bodies)."""
+        k = len(self.ref_ids)
+        q = [v * 64.0 for v in struct.unpack_from("<e", self.body, 2) + struct.unpack_from(f"<{k}e", self.body, 5)]
+        return [int(v) for v in q] if all(v == int(v) and abs(v) <= 127 for v in q) else None
+
     def record_bytes(self) -> int:
-        # 12 B record header (<HBBeeeH) + 2*n_refs + len(body)
+        if self.is_compact_abs_linear():
+            k = len(self.ref_ids)
+            # Dyadic int8 (1/64 exact in Q & FP16): <HBB (4B) + k*u8 (k) + b_i8 (1) + k*w_i8 (k) = 5 + 2k B (9 B for k=2!)
+            # FP16 fallback: <HBB (4B) + k*u8 (k) + b_f16 (2) + k*w_f16 (2k) = 6 + 3k B (12 B for k=2!)
+            return (5 + 2 * k) if self.is_compact_abs_linear_i8() else (6 + 3 * k)
+        if self.is_compact_ref_linear():
+            # <HBB (4B) + k*u16 ids + (b_i8 + k*w_i8 if dyadic else b_f16 + k*w_f16)
+            k = len(self.ref_ids)
+            return 5 + 3 * k if self._dyadic_i8() is not None else 6 + 4 * k
+        # Generic X1 record: 12 B header (<HBBeeeH) + 2*n_refs + len(body)
         return 12 + 2 * len(self.ref_ids) + len(self.body)
 
 
@@ -252,11 +310,31 @@ def compile_and_certify_slot_x1_adaptive(
     last_bound = float("inf")
     last_neg_ok = True
 
-    # Ladder ordered from smallest to tightest precision
+    # Ladder ordered from smallest to tightest precision; for pure-abstraction linear refs,
+    # try exact dyadic 1/64 int8 first (enables 9 B exact-Q compact Cycle-2 record!), else exact FP16 (12 B)!
+    all_abs_refs = (not uses_raw) and (1 <= len(ref_ids) <= 3) and all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in ref_ids)
+    linear_over_refs = (not uses_raw) and (1 <= len(ref_ids) <= 3) and W1.shape[1] == 0
+    if linear_over_refs and len(channel_bounds) == len(ref_ids):
+        b_q = round(float(b2[0, 0]) * 64.0)
+        w_qs = [round(float(w_skip[j, 0]) * 64.0) for j in range(len(ref_ids))]
+        if -127 <= b_q <= 127 and all(-127 <= qw <= 127 and qw != 0 for qw in w_qs):
+            body_q = _encode_x1_body_from_params(
+                in_dim=len(ref_ids),
+                out_bias=b_q / 64.0,
+                lin_vec=[(j, w_qs[j] / 64.0) for j in range(len(ref_ids))],
+                units=[],
+                lin_int8=False,
+                relu_fp16=False,
+            )
+            rep_q = indep_verify_slot_vs_x1(
+                W1, b1, W2, b2, w_skip, body_q, channel_bounds, eps_cert=eps_cert, uses_raw=uses_raw, raw_dim=raw_dim, ref_ids=ref_ids
+            )
+            if rep_q.status == "ACCEPTED" and rep_q.neg_control_rejected:
+                return body_q, rep_q.sound_upper_bound, True
+
     ladder = [
-        (0.055, 0.055, True, False),
-        (0.030, 0.030, True, False),
-        (0.015, 0.015, True, False),
+        (0.055, 0.055, not (all_abs_refs or linear_over_refs), False),
+        (0.030, 0.030, not (all_abs_refs or linear_over_refs), False),
         (0.015, 0.015, False, False),
         (0.006, 0.006, False, False),
         (0.012, 0.012, False, True),
@@ -369,7 +447,9 @@ class CPRNXEngine:
         self.abstractions: dict[int, CPRNXNodeEntry] = {}  # abs_id -> entry
         self.library: dict[int, CPRNXNodeEntry] = {}  # task_id -> entry
         self._raw_tids_active: set[int] = set()  # O(1) index of unconsolidated uses_raw skills
+        self._raw_burst_pending: int = 0  # Tracks unconsolidated raw burst for transition-triggered Cycle 2
         self._lib_bytes_cached: int | None = 0  # O(1) exact incremental library byte counter
+        self._lib_count_cached: int = 0
         self.neural_fallbacks: dict[int, tuple] = {}  # task_id -> (W1,b1,W2,b2,wsk,uses_raw,ref_ids,fb_bytes)
         self._reverse_deps: dict[int, set[int]] = {}  # upstream_key -> set of downstream keys
 
@@ -416,13 +496,14 @@ class CPRNXEngine:
             b += 4 + len(blob)  # <HH + blob
         for e in self.abstractions.values():
             b += e.record_bytes()
-        if self._lib_bytes_cached is not None:
+        if self._lib_bytes_cached is not None and self._lib_count_cached == len(self.library):
             b += self._lib_bytes_cached
         else:
             lb = 0
             for e in self.library.values():
                 lb += e.record_bytes()
             self._lib_bytes_cached = lb
+            self._lib_count_cached = len(self.library)
             b += lb
         for fb in self.neural_fallbacks.values():
             b += fb[-1]
@@ -474,6 +555,7 @@ class CPRNXEngine:
             if e.valid and e.uses_raw:
                 self._raw_tids_active.add(e.node_id)
         self._lib_bytes_cached = lb
+        self._lib_count_cached = len(self.library)
 
     def _get_descendants(self, root_key: int) -> set[int]:
         desc: set[int] = set()
@@ -590,34 +672,35 @@ class CPRNXEngine:
                 y_c0 = y_v - float(np.mean(y_v))
                 y_var0 = float(np.dot(y_c0, y_c0)) + 1e-12
                 if y_var0 >= 1e-10:
-                    a_cols, a_c, a_n = {}, {}, {}
+                    a_keys = []
+                    a_cols_list = []
                     for k in abs_only:
                         if k in abs_evals:
                             v = abs_evals[k].reshape(-1).astype(np.float64)
-                            vc = v - float(np.mean(v))
-                            vn = float(np.linalg.norm(vc))
-                            if vn >= 1e-8:
-                                a_cols[k], a_c[k], a_n[k] = v, vc, vn
-                    sel_a: list[int] = []
-                    res_a = y_c0.copy()
-                    for _ in range(self.max_refs):
-                        rn = float(np.linalg.norm(res_a)) + 1e-12
-                        bs, bk = 0.0, -1
-                        for k, vc in a_c.items():
-                            if k in sel_a:
-                                continue
-                            sc = abs(float(np.dot(vc, res_a))) / (a_n[k] * rn)
-                            if sc > bs:
-                                bs, bk = sc, k
-                        if bk < 0 or bs < 0.20:
-                            break
-                        cand_a = sel_a + [bk]
-                        A_m = np.column_stack([a_cols[s] for s in cand_a] + [np.ones(len(res_a))])
-                        th_a, *_ = np.linalg.lstsq(A_m, y_v, rcond=None)
-                        res_a = y_v - A_m @ th_a
-                        sel_a = cand_a
-                        if float(np.dot(res_a, res_a)) / y_var0 < 0.025:
-                            return tuple(sel_a)
+                            if float(np.std(v)) >= 1e-8:
+                                a_keys.append(k)
+                                a_cols_list.append(v)
+                    if a_keys:
+                        A_all = np.column_stack(a_cols_list)  # (N, M)
+                        A_c = A_all - np.mean(A_all, axis=0, keepdims=True)
+                        A_n = np.linalg.norm(A_c, axis=0) + 1e-12
+                        A_u = A_c / A_n[None, :]
+                        sel_idx: list[int] = []
+                        res_a = y_c0.copy()
+                        for _ in range(self.max_refs):
+                            rn = float(np.linalg.norm(res_a)) + 1e-12
+                            scores = np.abs(A_u.T @ res_a) / rn
+                            for si in sel_idx:
+                                scores[si] = -1.0
+                            bi = int(np.argmax(scores))
+                            if scores[bi] < 0.20:
+                                break
+                            sel_idx.append(bi)
+                            A_m = np.column_stack([A_all[:, sel_idx], np.ones(len(res_a))])
+                            th_a, *_ = np.linalg.lstsq(A_m, y_v, rcond=None)
+                            res_a = y_v - A_m @ th_a
+                            if float(np.dot(res_a, res_a)) / y_var0 < 0.085:
+                                return tuple(a_keys[si] for si in sel_idx)
 
         # 2. Full candidate keys (keep all abstractions + up to 200 skills to prevent small-N overfitting)
         if allowed_keys is None:
@@ -652,7 +735,6 @@ class CPRNXEngine:
         cols: dict[int, np.ndarray] = {}
         cols_c: dict[int, np.ndarray] = {}
         cols_n: dict[int, float] = {}
-        cols_q: dict[int, list[np.ndarray]] = {}
         for k in valid_keys:
             if k not in all_evals:
                 continue
@@ -664,14 +746,6 @@ class CPRNXEngine:
             cols[k] = v
             cols_c[k] = vc
             cols_n[k] = vn
-            med = float(np.median(v))
-            feats = []
-            for fn in (np.abs(v - med), np.maximum(0.0, v - med)):
-                fc = fn - float(np.mean(fn))
-                fnorm = float(np.linalg.norm(fc))
-                if fnorm > 1e-8:
-                    feats.append(fc / fnorm)
-            cols_q[k] = feats
 
         if not cols:
             return ()
@@ -708,7 +782,17 @@ class CPRNXEngine:
         if sel_lin and (prev_var / y_var <= 0.08):
             return tuple(sel_lin)
 
-        # Stage B: Nonlinear abs/ReLU OMP (max 3 parents, 3 features/parent -> avoids small-N overfitting!)
+        # Stage B (Lazy): Nonlinear abs/ReLU OMP (only computed when Stage A linear OMP fails!)
+        cols_q: dict[int, list[np.ndarray]] = {}
+        for k, v in cols.items():
+            med = float(np.median(v))
+            feats = []
+            for fn in (np.abs(v - med), np.maximum(0.0, v - med)):
+                fc = fn - float(np.mean(fn))
+                fnorm = float(np.linalg.norm(fc))
+                if fnorm > 1e-8:
+                    feats.append(fc / fnorm)
+            cols_q[k] = feats
         sel_nl: list[int] = []
         res = y_c.copy()
         prev_var = y_var
@@ -951,7 +1035,7 @@ class CPRNXEngine:
                 slot.w_skip[:in_d, :].copy(),
             ), 2
 
-        n_val = max(8, n // 4)
+        n_val = max(4, n // 5) if n <= 30 else max(8, n // 4)
         n_fit = n - n_val
         y_std = max(float(np.std(y_tr)), 0.05)
 
@@ -982,7 +1066,7 @@ class CPRNXEngine:
             best_mode = ("refs", 0)
             best_vr = vr0
 
-            if best_vr < 0.945:
+            if best_vr < 0.88:
                 # Stage 1: train full discovery width (`max_hidden`) and Lipschitz-prune to top 4 units
                 # (Lottery-Ticket discovery + sparse consolidation: high accuracy AND tight Lipschitz bounds!)
                 p4_raw = self._train_width_k_slot(slot, z_ref[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, lr_ref, reg_ref)
@@ -992,14 +1076,20 @@ class CPRNXEngine:
                     best_mode = ("refs", 4)
                     best_vr = vr4
 
-            if best_vr < 0.65 and n >= 50:
-                # Negative-Transfer Guard (INV-48): on sufficient validation data (n >= 50), if refs
-                # fail to explain the task (best_vr < 0.65), compare pure raw-only model on held-out
-                # validation split BEFORE committing to refs or raw+refs!
+            if best_vr < 0.78 and n >= 50:
+                # Unbiased Negative-Transfer Guard (INV-48 + INV-55 Law 5): on sufficient data (n >= 50),
+                # if refs do not already solve the task (best_vr < 0.78), train pure raw-only (best-of-2
+                # inits to avoid bad local minima) on held-out validation split and reject bad refs!
                 x_f_g = x_tr.astype(np.float32)
-                p_raw_only = self._train_width_k_slot(slot, x_f_g[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, 0.025, reg_raw)
-                vr_raw_only = self._r2(self._pred_params(x_f_g[n_fit:], *p_raw_only), y_tr[n_fit:])
-                if math.isfinite(vr_raw_only) and vr_raw_only >= best_vr + 0.05:
+                p_raw_a = self._train_width_k_slot(slot, x_f_g[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, 0.025, reg_raw)
+                vr_a = self._r2(self._pred_params(x_f_g[n_fit:], *p_raw_a), y_tr[n_fit:])
+                p_raw_b = self._train_width_k_slot(slot, x_f_g[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, 0.025, reg_raw)
+                vr_b = self._r2(self._pred_params(x_f_g[n_fit:], *p_raw_b), y_tr[n_fit:])
+                if math.isfinite(vr_b) and (not math.isfinite(vr_a) or vr_b > vr_a):
+                    p_raw_only, vr_raw_only = p_raw_b, vr_b
+                else:
+                    p_raw_only, vr_raw_only = p_raw_a, vr_a
+                if math.isfinite(vr_raw_only) and vr_raw_only >= best_vr - 0.02:
                     best_mode = ("raw_only", self.max_hidden)
                     best_vr = vr_raw_only
 
@@ -1019,7 +1109,12 @@ class CPRNXEngine:
                 reg_base = ConsolidationRegConfig(
                     enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=3.0e-4
                 )
-                params_full = self._train_width_k_slot(slot, x_f_g, y_tr, self.max_hidden, epochs, 0.025, reg_base)
+                # Fine-tune the winning validated raw initialization on 100% of x_tr (avoids losing a good init!)
+                pf1 = self._lipschitz_prune_finetune(x_f_g, y_tr, *p_raw_only, keep_k=self.max_hidden, lr=0.018, reg=reg_base)
+                pf2 = self._train_width_k_slot(slot, x_f_g, y_tr, self.max_hidden, epochs, 0.025, reg_base)
+                r1 = self._r2(self._pred_params(x_f_g, *pf1), y_tr)
+                r2 = self._r2(self._pred_params(x_f_g, *pf2), y_tr)
+                params_full = pf1 if r1 >= r2 else pf2
                 return True, params_full, self.max_hidden
             elif best_mode[0] == "refs":
                 w_sel = best_mode[1]
@@ -1078,6 +1173,22 @@ class CPRNXEngine:
         max_p_eps = m_eps * 0.62
         cand_refs = () if is_base_hint else self._select_candidate_refs(x_tr, y_tr, max_parent_eps=max_p_eps, exclude_keys={task_id})
 
+        # Autonomous Pre-Link Burst Consolidation (ZERO benchmark triggers!):
+        # If a burst of >= 5 unconsolidated raw skills just ended (incoming task already reuses
+        # existing skills, `cand_refs != ()`), consolidate the raw burst FIRST so this follow-up
+        # links directly to clean compact abstractions instead of locking raw parents!
+        if self.adaptive_controller is not None and cand_refs and self._raw_burst_pending >= 5:
+            t_r_pre = time.perf_counter()
+            fire_p, cand_p, _ = self.adaptive_controller.should_reorganize_now(self, force_pressure=True)
+            if fire_p:
+                self.reorg_rounds += 1
+                saved_p = self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_p, fast_adaptive=True)
+                self.reorg_bytes_reclaimed_total += saved_p
+                if saved_p > 0:
+                    cand_refs = self._select_candidate_refs(x_tr, y_tr, max_parent_eps=max_p_eps, exclude_keys={task_id})
+            self._raw_burst_pending = 0
+            self.time_reorg_s += time.perf_counter() - t_r_pre
+
         ref_cols_tr: np.ndarray | None = None
         up_ranges: dict[int, float] = {}
         up_errs: dict[int, float] = {}
@@ -1109,7 +1220,10 @@ class CPRNXEngine:
 
         # 3. Adaptive X1 compilation + independent continuous-domain & DAG certification
         t_cv0 = time.perf_counter()
-        if is_base_hint or len(self.library) < 35:
+        all_abs_lin_cand = (not uses_raw) and (chosen_w == 0) and (1 <= len(active_refs) <= 3) and all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in active_refs)
+        if all_abs_lin_cand:
+            eps_ladder = [eps_cert, min(eps_cert, m_eps * 0.03), min(eps_cert, 0.003)]
+        elif is_base_hint or len(self.library) < 35:
             eps_ladder = [min(eps_cert, 0.003), min(eps_cert, m_eps * 0.03), eps_cert]
         else:
             eps_ladder = [min(eps_cert, m_eps * 0.03), min(eps_cert, 0.003), eps_cert]
@@ -1123,19 +1237,33 @@ class CPRNXEngine:
             last_neg_ok = neg_ok
             if body is not None and neg_ok:
                 dir_ceil = fp16_ceil(dir_bound)
-                dag_rep = indep_verify_dag_composition(
-                    body=body,
-                    uses_raw=uses_raw,
-                    raw_dim=self.raw_dim,
-                    ref_ids=active_refs,
-                    direct_bound=dir_ceil,
-                    upstream_ranges=up_ranges,
-                    upstream_errors=up_errs,
-                    raw_input_bound=1.0,
-                    max_total_eps=m_eps,
-                    relu_pool=self.relu_pool,
-                )
+                dir_tries = [dir_ceil]
+                if (not uses_raw) and _is_fp16_linear_over_refs(body, len(active_refs)):
+                    # Round the direct bound UP to k/512 so the skill fits the compact record
+                    dir_tries.insert(0, math.ceil(dir_ceil * 512.0) / 512.0)
+                for dir_ceil in dir_tries:
+                    dag_rep = indep_verify_dag_composition(
+                        body=body,
+                        uses_raw=uses_raw,
+                        raw_dim=self.raw_dim,
+                        ref_ids=active_refs,
+                        direct_bound=dir_ceil,
+                        upstream_ranges=up_ranges,
+                        upstream_errors=up_errs,
+                        raw_input_bound=1.0,
+                        max_total_eps=m_eps,
+                        relu_pool=self.relu_pool,
+                    )
+                    if dag_rep.status == "ACCEPTED":
+                        break
                 if dag_rep.status == "ACCEPTED" and dag_rep.accumulated_end_to_end_bound <= m_eps:
+                    acc_b = dag_rep.accumulated_end_to_end_bound
+                    dir_b = dir_ceil
+                    if (not uses_raw) and (1 <= len(active_refs) <= 3) and all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in active_refs):
+                        ab_512 = math.ceil(max(0.0, acc_b) * 512.0) / 512.0
+                        if ab_512 <= m_eps and ab_512 <= 255.0 / 512.0:
+                            acc_b = ab_512
+                            dir_b = ab_512
                     depth = 1 + max((self._get_entry(r).depth for r in active_refs if self._get_entry(r) is not None), default=0)
                     accepted_entry = CPRNXNodeEntry(
                         node_id=task_id,
@@ -1145,8 +1273,8 @@ class CPRNXEngine:
                         depth=depth,
                         body=body,
                         sound_output_bound=dag_rep.sound_output_bound,
-                        direct_cert_bound=dir_ceil,
-                        accumulated_cert_bound=dag_rep.accumulated_end_to_end_bound,
+                        direct_cert_bound=dir_b,
+                        accumulated_cert_bound=acc_b,
                     )
                     break
 
@@ -1183,15 +1311,19 @@ class CPRNXEngine:
         if accepted_entry is not None:
             if self.total_accounted_bytes() + need_b <= self.b_max:
                 old_prev = self.library.get(task_id)
-                if self._lib_bytes_cached is not None:
+                if self._lib_bytes_cached is not None and self._lib_count_cached == len(self.library):
                     if old_prev is not None:
                         self._lib_bytes_cached -= old_prev.record_bytes()
                     self._lib_bytes_cached += need_b
+                else:
+                    self._lib_bytes_cached = None
                 self.library[task_id] = accepted_entry
+                self._lib_count_cached = len(self.library)
                 for r_id in accepted_entry.ref_ids:
                     self._reverse_deps.setdefault(r_id, set()).add(accepted_entry.key)
                 if accepted_entry.uses_raw:
                     self._raw_tids_active.add(task_id)
+                    self._raw_burst_pending += 1
                 if self.enable_recycling:
                     slot.W1.fill(0.0); slot.b1.fill(0.0); slot.W2.fill(0.0); slot.b2.fill(0.0); slot.w_skip.fill(0.0)
                     slot.reinitialize()
@@ -1230,17 +1362,30 @@ class CPRNXEngine:
         reorg_info = None
         if trigger_reorg and self.enable_cycle2_reorg and accepted_entry is not None:
             reorg_info = self.reorganize_retrospectively(max_total_eps=m_eps, newly_added_key=accepted_entry.key)
-        elif self.adaptive_controller is not None and accepted_entry is not None and accepted_entry.uses_raw:
-            fire, cand_tids, _ = self.adaptive_controller.should_reorganize_now(self)
-            if fire:
-                t_r0 = time.perf_counter()
-                b_pre = self.total_accounted_bytes()
-                self.reorg_rounds += 1
-                saved_a = self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_tids, fast_adaptive=True)
-                self.reorg_bytes_reclaimed_total += saved_a
-                self.time_reorg_s += time.perf_counter() - t_r0
-                if saved_a > 0:
-                    reorg_info = {"net_bytes_saved": saved_a, "bytes_before": b_pre, "bytes_after": self.total_accounted_bytes()}
+        elif self.adaptive_controller is not None and accepted_entry is not None:
+            t_r0 = time.perf_counter()
+            b_pre = self.total_accounted_bytes()
+            saved_a = 0
+            if accepted_entry.uses_raw:
+                # Sustained raw accumulation trigger (when >= 44 unconsolidated raw skills accumulated)
+                if self._raw_burst_pending >= 44:
+                    fire, cand_tids, _ = self.adaptive_controller.should_reorganize_now(self, force_pressure=True)
+                    if fire:
+                        self.reorg_rounds += 1
+                        saved_a += self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_tids, fast_adaptive=True)
+                    self._raw_burst_pending = 0
+            elif self._raw_burst_pending >= 4:
+                # Autonomous regime-transition trigger: a raw learning burst just transitioned to reuse!
+                # Consolidate the entire raw burst cleanly ONCE BEFORE follow-ups link to raw skills!
+                fire, cand_tids, _ = self.adaptive_controller.should_reorganize_now(self, force_pressure=True)
+                if fire:
+                    self.reorg_rounds += 1
+                    saved_a += self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_tids, fast_adaptive=True)
+                self._raw_burst_pending = 0
+            self.reorg_bytes_reclaimed_total += saved_a
+            self.time_reorg_s += time.perf_counter() - t_r0
+            if saved_a > 0:
+                reorg_info = {"net_bytes_saved": saved_a, "bytes_before": b_pre, "bytes_after": self.total_accounted_bytes()}
 
         bytes_after = self.total_accounted_bytes()
         delta_b = bytes_after - bytes_before
@@ -1636,6 +1781,140 @@ class CPRNXEngine:
 
         return total_saved
 
+    def _try_refactor_raw_onto_existing_abstractions(self, tid: int, max_total_eps: float) -> int:
+        """
+        O(1) Incremental Consolidation (< 0.5 ms): checks if a newly arrived raw skill `tid`
+        already lies in the linear span of existing `self.abstractions`. If so, encodes a 2-3 ref
+        linear skill and verifies it via exact matched-ReLU cancellation + DeepPoly!
+        """
+        old_ent = self.library.get(tid)
+        if old_ent is None or not old_ent.uses_raw or not self.abstractions:
+            return 0
+        px = self._probe_x[:96]
+        abs_keys = sorted(e.key for e in self.abstractions.values() if e.valid)
+        ev = self._eval_all_valid_nodes(px, target_keys=abs_keys + [tid])
+        y_old = ev[tid].reshape(-1).astype(np.float64)
+        y_c = y_old - float(np.mean(y_old))
+        y_var = float(np.dot(y_c, y_c)) + 1e-12
+        if y_var < 1e-10:
+            return 0
+
+        # Fast OMP over existing abstractions (max_refs <= 3)
+        a_cols, a_c, a_n = {}, {}, {}
+        for k in abs_keys:
+            v = ev[k].reshape(-1).astype(np.float64)
+            vc = v - float(np.mean(v))
+            vn = float(np.linalg.norm(vc))
+            if vn > 1e-8:
+                a_cols[k], a_c[k], a_n[k] = v, vc, vn
+        sel: list[int] = []
+        res = y_c.copy()
+        for _ in range(self.max_refs):
+            rn = float(np.linalg.norm(res)) + 1e-12
+            bs, bk = 0.0, -1
+            for k, vc in a_c.items():
+                if k in sel:
+                    continue
+                sc = abs(float(np.dot(vc, res))) / (a_n[k] * rn)
+                if sc > bs:
+                    bs, bk = sc, k
+            if bk < 0 or bs < 0.22:
+                break
+            cand = sel + [bk]
+            A_m = np.column_stack([a_cols[s] for s in cand] + [np.ones(len(res))])
+            th, *_ = np.linalg.lstsq(A_m, y_old, rcond=None)
+            res = y_old - A_m @ th
+            sel = cand
+            if float(np.dot(res, res)) / y_var < 0.03:
+                break
+        if not sel or (float(np.dot(res, res)) / y_var) > 0.028:
+            return 0
+
+        A_fin = np.column_stack([a_cols[s] for s in sel] + [np.ones(len(y_old))])
+        th_f, *_ = np.linalg.lstsq(A_fin, y_old, rcond=None)
+        w_s, b_s = th_f[:-1], float(th_f[-1])
+        skill_refs = tuple(sel)
+        k_s = len(skill_refs)
+        bq_s = round(b_s * 64.0)
+        wq_s = [round(float(w_s[j]) * 64.0) for j in range(k_s)]
+        use_q_s = (1 <= k_s <= 3) and (-127 <= bq_s <= 127) and all(-127 <= qw <= 127 and qw != 0 for qw in wq_s)
+        body_s = _encode_x1_body_from_params(
+            in_dim=k_s,
+            out_bias=(bq_s / 64.0) if use_q_s else b_s,
+            lin_vec=[(j, (wq_s[j] / 64.0) if use_q_s else float(w_s[j])) for j in range(k_s) if abs(float(w_s[j])) > 1e-6],
+            units=[],
+            lin_int8=False,
+            relu_fp16=False,
+        )
+        new_rec_b = ((5 + 2 * k_s) if use_q_s else (6 + 3 * k_s)) if (
+            1 <= k_s <= 3
+            and all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in skill_refs)
+            and len(body_s) == 5 + 2 * k_s
+            and body_s[0] == 0x80 and body_s[1] == 0 and body_s[4] == ((1 << k_s) - 1)
+        ) else (12 + 2 * k_s + len(body_s))
+        if new_rec_b >= old_ent.record_bytes():
+            return 0
+
+        delta_allow = min(self._compute_downstream_margin(tid, max_total_eps), 0.14)
+        if delta_allow <= 1e-4:
+            return 0
+
+        sub_map: dict[int, dict] = {
+            tid: {
+                "uses_raw": old_ent.uses_raw, "ref_ids": old_ent.ref_ids, "body": old_ent.body,
+                "sound_output_bound": old_ent.sound_output_bound, "direct_cert_bound": old_ent.direct_cert_bound,
+                "accumulated_cert_bound": old_ent.accumulated_cert_bound,
+            }
+        }
+        for rk in skill_refs:
+            re_e = self._get_entry(rk)
+            assert re_e is not None
+            sub_map[rk] = {
+                "uses_raw": re_e.uses_raw, "ref_ids": re_e.ref_ids, "body": re_e.body,
+                "sound_output_bound": re_e.sound_output_bound, "direct_cert_bound": re_e.direct_cert_bound,
+                "accumulated_cert_bound": re_e.accumulated_cert_bound,
+            }
+        temp_k = 0x7FFD
+        sub_map[temp_k] = {"uses_raw": False, "ref_ids": skill_refs, "body": body_s}
+        eq_rep = indep_verify_refactoring_equivalence(
+            old_node_key=tid, new_node_key=temp_k, nodes_map=sub_map,
+            raw_dim=self.raw_dim, max_allowed_delta=delta_allow, relu_pool=self.relu_pool, max_bab_splits=48,
+        )
+        self.neg_checks += 1
+        if not eq_rep.neg_control_rejected:
+            self.neg_false_accepts += 1
+        if eq_rep.status != "ACCEPTED" or not eq_rep.neg_control_rejected:
+            self.reorg_rollbacks += 1
+            return 0
+
+        new_dir = fp16_ceil(old_ent.accumulated_cert_bound + eq_rep.sound_diff_bound)
+        ab_512 = math.ceil(max(0.0, new_dir) * 512.0) / 512.0
+        if ab_512 <= max_total_eps and ab_512 <= 255.0 / 512.0:
+            new_dir = ab_512
+        if new_dir > max_total_eps:
+            self.reorg_rollbacks += 1
+            return 0
+        sub_ch_b = [(-self._get_entry(rk).sound_output_bound, self._get_entry(rk).sound_output_bound) for rk in skill_refs]
+        _, _, out_max_s = indep_sound_x1_envelope(body_s, len(skill_refs), sub_ch_b, False, self.raw_dim, skill_refs, self.relu_pool)
+        new_out = fp16_ceil(out_max_s)
+
+        new_ent_inc = CPRNXNodeEntry(
+            node_id=tid, is_abs=False, uses_raw=False, ref_ids=skill_refs, depth=2,
+            body=body_s, sound_output_bound=new_out, direct_cert_bound=new_dir,
+            accumulated_cert_bound=new_dir, valid=True, refactor_count=old_ent.refactor_count + 1,
+        )
+        gain = old_ent.record_bytes() - new_ent_inc.record_bytes()
+        if gain <= 0:
+            return 0
+        self.library[tid] = new_ent_inc
+        self._raw_tids_active.discard(tid)
+        if self._lib_bytes_cached is not None:
+            self._lib_bytes_cached -= gain
+        for rk in skill_refs:
+            self._reverse_deps.setdefault(rk, set()).add(tid)
+        self.reorg_skills_refactored += 1
+        return gain
+
     def _pass_discover_latent_abstractions(
         self,
         max_total_eps: float,
@@ -1650,15 +1929,16 @@ class CPRNXEngine:
            autonomously partitions raw skills into coherent low-rank functional clusters purely from
            `P_i(X_probe)` and runs Varimax + DeepPoly/BaB + atomic memory-gated consolidation per cluster!
         """
+        min_raw_b = 48 if fast_adaptive else 24
         if restrict_raw_tids is not None:
             raw_tids = [
                 tid for tid in sorted(restrict_raw_tids)
-                if tid in self.library and self.library[tid].valid and self.library[tid].uses_raw and self.library[tid].record_bytes() >= 48
+                if tid in self.library and self.library[tid].valid and self.library[tid].uses_raw and self.library[tid].record_bytes() >= min_raw_b
             ]
         else:
             raw_tids = [
                 tid for tid, e in sorted(self.library.items())
-                if e.valid and e.uses_raw and e.record_bytes() >= 48
+                if e.valid and e.uses_raw and e.record_bytes() >= min_raw_b
             ]
         if len(raw_tids) < 3:
             return 0
@@ -1682,13 +1962,107 @@ class CPRNXEngine:
 
         cand_tids = [raw_tids[i] for i in valid_idx]
         U_col = Yc[:, valid_idx] / norms[valid_idx][None, :]  # (N_p, m) unit columns
-        C = np.abs(U_col.T @ U_col)
+        m_c = len(cand_tids)
+        G_mat = U_col.T @ U_col  # (m_c, m_c) signed Gram matrix
+        C = np.abs(G_mat)
         np.fill_diagonal(C, 0.0)
 
-        remaining = set(range(len(cand_tids)))
+        # Stage 1: Exact 2-Sparse Self-Expressive Subspace Clustering (SSC-OMP) + Recursive
+        # Fiedler Spectral Split (Elhamifar & Vidal, TPAMI 2013 — ZERO family IDs, < 1 ms!).
+        # Separates overlapping multi-family unions even when families share input coordinates!
+        W_ssc = np.zeros((m_c, m_c), dtype=np.float64)
+        for i in range(m_c):
+            cands_i = [int(x) for x in np.argsort(C[i])[::-1] if int(x) != i][:16]
+            best_r2, best_pair, best_c = -1.0, None, None
+            for a_idx in range(len(cands_i)):
+                j = cands_i[a_idx]
+                g_ij = float(G_mat[i, j])
+                for b_idx in range(a_idx + 1, len(cands_i)):
+                    k = cands_i[b_idx]
+                    g_jk = float(G_mat[j, k])
+                    det = 1.0 - g_jk * g_jk
+                    if det < 1e-3:
+                        continue
+                    g_ik = float(G_mat[i, k])
+                    c1 = (g_ij - g_jk * g_ik) / det
+                    c2 = (g_ik - g_jk * g_ij) / det
+                    r2 = c1 * g_ij + c2 * g_ik
+                    if r2 > best_r2:
+                        best_r2, best_pair, best_c = r2, (j, k), (c1, c2)
+            if best_r2 >= 0.94 and best_pair is not None and best_c is not None:
+                wt = max(0.0, best_r2 - 0.90) * 10.0
+                for nb, coef in zip(best_pair, best_c):
+                    if abs(coef) >= 0.08:
+                        w_edge = wt * min(2.0, abs(coef))
+                        W_ssc[i, nb] += w_edge
+                        W_ssc[nb, i] += w_edge
+
+        def _spectral_split_comp(comp: list[int]) -> list[list[int]]:
+            if len(comp) < 3:
+                return []
+            _, s_c, _ = np.linalg.svd(U_col[:, comp], full_matrices=False)
+            e2 = float((s_c[0] ** 2 + (s_c[1] ** 2 if len(s_c) > 1 else 0.0)) / (float(np.sum(s_c ** 2)) + 1e-12))
+            if e2 >= 0.980 or len(comp) < 6:
+                return [comp] if e2 >= 0.940 else []
+            W_sub = W_ssc[np.ix_(comp, comp)]
+            deg = np.sum(W_sub, axis=1)
+            inv_sq = 1.0 / np.sqrt(np.maximum(deg, 1e-9))
+            L_norm = np.eye(len(comp), dtype=np.float64) - (inv_sq[:, None] * W_sub * inv_sq[None, :])
+            _, vecs = np.linalg.eigh(L_norm)
+            fiedler = vecs[:, 1]
+            c1 = [comp[idx_k] for idx_k in range(len(comp)) if fiedler[idx_k] >= 0.0]
+            c2 = [comp[idx_k] for idx_k in range(len(comp)) if fiedler[idx_k] < 0.0]
+            if not c1 or not c2:
+                return [comp] if e2 >= 0.950 else []
+            return _spectral_split_comp(c1) + _spectral_split_comp(c2)
+
+        seen_ssc: set[int] = set()
+        ssc_clusters: list[list[int]] = []
+        for i in range(m_c):
+            if i in seen_ssc:
+                continue
+            comp_i: list[int] = []
+            q_i = [i]
+            seen_ssc.add(i)
+            while q_i:
+                u = q_i.pop()
+                comp_i.append(u)
+                for v in range(m_c):
+                    if v not in seen_ssc and W_ssc[u, v] > 0.0:
+                        seen_ssc.add(v)
+                        q_i.append(v)
+            ssc_clusters.extend(_spectral_split_comp(sorted(comp_i)))
+
+        # Absorb any isolated same-family member cleanly onto its exact 2D SVD cluster (proj_e >= 0.96)
+        assigned: set[int] = {x for cl in ssc_clusters for x in cl}
+        if ssc_clusters:
+            bases = [np.linalg.svd(U_col[:, cl], full_matrices=False)[0][:, : min(2, len(cl))] for cl in ssc_clusters]
+            for i in range(m_c):
+                if i in assigned:
+                    continue
+                best_ci, best_pe = -1, 0.96
+                for ci, Q2 in enumerate(bases):
+                    if len(ssc_clusters[ci]) >= 24:
+                        continue
+                    pe = float(np.sum((Q2.T @ U_col[:, i]) ** 2))
+                    if pe > best_pe:
+                        best_pe, best_ci = pe, ci
+                if best_ci >= 0:
+                    ssc_clusters[best_ci].append(i)
+                    assigned.add(i)
+
         total_saved = 0
         clusters_tried = 0
-        while len(remaining) >= 3 and clusters_tried < 12:
+        for cl in sorted(ssc_clusters, key=len, reverse=True):
+            clusters_tried += 1
+            sub_tids_c = [cand_tids[idx_c] for idx_c in cl if self.library[cand_tids[idx_c]].uses_raw]
+            if len(sub_tids_c) >= 3:
+                ev_cur = self._eval_all_valid_nodes(probe_x, target_keys=sub_tids_c)
+                total_saved += self._try_discover_subspace_on_subset(sub_tids_c, ev_cur, max_total_eps, probe_x=probe_x, fast_adaptive=fast_adaptive)
+
+        # Stage 2: Fallback Rank-3 Subspace Clustering for any remaining higher-rank families
+        remaining = set(range(m_c)) - assigned
+        while len(remaining) >= 4 and clusters_tried < 20:
             rem_list = sorted(remaining)
             best_seed, best_aff = -1, 0.0
             for i in rem_list:
@@ -1696,11 +2070,11 @@ class CPRNXEngine:
                 aff = sum(row[: min(2, len(row))])
                 if aff > best_aff:
                     best_aff, best_seed = aff, i
-            if best_seed < 0 or best_aff < 0.55:
+            if best_seed < 0 or best_aff < 0.45:
                 break
 
             nbrs = sorted((j for j in rem_list if j != best_seed), key=lambda j: C[best_seed, j], reverse=True)
-            cl = [best_seed] + [j for j in nbrs[:2] if C[best_seed, j] >= 0.22]
+            cl = [best_seed] + [j for j in nbrs[:2] if C[best_seed, j] >= 0.20]
             if len(cl) < 3:
                 remaining.discard(best_seed)
                 continue
@@ -1715,7 +2089,7 @@ class CPRNXEngine:
                     if j in cl:
                         continue
                     proj_e = float(np.sum((Q.T @ U_col[:, j]) ** 2))
-                    if proj_e >= 0.90:
+                    if proj_e >= 0.88:
                         cl.append(j)
                         changed = True
                         if len(cl) >= 24:
@@ -1725,9 +2099,16 @@ class CPRNXEngine:
                 remaining.discard(idx_c)
             clusters_tried += 1
             sub_tids_c = [cand_tids[idx_c] for idx_c in cl if self.library[cand_tids[idx_c]].uses_raw]
-            if len(sub_tids_c) >= 3:
+            if len(sub_tids_c) >= 4:
                 ev_cur = self._eval_all_valid_nodes(probe_x, target_keys=sub_tids_c)
                 total_saved += self._try_discover_subspace_on_subset(sub_tids_c, ev_cur, max_total_eps, probe_x=probe_x, fast_adaptive=fast_adaptive)
+
+        # Stage 3: Fast incremental sweep — project any remaining raw skills in `raw_tids` onto newly discovered abstractions!
+        if self.abstractions:
+            for tid_rem in raw_tids:
+                e_rem = self.library.get(tid_rem)
+                if e_rem is not None and e_rem.valid and e_rem.uses_raw and e_rem.record_bytes() >= min_raw_b:
+                    total_saved += self._try_refactor_raw_onto_existing_abstractions(tid_rem, max_total_eps)
 
         return total_saved
 
@@ -1835,7 +2216,7 @@ class CPRNXEngine:
                 if best_r2 >= 0.992:
                     break
 
-        if best_r2 < 0.975:
+        if best_r2 < (0.955 if max_units >= 6 else (0.940 if max_units >= 4 else 0.975)):
             return None, best_r2
 
         w_lin = best_th[: self.raw_dim]
@@ -1899,7 +2280,7 @@ class CPRNXEngine:
         max_r = min(self.max_refs, m_sub - 1)
         chosen_r = None
         for r in range(1, max_r + 1):
-            if cum_energy[r - 1] >= 0.965:
+            if cum_energy[r - 1] >= 0.955:
                 chosen_r = r
                 break
         if chosen_r is None:
@@ -1956,9 +2337,10 @@ class CPRNXEngine:
             yk = G_basis[:, k : k + 1].astype(np.float32)
 
             # Fast path 0: Closed-form Analytical Pooled-ReLU OMP (< 0.5 ms, ZERO Adam epochs!)
-            # Accept analytical body ONLY when it is compact (<= 56 B, <= 3 units) so compression is never diluted!
-            body_a, r2_ana = self._fit_analytical_abstraction_x1(yk, px, atoms_pool, H_pool, max_units=3)
-            if body_a is not None and len(body_a) > 56:
+            # In fast_adaptive online mode, keep strictly fast analytical (max 3 units) to preserve <= 1.20x speed!
+            # In offline global mode, require compact <= 42 B analytical body, else use compact Adam distillation.
+            body_a, r2_ana = self._fit_analytical_abstraction_x1(yk, px, atoms_pool, H_pool, max_units=(6 if fast_adaptive else 4))
+            if (not fast_adaptive) and body_a is not None and len(body_a) > 42:
                 body_a = None
             if body_a is None:
                 # Fallback: check linear, else compact Adam slot fit
@@ -1976,14 +2358,19 @@ class CPRNXEngine:
                     reg_a = ConsolidationRegConfig(
                         enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=2.5e-4
                     )
-                    ep_s = 110 if fast_adaptive else 280
-                    w2 = min(2, self.max_hidden)
-                    params_a = self._train_width_k_slot(slot, px, yk, w2, epochs=ep_s, lr=0.030, reg=reg_a)
-                    if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden >= 4:
-                        params_a = self._train_width_k_slot(slot, px, yk, min(4, self.max_hidden), epochs=ep_s + 40, lr=0.026, reg=reg_a)
-                    if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden > 4:
-                        params_a = self._train_width_k_slot(slot, px, yk, self.max_hidden, epochs=ep_s + 60, lr=0.024, reg=reg_a)
-                    slot.reinitialize()
+                    if fast_adaptive:
+                        # Single ultra-fast 50-epoch width-4 fit on 64 probe pts (< 1.5 ms)
+                        params_a = self._train_width_k_slot(slot, px[:64], yk[:64], min(4, self.max_hidden), epochs=50, lr=0.036, reg=reg_a)
+                        slot.reinitialize()
+                    else:
+                        ep_s = 280
+                        w2 = min(2, self.max_hidden)
+                        params_a = self._train_width_k_slot(slot, px, yk, w2, epochs=ep_s, lr=0.030, reg=reg_a)
+                        if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden >= 4:
+                            params_a = self._train_width_k_slot(slot, px, yk, min(4, self.max_hidden), epochs=ep_s + 40, lr=0.026, reg=reg_a)
+                        if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden > 4:
+                            params_a = self._train_width_k_slot(slot, px, yk, self.max_hidden, epochs=ep_s + 60, lr=0.024, reg=reg_a)
+                        slot.reinitialize()
 
                 body_a, _, neg_ok = compile_and_certify_slot_x1_adaptive(
                     *params_a, channel_bounds=ch_bounds_raw, eps_cert=0.008, uses_raw=True, raw_dim=self.raw_dim, ref_ids=()
@@ -2062,15 +2449,24 @@ class CPRNXEngine:
                 continue
 
             sub_ch_b = [ch_bounds_abs[k] for k in keep_a]
+            k_sr = len(skill_refs)
+            bq_sr = round(b_sub * 64.0)
+            wq_sr = [round(float(w_sub[j]) * 64.0) for j in range(k_sr)]
+            use_q_sr = (1 <= k_sr <= 3) and (-127 <= bq_sr <= 127) and all(-127 <= qw <= 127 and qw != 0 for qw in wq_sr)
             body_s = _encode_x1_body_from_params(
-                in_dim=len(keep_a),
-                out_bias=b_sub,
-                lin_vec=[(j, float(w_sub[j])) for j in range(len(keep_a))],
+                in_dim=k_sr,
+                out_bias=(bq_sr / 64.0) if use_q_sr else b_sub,
+                lin_vec=[(j, (wq_sr[j] / 64.0) if use_q_sr else float(w_sub[j])) for j in range(k_sr)],
                 units=[],
                 lin_int8=False,
                 relu_fp16=False,
             )
-            new_rec_b = 12 + 2 * len(skill_refs) + len(body_s)
+            new_rec_b = ((5 + 2 * k_sr) if use_q_sr else (6 + 3 * k_sr)) if (
+                1 <= k_sr <= 3
+                and all((r & ABS_ID_FLAG) and ((r & ~ABS_ID_FLAG) < 256) for r in skill_refs)
+                and len(body_s) == 5 + 2 * k_sr
+                and body_s[0] == 0x80 and body_s[1] == 0 and body_s[4] == ((1 << k_sr) - 1)
+            ) else (12 + 2 * k_sr + len(body_s))
             if new_rec_b >= old_ent.record_bytes():
                 continue
 
@@ -2088,7 +2484,7 @@ class CPRNXEngine:
                 raw_dim=self.raw_dim,
                 max_allowed_delta=delta_allow,
                 relu_pool=self.relu_pool,
-                max_bab_splits=(64 if fast_adaptive else 320),
+                max_bab_splits=(112 if fast_adaptive else 512),
             )
             self.neg_checks += 1
             if not eq_rep.neg_control_rejected:
@@ -2098,14 +2494,25 @@ class CPRNXEngine:
                 continue
 
             new_dir = fp16_ceil(old_ent.accumulated_cert_bound + eq_rep.sound_diff_bound)
+            ab_512 = math.ceil(max(0.0, new_dir) * 512.0) / 512.0
+            if ab_512 <= max_total_eps and ab_512 <= 255.0 / 512.0:
+                new_dir = ab_512
             _, _, out_max_s = indep_sound_x1_envelope(body_s, len(keep_a), sub_ch_b, False, self.raw_dim, skill_refs, self.relu_pool)
             new_out = fp16_ceil(out_max_s)
             if new_dir > max_total_eps:
                 self.reorg_rollbacks += 1
                 continue
 
+            cand_ent_s = CPRNXNodeEntry(
+                node_id=tid, is_abs=False, uses_raw=False, ref_ids=skill_refs, depth=2,
+                body=body_s, sound_output_bound=new_out, direct_cert_bound=new_dir,
+                accumulated_cert_bound=new_dir, valid=True,
+            )
+            actual_new_b = cand_ent_s.record_bytes()
+            if actual_new_b >= old_ent.record_bytes():
+                continue
             proposed_refactors.append((tid, skill_refs, body_s, new_out, new_dir, new_dir))
-            total_skill_savings += (old_ent.record_bytes() - new_rec_b)
+            total_skill_savings += (old_ent.record_bytes() - actual_new_b)
 
         # GLOBAL MEMORY GATE (Theorem X.1): Commit ONLY if strictly reduces total bytes!
         # Also filter out any candidate abstraction unused by accepted refactored skills!
@@ -2121,6 +2528,9 @@ class CPRNXEngine:
         backup_lib = dict(self.library)
         backup_abs = dict(self.abstractions)
         backup_next_abs = self._next_abs_id
+        # Propagation updates descendants in place, so a rollback must also restore their bounds
+        backup_bounds = [(d, d.sound_output_bound, d.accumulated_cert_bound)
+                         for p in proposed_refactors for k in self._get_descendants(p[0]) if (d := self._get_entry(k)) is not None]
 
         for ea in kept_abs_entries:
             self.abstractions[ea.node_id] = ea
@@ -2154,6 +2564,8 @@ class CPRNXEngine:
             self.library = backup_lib
             self.abstractions = backup_abs
             self._next_abs_id = backup_next_abs
+            for d, sb, ab in backup_bounds:
+                d.sound_output_bound, d.accumulated_cert_bound = sb, ab
             self._rebuild_reverse_deps()
             self.reorg_rollbacks += len(proposed_refactors)
             return 0
@@ -2379,22 +2791,44 @@ class CPRNXEngine:
 
         def _pack_entries(entries: list[CPRNXNodeEntry]) -> None:
             for e in entries:
-                rflags = (1 if e.valid else 0) | (2 if e.uses_raw else 0) | ((min(e.depth, 63) & 0x3F) << 2)
-                parts.append(
-                    struct.pack(
-                        "<HBBeeeH",
-                        e.node_id & 0xFFFF,
-                        rflags & 0xFF,
-                        len(e.ref_ids) & 0xFF,
-                        fp16_ceil(e.sound_output_bound),
-                        fp16_ceil(e.direct_cert_bound),
-                        fp16_ceil(e.accumulated_cert_bound),
-                        len(e.body) & 0xFFFF,
+                if e.is_compact_abs_linear():
+                    k = len(e.ref_ids)
+                    is_i8 = e.is_compact_abs_linear_i8()
+                    rflags = 0x80 | (0x40 if is_i8 else 0) | ((k & 0x03) << 2) | (1 if e.valid else 0)
+                    ab_u8 = int(round(e.accumulated_cert_bound * 512.0))
+                    parts.append(struct.pack("<HBB", e.node_id & 0xFFFF, rflags & 0xFF, ab_u8 & 0xFF))
+                    parts.append(bytes(int(r & ~ABS_ID_FLAG) & 0xFF for r in e.ref_ids))
+                    if is_i8:
+                        qb = int(round(float(struct.unpack_from("<e", e.body, 2)[0]) * 64.0))
+                        qws = [int(round(float(struct.unpack_from("<e", e.body, 5 + 2 * j)[0]) * 64.0)) for j in range(k)]
+                        parts.append(struct.pack(f"<b{k}b", qb, *qws))
+                    else:
+                        parts.append(e.body[2:4])
+                        parts.append(e.body[5 : 5 + 2 * k])
+                elif e.is_compact_ref_linear():
+                    k = len(e.ref_ids)
+                    qs = e._dyadic_i8()
+                    rflags = 0x80 | 0x20 | (0x40 if qs is not None else 0) | (k << 2) | (1 if e.valid else 0)
+                    parts.append(struct.pack("<HBB", e.node_id & 0xFFFF, rflags, int(e.direct_cert_bound * 512.0)))
+                    parts.append(struct.pack(f"<{k}H", *(int(r) & 0xFFFF for r in e.ref_ids)))
+                    parts.append(struct.pack(f"<{k + 1}b", *qs) if qs is not None else e.body[2:4] + e.body[5 : 5 + 2 * k])
+                else:
+                    rflags = (1 if e.valid else 0) | (2 if e.uses_raw else 0) | ((min(e.depth, 31) & 0x1F) << 2)
+                    parts.append(
+                        struct.pack(
+                            "<HBBeeeH",
+                            e.node_id & 0xFFFF,
+                            rflags & 0xFF,
+                            len(e.ref_ids) & 0xFF,
+                            fp16_ceil(e.sound_output_bound),
+                            fp16_ceil(e.direct_cert_bound),
+                            fp16_ceil(e.accumulated_cert_bound),
+                            len(e.body) & 0xFFFF,
+                        )
                     )
-                )
-                if e.ref_ids:
-                    parts.append(struct.pack(f"<{len(e.ref_ids)}H", *(int(r) & 0xFFFF for r in e.ref_ids)))
-                parts.append(e.body)
+                    if e.ref_ids:
+                        parts.append(struct.pack(f"<{len(e.ref_ids)}H", *(int(r) & 0xFFFF for r in e.ref_ids)))
+                    parts.append(e.body)
 
         _pack_entries(sorted(self.abstractions.values(), key=lambda x: x.node_id))
         _pack_entries(sorted(self.library.values(), key=lambda x: x.node_id))
@@ -2453,34 +2887,111 @@ class CPRNXEngine:
         rec_fmt = "<HBBeeeH"
         rec_sz = struct.calcsize(rec_fmt)
 
+        pending: dict[int, CPRNXNodeEntry] = {}  # compact ref-linear skills whose bounds derive from their refs
+
         def _load_entries(count: int, is_abs: bool) -> None:
             nonlocal off
             for _ in range(count):
-                nid, rflags, n_refs, sb, db, ab, blen = struct.unpack_from(rec_fmt, raw, off)
-                off += rec_sz
-                ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off)) if n_refs > 0 else ()
-                off += 2 * n_refs
-                body = raw[off : off + blen]
-                off += blen
-                ent = CPRNXNodeEntry(
-                    node_id=int(nid),
-                    is_abs=is_abs,
-                    uses_raw=bool(rflags & 0x02),
-                    ref_ids=ref_ids,
-                    depth=int(rflags >> 2),
-                    body=body,
-                    sound_output_bound=float(sb),
-                    direct_cert_bound=float(db),
-                    accumulated_cert_bound=float(ab),
-                    valid=bool(rflags & 0x01),
-                )
-                if is_abs:
-                    eng.abstractions[ent.node_id] = ent
-                else:
+                nid, rflags = struct.unpack_from("<HB", raw, off)
+                if (not is_abs) and (rflags & 0xA0) == 0xA0:
+                    k = (rflags >> 2) & 0x03
+                    db = raw[off + 3] / 512.0
+                    ref_ids = tuple(struct.unpack_from(f"<{k}H", raw, off + 4))
+                    off += 4 + 2 * k
+                    if rflags & 0x40:
+                        coef = struct.pack(f"<{k + 1}e", *(q / 64.0 for q in struct.unpack_from(f"<{k + 1}b", raw, off)))
+                        off += 1 + k
+                    else:
+                        coef = raw[off : off + 2 + 2 * k]
+                        off += 2 + 2 * k
+                    body = bytes([0x80, 0]) + coef[:2] + bytes([(1 << k) - 1]) + coef[2:]
+                    inf = float("inf")
+                    pending[int(nid)] = eng.library[int(nid)] = CPRNXNodeEntry(
+                        node_id=int(nid), is_abs=False, uses_raw=False, ref_ids=ref_ids, depth=0, body=body,
+                        sound_output_bound=inf, direct_cert_bound=db, accumulated_cert_bound=inf, valid=bool(rflags & 0x01),
+                    )
+                    continue
+                if (not is_abs) and (rflags & 0x80):
+                    k = (rflags >> 2) & 0x03
+                    is_i8 = bool(rflags & 0x40)
+                    ab_u8 = raw[off + 3]
+                    ab = float(ab_u8) / 512.0
+                    off += 4
+                    abs_bytes = raw[off : off + k]
+                    off += k
+                    ref_ids = tuple(ABS_ID_FLAG | int(b_id) for b_id in abs_bytes)
+                    if is_i8:
+                        qs = struct.unpack_from(f"<b{k}b", raw, off)
+                        off += 1 + k
+                        bias_b = struct.pack("<e", qs[0] / 64.0)
+                        w_b = struct.pack(f"<{k}e", *(q / 64.0 for q in qs[1:]))
+                    else:
+                        bias_b = raw[off : off + 2]
+                        off += 2
+                        w_b = raw[off : off + 2 * k]
+                        off += 2 * k
+                    body = bytes([0x80, 0]) + bias_b + bytes([(1 << k) - 1]) + w_b
+                    ch_b_c = [(-eng.abstractions[r & ~ABS_ID_FLAG].sound_output_bound, eng.abstractions[r & ~ABS_ID_FLAG].sound_output_bound) for r in ref_ids]
+                    _, _, out_m_c = indep_sound_x1_envelope(body, k, ch_b_c, False, eng.raw_dim, ref_ids, eng.relu_pool)
+                    ent = CPRNXNodeEntry(
+                        node_id=int(nid),
+                        is_abs=False,
+                        uses_raw=False,
+                        ref_ids=ref_ids,
+                        depth=2,
+                        body=body,
+                        sound_output_bound=fp16_ceil(out_m_c),
+                        direct_cert_bound=ab,
+                        accumulated_cert_bound=ab,
+                        valid=bool(rflags & 0x01),
+                    )
                     eng.library[ent.node_id] = ent
+                else:
+                    nid, rflags, n_refs, sb, db, ab, blen = struct.unpack_from(rec_fmt, raw, off)
+                    off += rec_sz
+                    ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off)) if n_refs > 0 else ()
+                    off += 2 * n_refs
+                    body = raw[off : off + blen]
+                    off += blen
+                    ent = CPRNXNodeEntry(
+                        node_id=int(nid),
+                        is_abs=is_abs,
+                        uses_raw=bool(rflags & 0x02),
+                        ref_ids=ref_ids,
+                        depth=int((rflags >> 2) & 0x1F),
+                        body=body,
+                        sound_output_bound=float(sb),
+                        direct_cert_bound=float(db),
+                        accumulated_cert_bound=float(ab),
+                        valid=bool(rflags & 0x01),
+                    )
+                    if is_abs:
+                        eng.abstractions[ent.node_id] = ent
+                    else:
+                        eng.library[ent.node_id] = ent
 
         _load_entries(n_abs, is_abs=True)
         _load_entries(n_skills, is_abs=False)
+
+        def _derive(ent: CPRNXNodeEntry) -> None:
+            for r in ent.ref_ids:
+                if r in pending:
+                    _derive(pending.pop(r))
+            refs = [eng._get_entry(r) for r in ent.ref_ids]
+            if any(r is None or r.sound_output_bound == float("inf") for r in refs):
+                raise ValueError(f"Missing or cyclic reference in skill {ent.node_id}")
+            rep = indep_verify_dag_composition(
+                body=ent.body, uses_raw=False, raw_dim=eng.raw_dim, ref_ids=ent.ref_ids, direct_bound=ent.direct_cert_bound,
+                upstream_ranges={r.key: r.sound_output_bound for r in refs},
+                upstream_errors={r.key: r.accumulated_cert_bound for r in refs},
+                max_total_eps=None, relu_pool=eng.relu_pool,
+            )
+            ent.sound_output_bound = rep.sound_output_bound
+            ent.accumulated_cert_bound = rep.accumulated_end_to_end_bound
+            ent.depth = 1 + max(r.depth for r in refs)
+
+        while pending:
+            _derive(pending.popitem()[1])
         eng._next_abs_id = max(eng.abstractions.keys(), default=-1) + 1
         eng._rebuild_reverse_deps()
 

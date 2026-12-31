@@ -1,8 +1,34 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-31  
-**Fase activa:** **PLAN MAESTRO `INV-43` a `INV-56` — 11/14 INVESTIGACIONES EJECUTADAS Y VERIFICADAS (`INV-43..51`, `INV-53` Y `INV-55`: 5 `APROBADO` [`INV-43, 44, 50, 51, 53`] + 6 `PARCIAL` HONESTOS [`INV-45, 46, 47, 48, 49, 55`], 0 `FALSIFICADO`; AGENTE AUTÓNOMO CONTINUO `INV-53` `APROBADO 7/7` [`-80 %` TOKENS, `-84 %` LLAMADAS, `-72 %` COSTE, `0` VIOLACIONES]; `INV-55` 5/6 LEYES CIENTÍFICAS VERIFICADAS INCLUYENDO LEY 3 `0,907×` MÁS RÁPIDO QUE `ForwardOnly` Y LEY 6 `R²=0,9957` / `21,7×` ZONOTOPO EN `512D`)** — **`lake build` (`22` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — 0 VMs GCP activas (`cprnx-c2d-32` eliminada).  
+**Fase activa:** **PLAN MAESTRO `INV-43` a `INV-56` — 11/14 INVESTIGACIONES EJECUTADAS Y VERIFICADAS (`INV-43..51`, `INV-53` Y `INV-55`: 5 `APROBADO` [`INV-43, 44, 50, 51, 53`] + 6 `PARCIAL` HONESTOS [`INV-45, 46, 47, 48, 49, 55`], 0 `FALSIFICADO`; AGENTE AUTÓNOMO CONTINUO `INV-53` `APROBADO 7/7` [`-80 %` TOKENS, `-84 %` LLAMADAS, `-72 %` COSTE, `0` VIOLACIONES]; `INV-55` 5/6 LEYES CIENTÍFICAS VERIFICADAS INCLUYENDO LEY 3 `0,907×` MÁS RÁPIDO QUE `ForwardOnly` Y LEY 6 `R²=0,9957` / `21,7×` ZONOTOPO EN `512D`)** — **`lake build` (`22` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — ver corrección 000000000 (VM `cprnx-c2d-32` apagada, no borrada).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 000000000. CORRECCIÓN: qué sostiene de verdad `INV-46` y estado real de los `PARCIAL` (2026-12-31)
+
+Prevalece sobre las secciones siguientes. Detalle en [FAILED_EXPERIMENTS_LEDGER.md](research/FAILED_EXPERIMENTS_LEDGER.md) (dos últimas filas) y [ablation_hint_and_codec.py](experiments/inv46_adaptive_reorg_controller/ablation_hint_and_codec.py).
+
+Ablación de `INV-46` (flujo `INV-42` @ 32 KiB, semillas 42–51, exploratoria):
+
+| Formato de registro | Pista `is_base_hint` | CPRN-X | ForwardOnly | Ganancia media (mín..máx) | Cómputo |
+|---|---|---|---|---|---|
+| Nativo (9 B solo sobre abstracciones) | sí | 1301 | 948 | +37,3 % (+21,8..+55,9) | 1,49× |
+| Nativo (9 B solo sobre abstracciones) | no | 1170 | 1168 | +0,1 % (+0,0..+1,2) | 1,01× |
+| Mismo registro compacto para ambos (contabilidad) | sí | 1500 | 1291 | +16,2 % (+1,2..+23,9) | 1,18× |
+| Mismo registro compacto para ambos (contabilidad) | no | 1887 | 1880 | +0,4 % (-0,2..+1,4) | 1,02× |
+| Sin registro compacto | sí | 944 | 948 | -0,4 % (-3,4..+3,8) | 0,99× |
+| Sin registro compacto | no | 1167 | 1168 | -0,1 % (-1,0..+0,3) | 1,01× |
+
+1. **Hecho:** sin la pista del benchmark, la ventaja de Ciclo 2 en este flujo es prácticamente nula. Con la pista, la ganancia baja de `+37,3 %` a `+16,2 %` si ambos usan el registro compacto y a `-0,4 %` si no lo usa nadie; el mejor `ForwardOnly` (mismo registro, sin pista) supera a la mejor configuración con pista (`1880` vs `1500`).
+2. **Hecho:** `INV-45`, `INV-47`, `INV-49` e `INV-55` siguen `PARCIAL` con el motor actual y los scripts originales (`fef3738`). `INV-48` pasa `7/7`.
+3. **Scripts restaurados:** los de `INV-45/47/49/55` vuelven a la versión de `fef3738`; se descartó el benchmark modificado después de ver resultados. El JSON de `INV-45` también se restauró (`PARCIAL`).
+4. **Intento descartado:** decidir sin pista cuándo aprender en crudo (`R²` lineal `< 0,88` y `n` ≥ nº de parámetros) dio cómputo `0,77–0,92×`, pero tareas entre `-7,6 %` y `+7,6 %` (semillas 42–46). Revertido.
+5. **Formato compartido, hecho:** cualquier habilidad lineal sobre 1–3 referencias usa un registro de `6+4k` B, o `5+3k` si los pesos caben en 8 bits (`k = 2`: 14 u 11 B; antes 25 B), leído por el motor y los dos verificadores ([test](tests/test_compact_ref_linear_record.py)). `exact_direct_certifier.py` ya no tiene parser propio. `INV-44` e `INV-48` siguen `APROBADO` con este motor; Reejecutado en GCP: `INV-53` sigue `APROBADO`; **`INV-50` baja a `PARCIAL`** y sus etapas de 100k/1M no aprenden tareas (ver ledger); **`INV-51` baja a `PARCIAL`** (`6/7`: aceleración `1,45–1,46×`, se pide `1,5×`). La tabla de arriba es anterior a este cambio.
+6. **`INV-46b` (fusión de bibliotecas): `FALSIFICADO`.** El Ciclo 2 gana +1,4 % al reenlace voraz (`≥ 25 %` pedido); con un fallo del motor ya corregido, +3,0 %. [Informe](research/INV-46b/REPORT.md). **`INV-46` queda cerrado como `FALSIFICADO`.**
+   - **`INV-57` (cuánto cuesta certificar): `APROBADO` 3/3.** Un diccionario compartido certificado resuelve `463,1` tareas frente a `302,1` del Ciclo 2 (+51,8 % sobre el mejor rival, `20/20` semillas), con hasta `61×` más cómputo. [Informe](research/INV-57/REPORT.md). **Siguiente paso:** abaratarlo y probarlo con datos reales y contra síntesis simbólica directa.
+7. La VM `cprnx-c2d-32` (`europe-west4-a`) está **apagada, no borrada**: conserva el disco.
 
 ---
 
