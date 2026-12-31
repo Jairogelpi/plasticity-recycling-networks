@@ -1,0 +1,118 @@
+{
+  "investigation": "INV-53_Continuously_Learning_Autonomous_Agents_10Seeds",
+  "preregistration_sha256": "4ab0d6f00e73acce583c9db82bc183f24086296dd666556fdbdfa47da2f3d004",
+  "elapsed_seconds": 6.67,
+  "n_seeds": 10,
+  "tasks_per_seed": 2400,
+  "summary_10seeds_ci95": {
+    "cprn_x_resolution_rate": 1.0,
+    "unverified_toollib_resolution_rate": 0.15,
+    "unverified_toollib_mean_silent_violations": 34.0,
+    "tokens_reduction_reusable_pct": {
+      "n_seeds": 10,
+      "mean": 79.949901,
+      "std": 1.267594,
+      "ci95_halfwidth": 0.906719,
+      "ci95_low": 79.043182,
+      "ci95_high": 80.85662,
+      "min_val": 78.095734,
+      "max_val": 81.583333
+    },
+    "model_calls_reduction_reusable_pct": {
+      "n_seeds": 10,
+      "mean": 83.842593,
+      "std": 1.329312,
+      "ci95_halfwidth": 0.950867,
+      "ci95_low": 82.891726,
+      "ci95_high": 84.793459,
+      "min_val": 81.898148,
+      "max_val": 85.555556
+    },
+    "total_cost_reduction_vs_conventional_pct": {
+      "n_seeds": 10,
+      "mean": 71.953472,
+      "std": 1.140838,
+      "ci95_halfwidth": 0.81605,
+      "ci95_low": 71.137422,
+      "ci95_high": 72.769522,
+      "min_val": 70.284722,
+      "max_val": 73.423611
+    },
+    "total_cost_reduction_vs_cache_rag_pct": {
+      "n_seeds": 10,
+      "mean": 63.477592,
+      "std": 1.485609,
+      "ci95_halfwidth": 1.062667,
+      "ci95_low": 62.414926,
+      "ci95_high": 64.540259,
+      "min_val": 61.304533,
+      "max_val": 65.392019
+    },
+    "mean_latency_reduction_pct": {
+      "n_seeds": 10,
+      "mean": 75.145476,
+      "std": 1.189942,
+      "ci95_halfwidth": 0.851174,
+      "ci95_low": 74.294302,
+      "ci95_high": 75.99665,
+      "min_val": 73.416667,
+      "max_val": 76.680952
+    },
+    "cross_env_transfer_r2_gain": {
+      "n_seeds": 10,
+      "mean": 0.308704,
+      "std": 0.068873,
+      "ci95_halfwidth": 0.049266,
+      "ci95_low": 0.259439,
+      "ci95_high": 0.35797,
+      "min_val": 0.181957,
+      "max_val": 0.407208
+    },
+    "cprn_x_mean_disk_bytes": 3212.5,
+    "forward_only_mean_disk_bytes": 3378.7,
+    "cprn_x_vs_forward_only_disk_savings_pct": 4.92,
+    "cprn_x_mean_abstractions": 3.9,
+    "cprn_x_mean_usd_2400tasks": 2.8271,
+    "conventional_usd_2400tasks": 10.08,
+    "cache_rag_usd_2400tasks": 7.7407,
+    "cprn_x_mean_latency_ms": 104.39,
+    "sample_cost_curve_seed0": [
+      [
+        400,
+        0.7789
+      ],
+      [
+        800,
+        1.1453
+      ],
+      [
+        1200,
+        1.8401
+      ],
+      [
+        1600,
+        2.0703
+      ],
+      [
+        2000,
+        2.7851
+      ],
+      [
+        2400,
+        2.9953
+      ]
+    ]
+  },
+  "total_certified_violations": 0,
+  "all_10seeds_exact_Q_zero_fa_wipe0": true,
+  "criteria_checks": {
+    "resolution_rate_ge_conventional": true,
+    "tokens_reduction_reusable_ge_50pct": true,
+    "model_calls_reduction_reusable_ge_50pct": true,
+    "total_operational_cost_reduction_ge_30pct": true,
+    "mean_latency_reduction_ge_30pct": true,
+    "positive_cross_env_transfer": true,
+    "zero_certified_skill_degradation_and_exact_Q": true
+  },
+  "verdict": "APROBADO"
+}

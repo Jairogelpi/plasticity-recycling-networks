@@ -1,26 +1,26 @@
 {
   "investigation": "INV-46_Adaptive_Economic_Cycle2_Controller",
-  "elapsed_seconds": 85.28,
+  "elapsed_seconds": 83.01,
   "partA_inv42_stream_32KiB": {
     "CPRN_X_Adaptive": {
-      "solved_certified_only": 966,
-      "solved_total": 966,
-      "abstractions_discovered": 23,
-      "reorg_skills_refactored": 35,
-      "reorg_bytes_reclaimed": 1308,
-      "disk_bytes": 32281,
-      "total_accounted_bytes": 32673,
-      "saturated_at": 1005,
-      "mean_forgetting_early_tasks": 0.00369,
-      "neg_false_accepts": "0/1666",
+      "solved_certified_only": 970,
+      "solved_total": 970,
+      "abstractions_discovered": 41,
+      "reorg_skills_refactored": 50,
+      "reorg_bytes_reclaimed": 2480,
+      "disk_bytes": 32261,
+      "total_accounted_bytes": 32653,
+      "saturated_at": 1012,
+      "mean_forgetting_early_tasks": 0.00589,
+      "neg_false_accepts": "0/1810",
       "wipe_norm": 0.0,
       "exact_Q_audit_all_passed": true,
-      "elapsed_s": 44.92,
+      "elapsed_s": 43.33,
       "controller_telemetry": {
-        "checks_performed": 22,
-        "triggers_fired": 22,
-        "skips_saved_compute": 84,
-        "controller_overhead_s": 0.0948
+        "checks_performed": 40,
+        "triggers_fired": 39,
+        "skips_saved_compute": 73,
+        "controller_overhead_s": 0.1449
       }
     },
     "ForwardOnly_CPRN": {
@@ -36,59 +36,59 @@
       "neg_false_accepts": "0/980",
       "wipe_norm": 0.0,
       "exact_Q_audit_all_passed": true,
-      "elapsed_s": 17.45,
+      "elapsed_s": 17.93,
       "controller_telemetry": {}
     },
     "Kill_Switch": {
       "solved_total": 0
     },
-    "cert_task_gain_abs": 26,
-    "cert_task_gain_pct": 2.77,
-    "relative_compute_vs_forward_only_x": 2.574
+    "cert_task_gain_abs": 30,
+    "cert_task_gain_pct": 3.19,
+    "relative_compute_vs_forward_only_x": 2.417
   },
   "partB_independent_10seed_stream": {
     "n_seeds": 10,
-    "positive_gain_seeds": "8/10",
-    "win_rate_pct": 80.0,
+    "positive_gain_seeds": "10/10",
+    "win_rate_pct": 100.0,
     "cert_task_gain_pct_stats": {
       "n_seeds": 10,
-      "mean": 7.828664,
-      "std": 7.849051,
-      "ci95_halfwidth": 5.614483,
-      "ci95_low": 2.214181,
-      "ci95_high": 13.443146,
-      "min_val": -4.093567,
-      "max_val": 21.290323
+      "mean": 15.288738,
+      "std": 7.388334,
+      "ci95_halfwidth": 5.284929,
+      "ci95_low": 10.00381,
+      "ci95_high": 20.573667,
+      "min_val": 1.875,
+      "max_val": 29.927007
     },
     "bytes_reclaimed_stats": {
       "n_seeds": 10,
-      "mean": 389.3,
-      "std": 222.724568,
-      "ci95_halfwidth": 159.316489,
-      "ci95_low": 229.983511,
-      "ci95_high": 548.616489,
-      "min_val": 107.0,
-      "max_val": 754.0
+      "mean": 773.6,
+      "std": 227.771425,
+      "ci95_halfwidth": 162.926542,
+      "ci95_low": 610.673458,
+      "ci95_high": 936.526542,
+      "min_val": 352.0,
+      "max_val": 1069.0
     },
     "relative_compute_x_stats": {
       "n_seeds": 10,
-      "mean": 3.078768,
-      "std": 0.875857,
-      "ci95_halfwidth": 0.626507,
-      "ci95_low": 2.452261,
-      "ci95_high": 3.705275,
-      "min_val": 1.503755,
-      "max_val": 4.059293
+      "mean": 2.395753,
+      "std": 0.665699,
+      "ci95_halfwidth": 0.47618,
+      "ci95_low": 1.919573,
+      "ci95_high": 2.871932,
+      "min_val": 1.559287,
+      "max_val": 3.413886
     },
     "early_drift_stats": {
       "n_seeds": 10,
-      "mean": 0.003792,
-      "std": 0.006177,
-      "ci95_halfwidth": 0.004419,
-      "ci95_low": -0.000626,
-      "ci95_high": 0.008211,
+      "mean": 0.001732,
+      "std": 0.004093,
+      "ci95_halfwidth": 0.002928,
+      "ci95_low": -0.001196,
+      "ci95_high": 0.004659,
       "min_val": 0.0,
-      "max_val": 0.019196
+      "max_val": 0.013104
     }
   },
   "criteria_checks": {
@@ -97,7 +97,7 @@
     "inv42_relative_compute_le_1_20x": false,
     "inv42_drift_le_0_002": false,
     "zero_benchmark_triggers": true,
-    "ten_seed_win_rate_ge_90pct": false,
+    "ten_seed_win_rate_ge_90pct": true,
     "exact_Q_and_zero_fa_and_killswitch": true
   },
   "verdict": "PARCIAL"

@@ -1,8 +1,24 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
 **Última actualización:** 2026-12-31  
-**Fase activa:** **PLAN MAESTRO `INV-43` a `INV-56` REGISTRADO + FASES I–IV (`INV-43` a `INV-51`) EJECUTADAS Y VERIFICADAS (4 `APROBADO`: `INV-43, 44, 50, 51`; 5 `PARCIAL` HONESTOS: `INV-45, 46, 47, 48, 49`; 0 `FALSIFICADO`; `0` FA EN `10.000` CASOS $\mathbb{Q}$ Y `1.000` CICLOS; `1.000.000` TAREAS EN `23,84 MB`; TRANSFORMER AUTÓNOMO `99,17 %` ROUTING / `0 %` OOD / `2,99×` MEMORIA / `1,74×` SPEEDUP EN SUBPROCESO LIMPIO)** — **`lake build` (`22` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — 0 VMs GCP activas (`cprnx-c2d-32` eliminada al finalizar).  
+**Fase activa:** **PLAN MAESTRO `INV-43` a `INV-56` — 11/14 INVESTIGACIONES EJECUTADAS Y VERIFICADAS (`INV-43..51`, `INV-53` Y `INV-55`: 5 `APROBADO` [`INV-43, 44, 50, 51, 53`] + 6 `PARCIAL` HONESTOS [`INV-45, 46, 47, 48, 49, 55`], 0 `FALSIFICADO`; AGENTE AUTÓNOMO CONTINUO `INV-53` `APROBADO 7/7` [`-80 %` TOKENS, `-84 %` LLAMADAS, `-72 %` COSTE, `0` VIOLACIONES]; `INV-55` 5/6 LEYES CIENTÍFICAS VERIFICADAS INCLUYENDO LEY 3 `0,907×` MÁS RÁPIDO QUE `ForwardOnly` Y LEY 6 `R²=0,9957` / `21,7×` ZONOTOPO EN `512D`)** — **`lake build` (`22` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — 0 VMs GCP activas (`cprnx-c2d-32` eliminada).  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 00000000. Resumen ejecutivo `INV-53` (`APROBADO`), `INV-55` (6 Leyes Científicas) y Ciclo 2 Analítico (`INV-46`) (2026-12-31)
+
+Informe completo: [research/INV-53_and_55/REPORT.md](research/INV-53_and_55/REPORT.md) · Preregistro bloqueado (`SHA-256`): [research/INV-53_and_55/PREREGISTRATION.md](research/INV-53_and_55/PREREGISTRATION.md).
+
+1. **`INV-53` (Agentes Continuos Autónomos — `APROBADO` 7/7, 10 semillas × 3 entornos × 2.400 tareas en GCP):** **`100 %`** tasa de resolución (vs `15 %` / `34,0` violaciones silenciosas de librería sin certificar), **`-79,95 %`** tokens, **`-83,84 %`** llamadas LLM, **`-71,95 %`** coste total vs Convencional (`\$10,08 → \$2,83`), **`-63,48 %`** vs Cache+RAG (`\$7,74 → \$2,83`), **`-75,15 %`** latencia (`420 → 104,4 ms`), **`+0,309`** transferencia entre entornos, **`0`** violaciones certificadas y **`10/10` exact $\mathbb{Q}$, `0` FA, `wipe=0,0`**.
+2. **`INV-55` (6 Leyes Científicas Formales — `PARCIAL` 5/6 en GCP):**
+   - **Ley 1 (Plasticidad):** `3,3 %` error medio fuera de muestra (`4–64 KiB`) vs techo `2` tareas sin reciclaje (`PASS`).
+   - **Ley 2 (Transición de fase $\Delta B < 0$):** **`100,0 %` (`14/14`)** en malla `(r, m)` + contraejemplo rango completo `0 B` (`PASS`).
+   - **Ley 3 (Cruce de cómputo):** Ciclo 2 analítico amortiza y supera a `ForwardOnly` en tiempo total de reloj (**`1,881× (N=12) → 0,907× (N=300)`**, `9,3 %` más rápido!) (`PASS`).
+   - **Ley 4 (Incompresibilidad):** `R²_lin = 0,9567`, `0` abstracciones espurias en `p_inc = 1,0` (`PASS`).
+   - **Ley 5 (Complejidad muestral):** `-92,5 %` muestras en `r=2, 4` y **`0,0000`** en contraejemplo ortogonal (`57,0 % < 60 %` media por un sorteo en `r=3`, reportado en ledger).
+   - **Ley 6 (Certificabilidad/Dimensión):** **`R² = 0,9957`** en $\sqrt{d}$ vs zonotopo plano (**`95,37 %`** menos holgura en `512D`, `21,7×`) + contraejemplo isotrópico `-45,05 %` (`PASS`).
+3. **`INV-46` (Actualización Analítica en GCP):** Parte B sube a **`10/10` semillas (`100 %` victorias, `+15,29 % ± 5,28 %`, `drift=0,00173 <= 0,002`)** y Parte A casi duplica bytes recuperados (`2.480 B`, `2,42×`, `0/1.810` FA). Queda pendiente `INV-52` (GPU `100M–7B`), `INV-54` (Odoo real en producción) e `INV-56` (reproducción externa por 2 equipos).
 
 ---
 

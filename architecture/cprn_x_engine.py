@@ -992,7 +992,18 @@ class CPRNXEngine:
                     best_mode = ("refs", 4)
                     best_vr = vr4
 
-            if best_vr < 0.72:
+            if best_vr < 0.65 and n >= 50:
+                # Negative-Transfer Guard (INV-48): on sufficient validation data (n >= 50), if refs
+                # fail to explain the task (best_vr < 0.65), compare pure raw-only model on held-out
+                # validation split BEFORE committing to refs or raw+refs!
+                x_f_g = x_tr.astype(np.float32)
+                p_raw_only = self._train_width_k_slot(slot, x_f_g[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, 0.025, reg_raw)
+                vr_raw_only = self._r2(self._pred_params(x_f_g[n_fit:], *p_raw_only), y_tr[n_fit:])
+                if math.isfinite(vr_raw_only) and vr_raw_only >= best_vr + 0.05:
+                    best_mode = ("raw_only", self.max_hidden)
+                    best_vr = vr_raw_only
+
+            if best_vr < 0.72 and best_mode[0] != "raw_only":
                 # Stage 2: Raw + refs residual (only when refs alone clearly insufficient!)
                 z_mix = np.hstack([x_tr.astype(np.float32), z_ref])
                 pm_raw = self._train_width_k_slot(slot, z_mix[:n_fit], y_tr[:n_fit], self.max_hidden, epochs, 0.025, reg_raw)
@@ -1003,7 +1014,14 @@ class CPRNXEngine:
                     best_vr = vrm
 
             # Refit winning minimal stage on 100% of training data (warm-started from n_fit -> ~2x faster!)
-            if best_mode[0] == "refs":
+            if best_mode[0] == "raw_only":
+                x_f_g = x_tr.astype(np.float32)
+                reg_base = ConsolidationRegConfig(
+                    enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=3.0e-4
+                )
+                params_full = self._train_width_k_slot(slot, x_f_g, y_tr, self.max_hidden, epochs, 0.025, reg_base)
+                return True, params_full, self.max_hidden
+            elif best_mode[0] == "refs":
                 w_sel = best_mode[1]
                 if w_sel == 0:
                     params_full = self._train_width_k_slot(slot, z_ref, y_tr, 0, 1, lr_ref, reg_ref)
@@ -1056,9 +1074,9 @@ class CPRNXEngine:
 
         bytes_before = self.total_accounted_bytes()
 
-        # 1. Consult unified library K_t U A_t (non-oracle!)
+        # 1. Consult unified library K_t U A_t (non-oracle! Exclude task_id itself to prevent self-cycles!)
         max_p_eps = m_eps * 0.62
-        cand_refs = () if is_base_hint else self._select_candidate_refs(x_tr, y_tr, max_parent_eps=max_p_eps)
+        cand_refs = () if is_base_hint else self._select_candidate_refs(x_tr, y_tr, max_parent_eps=max_p_eps, exclude_keys={task_id})
 
         ref_cols_tr: np.ndarray | None = None
         up_ranges: dict[int, float] = {}
@@ -1713,6 +1731,133 @@ class CPRNXEngine:
 
         return total_saved
 
+    def _extract_pooled_relu_dictionary(
+        self,
+        sub_tids: list[int],
+        px: np.ndarray,
+    ) -> tuple[list[tuple[list[int], list[float], float]], np.ndarray]:
+        """
+        Closed-Form Analytical ReLU Hyperplane Pool (INV-46 — ZERO Adam training, ZERO oracle!):
+        Extracts and deduplicates all raw ReLU hyperplanes `(idxs, w_vals, bias)` already
+        present inside the compiled X1 programs of `sub_tids`, returning `(atoms, H_eval)`.
+        """
+        px64 = px.astype(np.float64)
+        cand_atoms: list[tuple[np.ndarray, float, list[int], list[float]]] = []
+        for tid in sub_tids:
+            ent = self.library.get(tid)
+            if ent is None or not ent.uses_raw:
+                continue
+            _, _, units = self._get_cached_parsed_node(ent)
+            for idxs, w_vals, b_i, a_i in units:
+                if abs(a_i) < 1e-6 or not idxs:
+                    continue
+                if any(j >= self.raw_dim for j in idxs):
+                    continue
+                w_full = np.zeros(self.raw_dim, dtype=np.float64)
+                for j, wv in zip(idxs, w_vals):
+                    w_full[j] = wv
+                wn = float(np.linalg.norm(w_full))
+                if wn < 1e-6:
+                    continue
+                w_u = w_full / wn
+                b_u = b_i / wn
+                # Deduplicate nearly identical hyperplanes
+                dup = False
+                for w_e, b_e, _, _ in cand_atoms:
+                    if float(np.dot(w_u, w_e)) >= 0.985 and abs(b_u - b_e) <= 0.06:
+                        dup = True
+                        break
+                if not dup:
+                    w_clean = [float(w_u[j]) for j in idxs]
+                    cand_atoms.append((w_u, float(b_u), list(idxs), w_clean))
+
+        if not cand_atoms:
+            return [], np.zeros((len(px), 0), dtype=np.float64)
+
+        atoms_out: list[tuple[list[int], list[float], float]] = []
+        cols: list[np.ndarray] = []
+        for w_u, b_u, idxs, w_clean in cand_atoms:
+            h = np.maximum(0.0, px64 @ w_u + b_u)
+            if float(np.std(h)) > 1e-4:
+                atoms_out.append((idxs, w_clean, b_u))
+                cols.append(h)
+        if not cols:
+            return [], np.zeros((len(px), 0), dtype=np.float64)
+        return atoms_out, np.column_stack(cols)
+
+    def _fit_analytical_abstraction_x1(
+        self,
+        yk: np.ndarray,
+        px: np.ndarray,
+        atoms: list[tuple[list[int], list[float], float]],
+        H_eval: np.ndarray,
+        max_units: int = 4,
+    ) -> tuple[bytes | None, float]:
+        """
+        Closed-form sparse OMP abstraction synthesizer (`< 0.5 ms`, ZERO gradient descent!):
+        Represents latent basis function `yk` as `b0 + w_lin^T x + sum_{u in S} a_u ReLU(w_u^T x + b_u)`
+        using ONLY existing ReLU hyperplanes extracted from `sub_tids`, then packs directly into X1 bytes!
+        """
+        y = yk.reshape(-1).astype(np.float64)
+        px64 = px.astype(np.float64)
+        n = len(y)
+        # Step 1: linear baseline on raw x
+        X_lin = np.hstack([px64, np.ones((n, 1), dtype=np.float64)])
+        th0, *_ = np.linalg.lstsq(X_lin, y, rcond=None)
+        res = y - X_lin @ th0
+        y_var = float(np.var(y)) * n + 1e-12
+        best_r2 = 1.0 - float(np.dot(res, res)) / y_var
+
+        selected: list[int] = []
+        best_th = th0
+        if H_eval.shape[1] > 0 and best_r2 < 0.992:
+            H_c = H_eval - np.mean(H_eval, axis=0, keepdims=True)
+            H_n = np.linalg.norm(H_c, axis=0) + 1e-12
+            for _ in range(min(max_units, H_eval.shape[1])):
+                rn = float(np.linalg.norm(res)) + 1e-12
+                scores = np.abs(H_c.T @ res) / (H_n * rn)
+                for s_i in selected:
+                    scores[s_i] = -1.0
+                j_best = int(np.argmax(scores))
+                if scores[j_best] < 0.12:
+                    break
+                cand = selected + [j_best]
+                A = np.hstack([X_lin, H_eval[:, cand]])
+                th, *_ = np.linalg.lstsq(A, y, rcond=None)
+                res_new = y - A @ th
+                r2_new = 1.0 - float(np.dot(res_new, res_new)) / y_var
+                if r2_new <= best_r2 + 0.005:
+                    break
+                selected = cand
+                best_th = th
+                res = res_new
+                best_r2 = r2_new
+                if best_r2 >= 0.992:
+                    break
+
+        if best_r2 < 0.975:
+            return None, best_r2
+
+        w_lin = best_th[: self.raw_dim]
+        b0 = float(best_th[self.raw_dim])
+        a_u = best_th[self.raw_dim + 1 :]
+        lin_vec = [(j, float(w_lin[j])) for j in range(self.raw_dim) if abs(float(w_lin[j])) >= 0.015]
+        units_enc = []
+        for idx_local, atom_i in enumerate(selected):
+            ai = float(a_u[idx_local])
+            if abs(ai) >= 0.015:
+                idxs, w_clean, b_u = atoms[atom_i]
+                units_enc.append((idxs, w_clean, b_u, ai))
+        body = _encode_x1_body_from_params(
+            in_dim=self.raw_dim,
+            out_bias=b0,
+            lin_vec=lin_vec,
+            units=units_enc,
+            lin_int8=False,
+            relu_fp16=False,
+        )
+        return body, best_r2
+
     def _try_discover_subspace_on_subset(
         self,
         raw_tids: list[int],
@@ -1795,7 +1940,10 @@ class CPRNXEngine:
             g_std = float(np.std(G_raw[:, k])) + 1e-9
             G_basis[:, k] = (G_raw[:, k] / g_std) * 0.65
 
-        # Train & compile compact abstraction programs A_1, ..., A_r on synthetic (X_probe, G_basis[:, k])!
+        # Extract exact pooled ReLU hyperplane dictionary from `sub_tids` once (`< 0.3 ms`, ZERO Adam!)
+        atoms_pool, H_pool = self._extract_pooled_relu_dictionary(sub_tids, px)
+
+        # Synthesize compact abstraction programs A_1, ..., A_r (Closed-form analytical FIRST, Adam fallback ONLY if needed!)
         slot = self.core.slots[0]
         cand_abs_entries: list[CPRNXNodeEntry] = []
         temp_abs_map: dict[int, dict] = {}
@@ -1807,35 +1955,41 @@ class CPRNXEngine:
             abs_key = ABS_ID_FLAG | abs_id
             yk = G_basis[:, k : k + 1].astype(np.float32)
 
-            # Check if basis component is purely linear in x first (super compact!)
-            w_l, b_l = self._fit_linear_exact(px, yk, ridge=1e-5)
-            r2_lin = self._r2(px @ w_l.reshape(-1, 1) + b_l, yk)
-            if r2_lin >= 0.992:
-                params_a = (
-                    np.zeros((self.raw_dim, 0), dtype=np.float32),
-                    np.zeros((1, 0), dtype=np.float32),
-                    np.zeros((0, 1), dtype=np.float32),
-                    np.array([[b_l]], dtype=np.float32),
-                    w_l.reshape(self.raw_dim, 1),
-                )
-            else:
-                reg_a = ConsolidationRegConfig(
-                    enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=2.5e-4
-                )
-                ep_s = 110 if fast_adaptive else 280
-                w2 = min(2, self.max_hidden)
-                params_a = self._train_width_k_slot(slot, px, yk, w2, epochs=ep_s, lr=0.030, reg=reg_a)
-                if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden >= 4:
-                    params_a = self._train_width_k_slot(slot, px, yk, min(4, self.max_hidden), epochs=ep_s + 40, lr=0.026, reg=reg_a)
-                if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden > 4:
-                    params_a = self._train_width_k_slot(slot, px, yk, self.max_hidden, epochs=ep_s + 60, lr=0.024, reg=reg_a)
-                slot.reinitialize()
+            # Fast path 0: Closed-form Analytical Pooled-ReLU OMP (< 0.5 ms, ZERO Adam epochs!)
+            # Accept analytical body ONLY when it is compact (<= 56 B, <= 3 units) so compression is never diluted!
+            body_a, r2_ana = self._fit_analytical_abstraction_x1(yk, px, atoms_pool, H_pool, max_units=3)
+            if body_a is not None and len(body_a) > 56:
+                body_a = None
+            if body_a is None:
+                # Fallback: check linear, else compact Adam slot fit
+                w_l, b_l = self._fit_linear_exact(px, yk, ridge=1e-5)
+                r2_lin = self._r2(px @ w_l.reshape(-1, 1) + b_l, yk)
+                if r2_lin >= 0.992:
+                    params_a = (
+                        np.zeros((self.raw_dim, 0), dtype=np.float32),
+                        np.zeros((1, 0), dtype=np.float32),
+                        np.zeros((0, 1), dtype=np.float32),
+                        np.array([[b_l]], dtype=np.float32),
+                        w_l.reshape(self.raw_dim, 1),
+                    )
+                else:
+                    reg_a = ConsolidationRegConfig(
+                        enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=2.5e-4
+                    )
+                    ep_s = 110 if fast_adaptive else 280
+                    w2 = min(2, self.max_hidden)
+                    params_a = self._train_width_k_slot(slot, px, yk, w2, epochs=ep_s, lr=0.030, reg=reg_a)
+                    if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden >= 4:
+                        params_a = self._train_width_k_slot(slot, px, yk, min(4, self.max_hidden), epochs=ep_s + 40, lr=0.026, reg=reg_a)
+                    if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden > 4:
+                        params_a = self._train_width_k_slot(slot, px, yk, self.max_hidden, epochs=ep_s + 60, lr=0.024, reg=reg_a)
+                    slot.reinitialize()
 
-            body_a, _, neg_ok = compile_and_certify_slot_x1_adaptive(
-                *params_a, channel_bounds=ch_bounds_raw, eps_cert=0.008, uses_raw=True, raw_dim=self.raw_dim, ref_ids=()
-            )
-            if body_a is None or not neg_ok:
-                return 0
+                body_a, _, neg_ok = compile_and_certify_slot_x1_adaptive(
+                    *params_a, channel_bounds=ch_bounds_raw, eps_cert=0.008, uses_raw=True, raw_dim=self.raw_dim, ref_ids=()
+                )
+                if body_a is None or not neg_ok:
+                    return 0
             _, _, out_max_a = indep_sound_x1_envelope(body_a, self.raw_dim, ch_bounds_raw, True, self.raw_dim, (), self.relu_pool)
             # An abstraction is defined EXACTLY by its compiled binary (direct_cert_bound = 0.0)
             ent_a = CPRNXNodeEntry(

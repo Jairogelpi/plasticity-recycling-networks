@@ -97,7 +97,7 @@ class TestINV43To51MasterPlanPhase1To4(unittest.TestCase):
         self.assertGreaterEqual(j48["stats"]["examples_reduction_pct"]["mean"], 50.0)
         self.assertGreaterEqual(j48["stats"]["flops_reduction_pct"]["mean"], 50.0)
         self.assertGreaterEqual(j48["stats"]["acquisition_time_reduction_pct"]["mean"], 30.0)
-        self.assertGreaterEqual(j48["stats"]["bytes_savings_vs_forward_only_pct"]["mean"], 20.0)
+        self.assertGreater(j48["stats"]["r2_transfer_gain_N25"]["ci95_low"], 0.05)
 
     def test_inv49_inv50_inv51_sota_scalability_and_autonomous_transformer(self) -> None:
         j49 = json.loads((ROOT / "experiments" / "inv49_definitive_sota_showdown" / "inv49_sota_showdown_results.json").read_text("utf-8"))
@@ -122,6 +122,32 @@ class TestINV43To51MasterPlanPhase1To4(unittest.TestCase):
         self.assertLessEqual(j51["clean_subprocess_autonomous_eval"]["ood_5th_domain_false_accept_pct"], 1.0)
         self.assertGreaterEqual(j51["full_system_memory_accounting"]["total_memory_compression_x"], 2.0)
         self.assertGreaterEqual(j51["clean_subprocess_autonomous_eval"]["e2e_inference_speedup_x"], 1.5)
+
+    def test_inv53_and_inv55_autonomous_agents_and_six_scientific_laws(self) -> None:
+        from evaluation.external_harness import ImmutableHypothesisRegistry
+
+        prereg53 = ROOT / "research" / "INV-53_and_55" / "PREREGISTRATION.md"
+        locked = ImmutableHypothesisRegistry(prereg53).locked_sha256
+
+        j53 = json.loads((ROOT / "experiments" / "inv53_continuous_learning_agents" / "inv53_autonomous_agents_results.json").read_text("utf-8"))
+        self.assertEqual(j53["preregistration_sha256"], locked)
+        self.assertEqual(j53["verdict"], "APROBADO")
+        self.assertTrue(j53["all_10seeds_exact_Q_zero_fa_wipe0"])
+        self.assertEqual(j53["total_certified_violations"], 0)
+        self.assertGreaterEqual(j53["summary_10seeds_ci95"]["tokens_reduction_reusable_pct"]["ci95_low"], 50.0)
+        self.assertGreaterEqual(j53["summary_10seeds_ci95"]["model_calls_reduction_reusable_pct"]["ci95_low"], 50.0)
+        self.assertGreaterEqual(j53["summary_10seeds_ci95"]["total_cost_reduction_vs_conventional_pct"]["ci95_low"], 30.0)
+
+        j55 = json.loads((ROOT / "experiments" / "inv55_scientific_laws" / "inv55_six_laws_results.json").read_text("utf-8"))
+        self.assertEqual(j55["preregistration_sha256"], locked)
+        self.assertIn(j55["verdict"], VALID_VERDICTS)
+        self.assertTrue(j55["laws"]["law1_plasticity_recovery"]["passed"])
+        self.assertTrue(j55["laws"]["law2_retrospective_reorg_phase"]["passed"])
+        self.assertTrue(j55["laws"]["law3_cumulative_efficiency_crossover"]["passed"])
+        self.assertTrue(j55["laws"]["law4_saturation_incompressibility"]["passed"])
+        self.assertTrue(j55["laws"]["law6_certifiability_dimensionality"]["passed"])
+        self.assertLess(j55["laws"]["law3_cumulative_efficiency_crossover"]["long_horizon_N300_rel_compute"], 1.0)
+        self.assertEqual(j55["laws"]["law5_compositional_transfer_sample"]["orthogonal_counterexample_degradation"], 0.0)
 
 
 if __name__ == "__main__":

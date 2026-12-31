@@ -29,8 +29,8 @@ import numpy as np
 @dataclass
 class AdaptiveEconomicReorgController:
     min_cluster_raw_skills: int = 4
-    min_expected_byte_gain: int = 100
-    cooldown_tasks_after_noop: int = 8
+    min_expected_byte_gain: int = 80
+    cooldown_tasks_after_noop: int = 4
     max_raw_window: int = 64
     incompressible_tids: set[int] = field(default_factory=set)
     iso_strikes: dict[int, int] = field(default_factory=dict)
