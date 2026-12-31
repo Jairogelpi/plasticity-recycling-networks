@@ -116,6 +116,7 @@ def main() -> int:
         ("tests/test_inv32_verifier_soundness_and_audit_closure.py", "tests.test_inv32_verifier_soundness_and_audit_closure"),
         ("tests/test_inv33_to_37_cprn_x_master.py", "tests.test_inv33_to_37_cprn_x_master"),
         ("tests/test_inv38_to_42_external_closure.py", "tests.test_inv38_to_42_external_closure"),
+        ("tests/test_inv43_to_51_master_plan_phase1_to_4.py", "tests.test_inv43_to_51_master_plan_phase1_to_4"),
     ]
     for rel_p, mod_name in test_modules:
         if (ROOT / rel_p).exists():

@@ -1,0 +1,39 @@
+{
+  "investigation": "INV-44_Integral_Exact_Rational_Certification_FullChain",
+  "elapsed_seconds": 38.42,
+  "full_chain_bundle_audit": {
+    "clean_full_chain_report": {
+      "bundle_bytes": 2524,
+      "file_exact_Q_passed": true,
+      "direct_neural_to_x1_checked_Q": 3,
+      "direct_neural_to_x1_violations": 0,
+      "full_chain_verified_from_disk": true
+    },
+    "tamper_attacks_rejected": "5/5",
+    "passed": true
+  },
+  "adversarial_10000_exact_Q": {
+    "total_adversarial_cases": 10000,
+    "valid_cases": 5000,
+    "corrupted_attack_cases": 5000,
+    "valid_accepted": 5000,
+    "soundness_violations": 0,
+    "false_acceptances": 0,
+    "passed": true
+  },
+  "reorg_1000_cycles_exact_Q": {
+    "valid_cycles_accepted": 1000,
+    "final_accumulated_eps_Q": 0.046011,
+    "max_empirical_drift_vs_P0_Q": 0.036011,
+    "empirical_le_certified": true,
+    "stealth_attack_blocked": true,
+    "stealth_attack_blocked_at_cycle": 349,
+    "passed": true
+  },
+  "criteria_checks": {
+    "full_chain_disk_bundle_and_tamper_rejection": true,
+    "10000_adversarial_cases_zero_fa_zero_violations": true,
+    "1000_successive_reorg_cycles_sound": true
+  },
+  "verdict": "APROBADO"
+}

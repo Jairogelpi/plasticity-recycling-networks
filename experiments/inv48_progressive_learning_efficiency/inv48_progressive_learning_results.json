@@ -1,0 +1,89 @@
+{
+  "investigation": "INV-48_Progressively_More_Efficient_Learning_10Seeds",
+  "elapsed_seconds": 135.11,
+  "n_seeds": 10,
+  "stats": {
+    "examples_reduction_pct": {
+      "n_seeds": 10,
+      "mean": 82.291667,
+      "std": 6.636082,
+      "ci95_halfwidth": 4.746837,
+      "ci95_low": 77.54483,
+      "ci95_high": 87.038504,
+      "min_val": 66.666667,
+      "max_val": 89.285714
+    },
+    "flops_reduction_pct": {
+      "n_seeds": 10,
+      "mean": 95.250755,
+      "std": 2.605432,
+      "ci95_halfwidth": 1.863684,
+      "ci95_low": 93.387071,
+      "ci95_high": 97.11444,
+      "min_val": 90.361807,
+      "max_val": 99.405872
+    },
+    "acquisition_time_reduction_pct": {
+      "n_seeds": 10,
+      "mean": 76.781531,
+      "std": 11.020605,
+      "ci95_halfwidth": 7.883118,
+      "ci95_low": 68.898412,
+      "ci95_high": 84.664649,
+      "min_val": 57.413336,
+      "max_val": 95.585071
+    },
+    "r2_transfer_gain_N25": {
+      "n_seeds": 10,
+      "mean": 0.282073,
+      "std": 0.052392,
+      "ci95_halfwidth": 0.037476,
+      "ci95_low": 0.244596,
+      "ci95_high": 0.319549,
+      "min_val": 0.211382,
+      "max_val": 0.355956
+    },
+    "negative_transfer_gap": {
+      "n_seeds": 10,
+      "mean": 0.116112,
+      "std": 0.04629,
+      "ci95_halfwidth": 0.033112,
+      "ci95_low": 0.083001,
+      "ci95_high": 0.149224,
+      "min_val": 0.068462,
+      "max_val": 0.194581
+    },
+    "bytes_savings_vs_forward_only_pct": {
+      "n_seeds": 10,
+      "mean": 36.406513,
+      "std": 9.924339,
+      "ci95_halfwidth": 7.098951,
+      "ci95_low": 29.307561,
+      "ci95_high": 43.505464,
+      "min_val": 14.811849,
+      "max_val": 49.888807
+    },
+    "time_savings_vs_forward_only_pct": {
+      "n_seeds": 10,
+      "mean": 19.271637,
+      "std": 42.344305,
+      "ci95_halfwidth": 30.289186,
+      "ci95_low": -11.01755,
+      "ci95_high": 49.560823,
+      "min_val": -81.53333,
+      "max_val": 68.052976
+    }
+  },
+  "exact_Q_passed_seeds": "10/10",
+  "total_false_acceptances": 0,
+  "criteria_checks": {
+    "examples_reduction_ge_50pct": true,
+    "flops_reduction_ge_50pct": true,
+    "time_reduction_ge_30pct": true,
+    "positive_transfer_statistically_significant": true,
+    "negative_transfer_bounded": false,
+    "vs_forward_only_savings_ge_20pct": true,
+    "zero_contract_violations_exact_Q": true
+  },
+  "verdict": "PARCIAL"
+}

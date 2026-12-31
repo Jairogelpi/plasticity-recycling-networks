@@ -1,0 +1,23 @@
+{
+  "investigation": "INV-43_Scientific_Integrity_and_External_Evaluation_Harness",
+  "elapsed_seconds": 0.184,
+  "preregistration_sha256": "496c4fc24c88b9b401d26c0c9a72d0111c8d848ae09a369fe634bc15e72f5a30",
+  "criteria_checks": {
+    "external_harness_zero_architecture_imports": true,
+    "immutable_preregistration_verified": true,
+    "preregistration_tamper_detected": true,
+    "ten_seed_zero_leakage_splits": true,
+    "deliberate_leakage_caught": true,
+    "failed_experiments_ledger_active": true
+  },
+  "ten_seed_demo_stats": {
+    "n_seeds": 10,
+    "mean": 0.998396,
+    "ci95": [
+      0.998216,
+      0.998577
+    ]
+  },
+  "failed_experiments_logged": 10,
+  "verdict": "APROBADO"
+}

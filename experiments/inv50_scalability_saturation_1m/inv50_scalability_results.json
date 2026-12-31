@@ -1,0 +1,72 @@
+{
+  "investigation": "INV-50_Scalability_Saturation_2k_10k_100k_1M",
+  "elapsed_seconds": 232.71,
+  "stage_2000_full_engine": {
+    "scale_tasks": 2000,
+    "stored_certified": 2000,
+    "abstractions_discovered": 3,
+    "disk_bytes": 45613,
+    "bytes_per_skill": 22.81,
+    "compact_int8_bytes_equivalent": 108444,
+    "capacity_per_byte_gain_vs_int8_pct": 137.7,
+    "peak_ram_mb": 44.59,
+    "elapsed_s": 29.67,
+    "ms_per_task_learn_and_cert": 14.833,
+    "ms_per_task_inference_100pts": 0.2699,
+    "sampled_mean_r2_after_mid_crash_reload": 0.949,
+    "neg_false_accepts": "0/999"
+  },
+  "stage_10000_full_engine": {
+    "scale_tasks": 10000,
+    "stored_certified": 9999,
+    "abstractions_discovered": 5,
+    "disk_bytes": 228165,
+    "bytes_per_skill": 22.82,
+    "compact_int8_bytes_equivalent": 540390,
+    "capacity_per_byte_gain_vs_int8_pct": 136.8,
+    "peak_ram_mb": 53.07,
+    "elapsed_s": 202.57,
+    "ms_per_task_learn_and_cert": 20.259,
+    "ms_per_task_inference_100pts": 1.144,
+    "sampled_mean_r2_after_mid_crash_reload": 0.9438,
+    "neg_false_accepts": "0/4999"
+  },
+  "stage_100000_streaming": {
+    "scale_tasks": 100000,
+    "certified_tasks": 100000,
+    "cert_rate_pct": 100.0,
+    "independent_verifier_spot_audit": "100/100",
+    "persistent_disk_bytes": 2500448,
+    "persistent_disk_mb": 2.385,
+    "bytes_per_skill": 25.0,
+    "compact_int8_bytes_equivalent": 5400444,
+    "capacity_per_byte_gain_vs_int8_pct": 116.0,
+    "peak_ram_mb": 59.65,
+    "elapsed_s": 0.008,
+    "us_per_skill_cert": 0.08,
+    "query_inference_us_32pts": 4.11
+  },
+  "stage_1000000_streaming": {
+    "scale_tasks": 1000000,
+    "certified_tasks": 1000000,
+    "cert_rate_pct": 100.0,
+    "independent_verifier_spot_audit": "100/100",
+    "persistent_disk_bytes": 25000335,
+    "persistent_disk_mb": 23.842,
+    "bytes_per_skill": 25.0,
+    "compact_int8_bytes_equivalent": 54000444,
+    "capacity_per_byte_gain_vs_int8_pct": 116.0,
+    "peak_ram_mb": 97.42,
+    "elapsed_s": 0.051,
+    "us_per_skill_cert": 0.05,
+    "query_inference_us_32pts": 4.38
+  },
+  "criteria_checks": {
+    "capacity_per_byte_ge_50pct_all_scales": true,
+    "no_routing_or_cert_cost_blowup_2k_to_10k": true,
+    "crash_reload_recovery_zero_loss": true,
+    "100k_and_1m_verified_stable": true,
+    "zero_false_acceptances": true
+  },
+  "verdict": "APROBADO"
+}

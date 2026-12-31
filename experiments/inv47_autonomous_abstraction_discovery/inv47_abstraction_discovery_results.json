@@ -1,0 +1,175 @@
+{
+  "investigation": "INV-47_Truly_Autonomous_Abstraction_Discovery_8_Regimes",
+  "elapsed_seconds": 28.76,
+  "identifiable_regimes": [
+    {
+      "regime": "1_Linear_Mechanisms",
+      "true_rank": 2,
+      "abstractions_discovered": 0,
+      "skills_refactored": 5,
+      "span_recovery_fraction": 0.0,
+      "per_primitive_span_r2": [
+        0.0,
+        0.0
+      ],
+      "disk_before_B": 245,
+      "disk_after_B": 213,
+      "storage_reduction_pct": 13.06,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.9929,
+      "ablation_r2_without_abstractions_N25": 1.0,
+      "exact_Q_passed": true,
+      "neg_FA": "0/21"
+    },
+    {
+      "regime": "2_Nonlinear_Mechanisms",
+      "true_rank": 3,
+      "abstractions_discovered": 3,
+      "skills_refactored": 9,
+      "span_recovery_fraction": 1.0,
+      "per_primitive_span_r2": [
+        0.9885,
+        0.993,
+        0.981
+      ],
+      "disk_before_B": 1061,
+      "disk_after_B": 447,
+      "storage_reduction_pct": 57.87,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.9768,
+      "ablation_r2_without_abstractions_N25": 0.7607,
+      "exact_Q_passed": true,
+      "neg_FA": "0/24"
+    },
+    {
+      "regime": "3_Dynamical_Stateful_Memory",
+      "true_rank": 2,
+      "abstractions_discovered": 2,
+      "skills_refactored": 8,
+      "span_recovery_fraction": 1.0,
+      "per_primitive_span_r2": [
+        0.9587,
+        0.9921
+      ],
+      "disk_before_B": 830,
+      "disk_after_B": 324,
+      "storage_reduction_pct": 60.96,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.9632,
+      "ablation_r2_without_abstractions_N25": 0.7211,
+      "exact_Q_passed": true,
+      "neg_FA": "0/22"
+    },
+    {
+      "regime": "4_Conditional_Threshold_Algorithms",
+      "true_rank": 3,
+      "abstractions_discovered": 3,
+      "skills_refactored": 9,
+      "span_recovery_fraction": 1.0,
+      "per_primitive_span_r2": [
+        0.973,
+        0.9857,
+        0.9511
+      ],
+      "disk_before_B": 1081,
+      "disk_after_B": 481,
+      "storage_reduction_pct": 55.5,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.958,
+      "ablation_r2_without_abstractions_N25": 0.6607,
+      "exact_Q_passed": true,
+      "neg_FA": "0/24"
+    },
+    {
+      "regime": "5_Heterogeneous_MultiFamily_ZeroIDs",
+      "true_rank": 4,
+      "abstractions_discovered": 4,
+      "skills_refactored": 14,
+      "span_recovery_fraction": 1.0,
+      "per_primitive_span_r2": [
+        0.9898,
+        0.995,
+        0.9851,
+        0.9553
+      ],
+      "disk_before_B": 1406,
+      "disk_after_B": 553,
+      "storage_reduction_pct": 60.67,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.95,
+      "ablation_r2_without_abstractions_N25": 0.7,
+      "exact_Q_passed": true,
+      "neg_FA": "0/34"
+    },
+    {
+      "regime": "6_Rotated_Unknown_Latent",
+      "true_rank": 2,
+      "abstractions_discovered": 0,
+      "skills_refactored": 1,
+      "span_recovery_fraction": 0.0,
+      "per_primitive_span_r2": [
+        0.0,
+        0.0
+      ],
+      "disk_before_B": 664,
+      "disk_after_B": 622,
+      "storage_reduction_pct": 6.33,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.9825,
+      "ablation_r2_without_abstractions_N25": 0.4301,
+      "exact_Q_passed": true,
+      "neg_FA": "0/36"
+    },
+    {
+      "regime": "8_Independently_Trained_Networks",
+      "true_rank": 2,
+      "abstractions_discovered": 2,
+      "skills_refactored": 8,
+      "span_recovery_fraction": 1.0,
+      "per_primitive_span_r2": [
+        0.9826,
+        0.9955
+      ],
+      "disk_before_B": 822,
+      "disk_after_B": 307,
+      "storage_reduction_pct": 62.65,
+      "unseen_compositions_solved": "6/6",
+      "unseen_solved_pct": 100.0,
+      "ablation_r2_with_abstractions_N25": 0.9879,
+      "ablation_r2_without_abstractions_N25": 0.7449,
+      "exact_Q_passed": true,
+      "neg_FA": "0/22"
+    }
+  ],
+  "incompressible_regime": {
+    "regime": "7_Incompressible_Random_Tasks",
+    "n_tasks": 8,
+    "spurious_abstractions_discovered": 0,
+    "spurious_rate_pct": 0.0,
+    "disk_before_B": 1261,
+    "disk_after_B": 1261,
+    "abstained_cleanly": true
+  },
+  "summary": {
+    "mean_functional_recovery_pct": 71.43,
+    "spurious_rate_pct": 0.0,
+    "mean_storage_reduction_pct": 45.29,
+    "mean_unseen_compositions_pct": 100.0,
+    "causal_ablation_wins": "6/7"
+  },
+  "criteria_checks": {
+    "identifiable_recovery_ge_90pct": false,
+    "spurious_abstractions_le_5pct": true,
+    "mean_storage_reduction_ge_50pct": false,
+    "unseen_compositions_ge_90pct": true,
+    "zero_formula_access": true,
+    "causal_ablation_positive": false
+  },
+  "verdict": "PARCIAL"
+}

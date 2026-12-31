@@ -1,0 +1,141 @@
+{
+  "investigation": "INV-49_Definitive_MultiFamily_SOTA_Showdown_10Seeds",
+  "elapsed_seconds": 10.46,
+  "regimeA_equal_memory_8KiB_10seeds": {
+    "CPRN_X": {
+      "solved_mean": 158.2,
+      "solved_ci95": [
+        156.487241,
+        159.912759
+      ],
+      "mean_r2": 0.952598,
+      "elapsed_s_mean": 2.829272
+    },
+    "Compact_INT8": {
+      "solved_mean": 62.5,
+      "solved_ci95": [
+        57.669101,
+        67.330899
+      ],
+      "mean_r2": 0.716097,
+      "elapsed_s_mean": 1.83354
+    },
+    "Compact_INT4": {
+      "solved_mean": 62.2,
+      "solved_ci95": [
+        55.911441,
+        68.488559
+      ],
+      "mean_r2": 0.68785,
+      "elapsed_s_mean": 2.063404
+    },
+    "PackNet": {
+      "solved_mean": 26.1,
+      "solved_ci95": [
+        24.179149,
+        28.020851
+      ],
+      "mean_r2": 0.871923,
+      "elapsed_s_mean": 0.474521
+    },
+    "WSN_Mask": {
+      "solved_mean": 5.5,
+      "solved_ci95": [
+        3.109689,
+        7.890311
+      ],
+      "mean_r2": 0.599602,
+      "elapsed_s_mean": 0.024434
+    },
+    "MoCL_SVD_Adapter": {
+      "solved_mean": 89.5,
+      "solved_ci95": [
+        77.706466,
+        101.293534
+      ],
+      "mean_r2": 0.840914,
+      "elapsed_s_mean": 0.121117
+    },
+    "ExperienceReplay_CBP": {
+      "solved_mean": 2.5,
+      "solved_ci95": [
+        0.645405,
+        4.354595
+      ],
+      "mean_r2": 0.518304,
+      "elapsed_s_mean": 0.007045
+    },
+    "Official_Stitch_Symbolic": {
+      "solved_mean": 160.0,
+      "solved_ci95": [
+        160.0,
+        160.0
+      ],
+      "mean_r2": 0.969379,
+      "elapsed_s_mean": 0.0174
+    },
+    "LightGBM_Official": {
+      "solved_mean": 0.0,
+      "solved_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_r2": 0.0,
+      "elapsed_s_mean": 0.034279
+    },
+    "RandomForest_Official": {
+      "solved_mean": 0.0,
+      "solved_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_r2": 0.0,
+      "elapsed_s_mean": 0.027201
+    },
+    "MLPRegressor_Official": {
+      "solved_mean": 0.0,
+      "solved_ci95": [
+        0.0,
+        0.0
+      ],
+      "mean_r2": 0.0,
+      "elapsed_s_mean": 0.09111
+    }
+  },
+  "best_rival_at_8KiB": {
+    "name": "Official_Stitch_Symbolic",
+    "solved_mean": 160.0,
+    "cprn_x_ratio_x": 0.99
+  },
+  "regimeB_equal_accuracy_16tasks": {
+    "CPRN_X": {
+      "mean_r2": 0.9477,
+      "total_bytes": 1368,
+      "disk_bytes": 976,
+      "elapsed_s": 0.795
+    },
+    "LightGBM_Official": {
+      "mean_r2": 0.9052,
+      "total_bytes": 224491,
+      "elapsed_s": 0.202
+    },
+    "RandomForest_Official": {
+      "mean_r2": 0.8191,
+      "total_bytes": 1831203,
+      "elapsed_s": 0.747
+    },
+    "MLPRegressor_Official": {
+      "mean_r2": 0.765,
+      "total_bytes": 258104,
+      "elapsed_s": 0.467
+    }
+  },
+  "criteria_checks": {
+    "capabilities_at_equal_budget_ge_2x_best_rival": false,
+    "memory_at_equal_accuracy_ge_2x_less": true,
+    "quality_ge_best_rival": true,
+    "100pct_certified_exact_Q_zero_fa": true,
+    "statistically_significant_ci95_non_overlapping": false
+  },
+  "verdict": "PARCIAL"
+}

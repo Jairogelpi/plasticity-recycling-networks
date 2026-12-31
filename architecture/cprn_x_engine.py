@@ -331,6 +331,7 @@ class CPRNXEngine:
         enable_recycling: bool = True,
         enable_neural_training: bool = True,
         enable_cycle2_reorg: bool = True,
+        enable_adaptive_controller: bool = False,
         max_total_eps: float = 0.35,
         seed: int = 42,
     ) -> None:
@@ -343,6 +344,11 @@ class CPRNXEngine:
         self.enable_recycling = bool(enable_recycling)
         self.enable_neural_training = bool(enable_neural_training)
         self.enable_cycle2_reorg = bool(enable_cycle2_reorg)
+        self.enable_adaptive_controller = bool(enable_adaptive_controller)
+        self.adaptive_controller = None
+        if self.enable_adaptive_controller and self.enable_cycle2_reorg:
+            from architecture.adaptive_reorg_controller import AdaptiveEconomicReorgController
+            self.adaptive_controller = AdaptiveEconomicReorgController()
         self.max_total_eps = float(max_total_eps)
         self.seed = int(seed)
         self.rng = np.random.default_rng(seed + 7919)
@@ -362,6 +368,8 @@ class CPRNXEngine:
         self.relu_pool: dict[int, bytes] = {}
         self.abstractions: dict[int, CPRNXNodeEntry] = {}  # abs_id -> entry
         self.library: dict[int, CPRNXNodeEntry] = {}  # task_id -> entry
+        self._raw_tids_active: set[int] = set()  # O(1) index of unconsolidated uses_raw skills
+        self._lib_bytes_cached: int | None = 0  # O(1) exact incremental library byte counter
         self.neural_fallbacks: dict[int, tuple] = {}  # task_id -> (W1,b1,W2,b2,wsk,uses_raw,ref_ids,fb_bytes)
         self._reverse_deps: dict[int, set[int]] = {}  # upstream_key -> set of downstream keys
 
@@ -408,8 +416,14 @@ class CPRNXEngine:
             b += 4 + len(blob)  # <HH + blob
         for e in self.abstractions.values():
             b += e.record_bytes()
-        for e in self.library.values():
-            b += e.record_bytes()
+        if self._lib_bytes_cached is not None:
+            b += self._lib_bytes_cached
+        else:
+            lb = 0
+            for e in self.library.values():
+                lb += e.record_bytes()
+            self._lib_bytes_cached = lb
+            b += lb
         for fb in self.neural_fallbacks.values():
             b += fb[-1]
         return int(b)
@@ -448,9 +462,18 @@ class CPRNXEngine:
 
     def _rebuild_reverse_deps(self) -> None:
         self._reverse_deps = {}
-        for e in list(self.abstractions.values()) + list(self.library.values()):
+        self._raw_tids_active = set()
+        lb = 0
+        for e in self.abstractions.values():
             for r in e.ref_ids:
                 self._reverse_deps.setdefault(r, set()).add(e.key)
+        for e in self.library.values():
+            lb += e.record_bytes()
+            for r in e.ref_ids:
+                self._reverse_deps.setdefault(r, set()).add(e.key)
+            if e.valid and e.uses_raw:
+                self._raw_tids_active.add(e.node_id)
+        self._lib_bytes_cached = lb
 
     def _get_descendants(self, root_key: int) -> set[int]:
         desc: set[int] = set()
@@ -552,7 +575,51 @@ class CPRNXEngine:
         Zero-oracle 2-stage linear + multi-quantile nonlinear OMP selection over `K_t U A_t`.
         Strictly obeys certificate error budget `max_parent_eps`.
         """
-        # 1. Select candidate keys (keep all abstractions + up to 200 skills to prevent small-N overfitting)
+        # 1. Abstraction-first fast path: if clean discovered abstractions already solve `y_tr`
+        #    linearly (residual < 2%), return immediately without scanning 200 library skills!
+        if allowed_keys is None and self.abstractions:
+            abs_only = [
+                e.key for e in sorted(self.abstractions.values(), key=lambda x: x.node_id)
+                if e.valid
+                and (not exclude_keys or e.key not in exclude_keys)
+                and (max_parent_eps is None or e.accumulated_cert_bound <= max_parent_eps)
+            ]
+            if abs_only:
+                abs_evals = self._eval_all_valid_nodes(x_tr, target_keys=abs_only)
+                y_v = y_tr.reshape(-1).astype(np.float64)
+                y_c0 = y_v - float(np.mean(y_v))
+                y_var0 = float(np.dot(y_c0, y_c0)) + 1e-12
+                if y_var0 >= 1e-10:
+                    a_cols, a_c, a_n = {}, {}, {}
+                    for k in abs_only:
+                        if k in abs_evals:
+                            v = abs_evals[k].reshape(-1).astype(np.float64)
+                            vc = v - float(np.mean(v))
+                            vn = float(np.linalg.norm(vc))
+                            if vn >= 1e-8:
+                                a_cols[k], a_c[k], a_n[k] = v, vc, vn
+                    sel_a: list[int] = []
+                    res_a = y_c0.copy()
+                    for _ in range(self.max_refs):
+                        rn = float(np.linalg.norm(res_a)) + 1e-12
+                        bs, bk = 0.0, -1
+                        for k, vc in a_c.items():
+                            if k in sel_a:
+                                continue
+                            sc = abs(float(np.dot(vc, res_a))) / (a_n[k] * rn)
+                            if sc > bs:
+                                bs, bk = sc, k
+                        if bk < 0 or bs < 0.20:
+                            break
+                        cand_a = sel_a + [bk]
+                        A_m = np.column_stack([a_cols[s] for s in cand_a] + [np.ones(len(res_a))])
+                        th_a, *_ = np.linalg.lstsq(A_m, y_v, rcond=None)
+                        res_a = y_v - A_m @ th_a
+                        sel_a = cand_a
+                        if float(np.dot(res_a, res_a)) / y_var0 < 0.025:
+                            return tuple(sel_a)
+
+        # 2. Full candidate keys (keep all abstractions + up to 200 skills to prevent small-N overfitting)
         if allowed_keys is None:
             abs_keys = sorted(e.key for e in self.abstractions.values() if e.valid)
             sk_keys = sorted(tid for tid, e in self.library.items() if e.valid)
@@ -997,7 +1064,7 @@ class CPRNXEngine:
         up_ranges: dict[int, float] = {}
         up_errs: dict[int, float] = {}
         if cand_refs:
-            evals = self._eval_all_valid_nodes(x_tr)
+            evals = self._eval_all_valid_nodes(x_tr, target_keys=list(cand_refs))
             ref_cols_tr = np.hstack([evals[r] for r in cand_refs]).astype(np.float32)
             for r in cand_refs:
                 ent = self._get_entry(r)
@@ -1070,7 +1137,7 @@ class CPRNXEngine:
             self.neg_false_accepts += 1
         self.time_compile_verify_s += time.perf_counter() - t_cv0
 
-        # 4. Budget check — if tight, trigger Cycle 2 reorganization (with Economic Controller cooldown!)
+        # 4. Budget check — if tight, trigger Cycle 2 reorganization (targeted if adaptive controller enabled!)
         status_str = "SATURATED"
         need_b = accepted_entry.record_bytes() if accepted_entry is not None else 0
         can_reorg_now = (
@@ -1079,14 +1146,34 @@ class CPRNXEngine:
             and (len(self.library) > self._last_reorg_lib_size)
         )
         if accepted_entry is not None and self.total_accounted_bytes() + need_b > self.b_max and can_reorg_now:
-            r_out = self.reorganize_retrospectively(max_total_eps=m_eps)
-            self._last_reorg_lib_size = len(self.library)
-            self._last_reorg_saved = r_out["net_bytes_saved"]
+            if self.adaptive_controller is not None:
+                fire_s, cand_s, _ = self.adaptive_controller.should_reorganize_now(self, force_pressure=True)
+                saved_s = 0
+                if fire_s:
+                    t_r0 = time.perf_counter()
+                    self.reorg_rounds += 1
+                    saved_s = self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_s, fast_adaptive=True)
+                    self.reorg_bytes_reclaimed_total += saved_s
+                    self.time_reorg_s += time.perf_counter() - t_r0
+                self._last_reorg_lib_size = len(self.library)
+                self._last_reorg_saved = saved_s
+            else:
+                r_out = self.reorganize_retrospectively(max_total_eps=m_eps)
+                self._last_reorg_lib_size = len(self.library)
+                self._last_reorg_saved = r_out["net_bytes_saved"]
 
         if accepted_entry is not None:
             if self.total_accounted_bytes() + need_b <= self.b_max:
+                old_prev = self.library.get(task_id)
+                if self._lib_bytes_cached is not None:
+                    if old_prev is not None:
+                        self._lib_bytes_cached -= old_prev.record_bytes()
+                    self._lib_bytes_cached += need_b
                 self.library[task_id] = accepted_entry
-                self._rebuild_reverse_deps()
+                for r_id in accepted_entry.ref_ids:
+                    self._reverse_deps.setdefault(r_id, set()).add(accepted_entry.key)
+                if accepted_entry.uses_raw:
+                    self._raw_tids_active.add(task_id)
                 if self.enable_recycling:
                     slot.W1.fill(0.0); slot.b1.fill(0.0); slot.W2.fill(0.0); slot.b2.fill(0.0); slot.w_skip.fill(0.0)
                     slot.reinitialize()
@@ -1121,10 +1208,21 @@ class CPRNXEngine:
                     slot.reinitialize()
                 return {"status": "SATURATED", "task_id": task_id}
 
-        # 5. Optional Cycle 2 reorganization right after learning (captures ΔB_t < 0 on arrival!)
+        # 5. Optional Cycle 2 reorganization right after learning (or Autonomous Adaptive Economic Controller!)
         reorg_info = None
         if trigger_reorg and self.enable_cycle2_reorg and accepted_entry is not None:
             reorg_info = self.reorganize_retrospectively(max_total_eps=m_eps, newly_added_key=accepted_entry.key)
+        elif self.adaptive_controller is not None and accepted_entry is not None and accepted_entry.uses_raw:
+            fire, cand_tids, _ = self.adaptive_controller.should_reorganize_now(self)
+            if fire:
+                t_r0 = time.perf_counter()
+                b_pre = self.total_accounted_bytes()
+                self.reorg_rounds += 1
+                saved_a = self._pass_discover_latent_abstractions(m_eps, restrict_raw_tids=cand_tids, fast_adaptive=True)
+                self.reorg_bytes_reclaimed_total += saved_a
+                self.time_reorg_s += time.perf_counter() - t_r0
+                if saved_a > 0:
+                    reorg_info = {"net_bytes_saved": saved_a, "bytes_before": b_pre, "bytes_after": self.total_accounted_bytes()}
 
         bytes_after = self.total_accounted_bytes()
         delta_b = bytes_after - bytes_before
@@ -1520,7 +1618,12 @@ class CPRNXEngine:
 
         return total_saved
 
-    def _pass_discover_latent_abstractions(self, max_total_eps: float) -> int:
+    def _pass_discover_latent_abstractions(
+        self,
+        max_total_eps: float,
+        restrict_raw_tids: list[int] | None = None,
+        fast_adaptive: bool = False,
+    ) -> int:
         """
         Pass A: Autonomous Latent Functional Subspace Discovery (ZERO oracle, ZERO training data!).
         1. Fast global path: tries a single rank-`<= max_refs` subspace over all bloated raw skills.
@@ -1529,16 +1632,23 @@ class CPRNXEngine:
            autonomously partitions raw skills into coherent low-rank functional clusters purely from
            `P_i(X_probe)` and runs Varimax + DeepPoly/BaB + atomic memory-gated consolidation per cluster!
         """
-        raw_tids = [
-            tid for tid, e in sorted(self.library.items())
-            if e.valid and e.uses_raw and e.record_bytes() >= 48
-        ]
+        if restrict_raw_tids is not None:
+            raw_tids = [
+                tid for tid in sorted(restrict_raw_tids)
+                if tid in self.library and self.library[tid].valid and self.library[tid].uses_raw and self.library[tid].record_bytes() >= 48
+            ]
+        else:
+            raw_tids = [
+                tid for tid, e in sorted(self.library.items())
+                if e.valid and e.uses_raw and e.record_bytes() >= 48
+            ]
         if len(raw_tids) < 3:
             return 0
 
-        evals = self._eval_all_valid_nodes(self._probe_x)
+        probe_x = self._probe_x[:128] if fast_adaptive else self._probe_x
+        evals = self._eval_all_valid_nodes(probe_x, target_keys=raw_tids)
         # Fast homogeneous path first (identical behavior on single-family streams!)
-        saved_global = self._try_discover_subspace_on_subset(raw_tids, evals, max_total_eps)
+        saved_global = self._try_discover_subspace_on_subset(raw_tids, evals, max_total_eps, probe_x=probe_x, fast_adaptive=fast_adaptive)
         if saved_global > 0:
             return saved_global
 
@@ -1562,7 +1672,6 @@ class CPRNXEngine:
         clusters_tried = 0
         while len(remaining) >= 3 and clusters_tried < 12:
             rem_list = sorted(remaining)
-            # Pick seed with strongest local functional neighborhood (ignores incompressible distractors!)
             best_seed, best_aff = -1, 0.0
             for i in rem_list:
                 row = sorted((C[i, j] for j in rem_list if j != i), reverse=True)
@@ -1572,14 +1681,12 @@ class CPRNXEngine:
             if best_seed < 0 or best_aff < 0.55:
                 break
 
-            # Seed cluster with top correlated neighbors
             nbrs = sorted((j for j in rem_list if j != best_seed), key=lambda j: C[best_seed, j], reverse=True)
             cl = [best_seed] + [j for j in nbrs[:2] if C[best_seed, j] >= 0.22]
             if len(cl) < 3:
                 remaining.discard(best_seed)
                 continue
 
-            # Expand cluster with all remaining skills lying in its rank-<=3 span (energy >= 0.90)
             changed = True
             while changed and len(cl) < 24:
                 changed = False
@@ -1601,8 +1708,8 @@ class CPRNXEngine:
             clusters_tried += 1
             sub_tids_c = [cand_tids[idx_c] for idx_c in cl if self.library[cand_tids[idx_c]].uses_raw]
             if len(sub_tids_c) >= 3:
-                ev_cur = self._eval_all_valid_nodes(self._probe_x)
-                total_saved += self._try_discover_subspace_on_subset(sub_tids_c, ev_cur, max_total_eps)
+                ev_cur = self._eval_all_valid_nodes(probe_x, target_keys=sub_tids_c)
+                total_saved += self._try_discover_subspace_on_subset(sub_tids_c, ev_cur, max_total_eps, probe_x=probe_x, fast_adaptive=fast_adaptive)
 
         return total_saved
 
@@ -1611,6 +1718,8 @@ class CPRNXEngine:
         raw_tids: list[int],
         evals: dict[int, np.ndarray],
         max_total_eps: float,
+        probe_x: np.ndarray | None = None,
+        fast_adaptive: bool = False,
     ) -> int:
         """
         Core Pass A routine on a candidate subset `raw_tids` of bloated raw skills:
@@ -1621,6 +1730,7 @@ class CPRNXEngine:
         """
         if len(raw_tids) < 3:
             return 0
+        px = self._probe_x if probe_x is None else probe_x
         Y = np.hstack([evals[tid] for tid in raw_tids]).astype(np.float64)  # (N_p, m)
         m = len(raw_tids)
         Y_mean = np.mean(Y, axis=0, keepdims=True)
@@ -1657,15 +1767,15 @@ class CPRNXEngine:
         U_r = U[:, :chosen_r]  # (N_p, r) orthonormal
         # Express U_r as linear combination of Y_sub_c: U_r = Y_sub_c @ W_proj
         W_proj = Vt[:chosen_r, :].T / (s[:chosen_r][None, :] + 1e-12)  # (m_sub, r)
-        n_jac = min(96, len(self._probe_x))
-        X_j = self._probe_x[:n_jac]
+        n_jac = min(64 if fast_adaptive else 96, len(px))
+        X_j = px[:n_jac]
         eps_fd = 1e-2
         G0 = (Y_sub[:n_jac] - Y_mean[:, keep_cols]) @ W_proj  # (n_jac, r)
         S_in = np.zeros((self.raw_dim, chosen_r), dtype=np.float64)
         for j in range(self.raw_dim):
             Xp = X_j.copy()
             Xp[:, j] = np.clip(Xp[:, j] + eps_fd, -1.0, 1.0)
-            ev_p = self._eval_all_valid_nodes(Xp)
+            ev_p = self._eval_all_valid_nodes(Xp, target_keys=sub_tids)
             Yp = np.hstack([ev_p[tid] for tid in sub_tids]).astype(np.float64)
             Gp = (Yp - Y_mean[:, keep_cols]) @ W_proj
             dG = (Gp - G0) / eps_fd
@@ -1698,8 +1808,8 @@ class CPRNXEngine:
             yk = G_basis[:, k : k + 1].astype(np.float32)
 
             # Check if basis component is purely linear in x first (super compact!)
-            w_l, b_l = self._fit_linear_exact(self._probe_x, yk, ridge=1e-5)
-            r2_lin = self._r2(self._probe_x @ w_l.reshape(-1, 1) + b_l, yk)
+            w_l, b_l = self._fit_linear_exact(px, yk, ridge=1e-5)
+            r2_lin = self._r2(px @ w_l.reshape(-1, 1) + b_l, yk)
             if r2_lin >= 0.992:
                 params_a = (
                     np.zeros((self.raw_dim, 0), dtype=np.float32),
@@ -1712,12 +1822,13 @@ class CPRNXEngine:
                 reg_a = ConsolidationRegConfig(
                     enabled=True, lambda_exec_group_l1=2.0e-3, lambda_desc_weight_l1=1.0e-3, lambda_cons_smooth=2.5e-4
                 )
+                ep_s = 110 if fast_adaptive else 280
                 w2 = min(2, self.max_hidden)
-                params_a = self._train_width_k_slot(slot, self._probe_x, yk, w2, epochs=280, lr=0.030, reg=reg_a)
-                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.992 and self.max_hidden >= 4:
-                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, min(4, self.max_hidden), epochs=320, lr=0.026, reg=reg_a)
-                if self._r2(self._pred_params(self._probe_x, *params_a), yk) < 0.992 and self.max_hidden > 4:
-                    params_a = self._train_width_k_slot(slot, self._probe_x, yk, self.max_hidden, epochs=340, lr=0.024, reg=reg_a)
+                params_a = self._train_width_k_slot(slot, px, yk, w2, epochs=ep_s, lr=0.030, reg=reg_a)
+                if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden >= 4:
+                    params_a = self._train_width_k_slot(slot, px, yk, min(4, self.max_hidden), epochs=ep_s + 40, lr=0.026, reg=reg_a)
+                if self._r2(self._pred_params(px, *params_a), yk) < 0.990 and self.max_hidden > 4:
+                    params_a = self._train_width_k_slot(slot, px, yk, self.max_hidden, epochs=ep_s + 60, lr=0.024, reg=reg_a)
                 slot.reinitialize()
 
             body_a, _, neg_ok = compile_and_certify_slot_x1_adaptive(
@@ -1749,10 +1860,30 @@ class CPRNXEngine:
                 "accumulated_cert_bound": 0.0,
             }
 
-        # Evaluate compiled abstractions on X_probe
-        nodes_with_abs = self._build_nodes_map_for_verifier(temp_abs_map)
+        # Build minimal subgraph verifier map (O(|sub_tids|), NOT O(|library|)!)
+        sub_nodes_map: dict[int, dict] = {}
+        def _add_sub_rec(k: int) -> None:
+            if k in sub_nodes_map:
+                return
+            ent_k = self._get_entry(k)
+            if ent_k is None:
+                return
+            sub_nodes_map[k] = {
+                "uses_raw": ent_k.uses_raw,
+                "ref_ids": ent_k.ref_ids,
+                "body": ent_k.body,
+                "sound_output_bound": ent_k.sound_output_bound,
+                "direct_cert_bound": ent_k.direct_cert_bound,
+                "accumulated_cert_bound": ent_k.accumulated_cert_bound,
+            }
+            for r_k in ent_k.ref_ids:
+                _add_sub_rec(r_k)
+        for tid_s in sub_tids:
+            _add_sub_rec(tid_s)
+        sub_nodes_map.update(temp_abs_map)
+        nodes_with_abs = sub_nodes_map
         A_eval = np.hstack([
-            indep_eval_dag_node(ak, nodes_with_abs, self._probe_x, self.raw_dim, self.relu_pool)
+            indep_eval_dag_node(ak, nodes_with_abs, px, self.raw_dim, self.relu_pool)
             for ak in abs_keys
         ]).astype(np.float32)  # (N_p, r)
 
@@ -1803,7 +1934,7 @@ class CPRNXEngine:
                 raw_dim=self.raw_dim,
                 max_allowed_delta=delta_allow,
                 relu_pool=self.relu_pool,
-                max_bab_splits=320,
+                max_bab_splits=(64 if fast_adaptive else 320),
             )
             self.neg_checks += 1
             if not eq_rep.neg_control_rejected:
@@ -2041,6 +2172,7 @@ class CPRNXEngine:
                         continue
 
                     ent.refactor_count += 1
+                    self._lib_bytes_cached = None
                     committed_tids.append(tid)
                     member_savings += gain
 
