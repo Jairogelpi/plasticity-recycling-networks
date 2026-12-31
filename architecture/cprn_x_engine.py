@@ -453,6 +453,7 @@ class CPRNXEngine:
         self.neural_fallbacks: dict[int, tuple] = {}  # task_id -> (W1,b1,W2,b2,wsk,uses_raw,ref_ids,fb_bytes)
         self._reverse_deps: dict[int, set[int]] = {}  # upstream_key -> set of downstream keys
 
+        self.witnesses: dict[int, dict] | None = None  # set to {} to keep the original weights for a proof bundle
         self._next_abs_id: int = 0
         self._next_atom_id: int = 0
         self.saturated_at: int | None = None
@@ -1276,6 +1277,11 @@ class CPRNXEngine:
                         direct_cert_bound=dir_b,
                         accumulated_cert_bound=acc_b,
                     )
+                    if self.witnesses is not None:
+                        self.witnesses[task_id] = {
+                            "W1": W1.copy(), "b1": b1.copy(), "W2": W2.copy(), "b2": b2.copy(), "w_skip": wsk.copy(),
+                            "uses_raw": uses_raw, "ref_ids": active_refs, "in_dim": len(ch_bounds),
+                        }
                     break
 
         self.neg_checks += 1

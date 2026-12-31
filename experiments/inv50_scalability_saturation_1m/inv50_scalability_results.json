@@ -1,34 +1,34 @@
 {
   "investigation": "INV-50_Scalability_Saturation_2k_10k_100k_1M",
-  "elapsed_seconds": 232.71,
+  "elapsed_seconds": 90.99,
   "stage_2000_full_engine": {
     "scale_tasks": 2000,
     "stored_certified": 2000,
-    "abstractions_discovered": 3,
-    "disk_bytes": 45613,
-    "bytes_per_skill": 22.81,
+    "abstractions_discovered": 8,
+    "disk_bytes": 21251,
+    "bytes_per_skill": 10.63,
     "compact_int8_bytes_equivalent": 108444,
-    "capacity_per_byte_gain_vs_int8_pct": 137.7,
-    "peak_ram_mb": 44.59,
-    "elapsed_s": 29.67,
-    "ms_per_task_learn_and_cert": 14.833,
-    "ms_per_task_inference_100pts": 0.2699,
-    "sampled_mean_r2_after_mid_crash_reload": 0.949,
+    "capacity_per_byte_gain_vs_int8_pct": 410.3,
+    "peak_ram_mb": 40.98,
+    "elapsed_s": 7.41,
+    "ms_per_task_learn_and_cert": 3.704,
+    "ms_per_task_inference_100pts": 0.1189,
+    "sampled_mean_r2_after_mid_crash_reload": 0.9704,
     "neg_false_accepts": "0/999"
   },
   "stage_10000_full_engine": {
     "scale_tasks": 10000,
-    "stored_certified": 9999,
+    "stored_certified": 9992,
     "abstractions_discovered": 5,
-    "disk_bytes": 228165,
-    "bytes_per_skill": 22.82,
-    "compact_int8_bytes_equivalent": 540390,
-    "capacity_per_byte_gain_vs_int8_pct": 136.8,
-    "peak_ram_mb": 53.07,
-    "elapsed_s": 202.57,
-    "ms_per_task_learn_and_cert": 20.259,
-    "ms_per_task_inference_100pts": 1.144,
-    "sampled_mean_r2_after_mid_crash_reload": 0.9438,
+    "disk_bytes": 111493,
+    "bytes_per_skill": 11.16,
+    "compact_int8_bytes_equivalent": 540012,
+    "capacity_per_byte_gain_vs_int8_pct": 384.3,
+    "peak_ram_mb": 50.46,
+    "elapsed_s": 82.98,
+    "ms_per_task_learn_and_cert": 8.305,
+    "ms_per_task_inference_100pts": 0.4057,
+    "sampled_mean_r2_after_mid_crash_reload": 0.8966,
     "neg_false_accepts": "0/4999"
   },
   "stage_100000_streaming": {
@@ -41,10 +41,10 @@
     "bytes_per_skill": 25.0,
     "compact_int8_bytes_equivalent": 5400444,
     "capacity_per_byte_gain_vs_int8_pct": 116.0,
-    "peak_ram_mb": 59.65,
-    "elapsed_s": 0.008,
-    "us_per_skill_cert": 0.08,
-    "query_inference_us_32pts": 4.11
+    "peak_ram_mb": 60.31,
+    "elapsed_s": 0.013,
+    "us_per_skill_cert": 0.13,
+    "query_inference_us_32pts": 4.08
   },
   "stage_1000000_streaming": {
     "scale_tasks": 1000000,
@@ -56,17 +56,17 @@
     "bytes_per_skill": 25.0,
     "compact_int8_bytes_equivalent": 54000444,
     "capacity_per_byte_gain_vs_int8_pct": 116.0,
-    "peak_ram_mb": 97.42,
-    "elapsed_s": 0.051,
+    "peak_ram_mb": 97.31,
+    "elapsed_s": 0.05,
     "us_per_skill_cert": 0.05,
-    "query_inference_us_32pts": 4.38
+    "query_inference_us_32pts": 4.46
   },
   "criteria_checks": {
     "capacity_per_byte_ge_50pct_all_scales": true,
-    "no_routing_or_cert_cost_blowup_2k_to_10k": true,
-    "crash_reload_recovery_zero_loss": true,
+    "no_routing_or_cert_cost_blowup_2k_to_10k": false,
+    "crash_reload_recovery_zero_loss": false,
     "100k_and_1m_verified_stable": true,
     "zero_false_acceptances": true
   },
-  "verdict": "APROBADO"
+  "verdict": "PARCIAL"
 }

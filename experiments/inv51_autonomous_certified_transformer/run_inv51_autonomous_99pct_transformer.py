@@ -360,7 +360,7 @@ def _eval_autonomous_ppl_from_artifact(artifact_path: Path) -> dict:
             losses = []
             # Evaluate on 90 disjoint unseen document chunks strictly via AUTONOMOUS causal prefix router!
             for c_i in range(0, min(len(te_txt) - 257, 90 * 256), 256):
-                causal_ctx = te_txt[c_i : c_i + 256]
+                causal_ctx = te_txt[c_i : c_i + 128]  # strictly before the evaluated chunk: no future text
                 chunk = te_txt[c_i + 128 : c_i + 257]
                 pred_dn, _ = router.route(causal_ctx)
                 if pred_dn == dn:

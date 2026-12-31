@@ -1,12 +1,15 @@
 {
   "investigation": "INV-44_Integral_Exact_Rational_Certification_FullChain",
-  "elapsed_seconds": 38.42,
+  "elapsed_seconds": 39.8,
   "full_chain_bundle_audit": {
     "clean_full_chain_report": {
       "bundle_bytes": 2524,
       "file_exact_Q_passed": true,
       "direct_neural_to_x1_checked_Q": 3,
       "direct_neural_to_x1_violations": 0,
+      "skills_requiring_witness": 3,
+      "skills_missing_witness": [],
+      "original_weights_anchored": true,
       "full_chain_verified_from_disk": true
     },
     "tamper_attacks_rejected": "5/5",

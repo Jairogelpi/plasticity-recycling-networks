@@ -37,3 +37,7 @@ Controles: 0 falsas aceptaciones en 157.091 comprobaciones, auditoría racional 
 - ε = 0,30 es holgado frente a salidas de magnitud en torno a 1. La certificación es respecto a la red aprendida, no respecto a la función verdadera.
 - **Originalidad: adaptado.** El diccionario compartido entre tareas es conocido (ELLA, CoLLA); se añade certificación por habilidad y contabilidad de bytes.
 - `attack` es una búsqueda, no una prueba: puede no encontrar el peor punto, así que la pérdida real del verificador puede ser menor que la medida.
+
+## Nota posterior (2026-12-31)
+
+[`INV-58`](../INV-58/REPORT.md): una regresión directa con base compartida, sin red neuronal, resuelve las mismas tareas (`460,4` vs `463,2`) y `+52,5 %` más con `R² ≥ 0,95`. El resultado de arriba solo vale frente a métodos que parten de las mismas redes.
