@@ -5,3 +5,4 @@ import CPRN.Stateful
 import CPRN.Plasticity
 import CPRN.CompositionDomain
 import CPRN.RetrospectiveReorg
+import CPRN.ExactSerializedChecker

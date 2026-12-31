@@ -966,7 +966,7 @@ def indep_verify_local_x1_diff(
             if i not in used:
                 max_a = max(0.0, sb + sum(sw[j] * (channel_bounds[j][1] if sw[j] >= 0.0 else channel_bounds[j][0]) for j in range(in_dim)))
                 err += abs(sa) * max_a
-        return float(err + 1e-9)
+        return float(np.nextafter(err + 1e-9 * (1.0 + abs(err)), np.inf))
 
     ub = _local_bound(old_body, new_body)
     # Mandatory corrupted negative control
@@ -975,26 +975,27 @@ def indep_verify_local_x1_diff(
     struct.pack_into("<e", bad, 2, float(np.float16(orig_b + max(0.50, 3.0 * float(max_allowed_delta)))))
     bad_ub = _local_bound(old_body, bytes(bad))
     neg_ok = bool(bad_ub > max_allowed_delta)
-    if ub <= max_allowed_delta and neg_ok:
+    ub_safe = float(np.nextafter(ub, np.inf))
+    if ub_safe <= max_allowed_delta and neg_ok:
         return IndepEquivalenceReport(
             status="ACCEPTED",
-            sound_diff_bound=round(ub, 6),
-            max_allowed_delta=round(float(max_allowed_delta), 6),
+            sound_diff_bound=ub_safe,
+            max_allowed_delta=float(max_allowed_delta),
             bab_boxes_explored=1,
             counterexample_x=None,
             counterexample_diff=None,
             neg_control_rejected=True,
-            reason=f"ACCEPTED (Local Box Differential IBP): sound diff {ub:.6f} <= {max_allowed_delta:.6f}.",
+            reason=f"ACCEPTED (Local Box Differential IBP): sound diff {ub_safe:.6f} <= {max_allowed_delta:.6f}.",
         )
     return IndepEquivalenceReport(
         status="REJECTED",
-        sound_diff_bound=round(ub, 6),
-        max_allowed_delta=round(float(max_allowed_delta), 6),
+        sound_diff_bound=ub_safe,
+        max_allowed_delta=float(max_allowed_delta),
         bab_boxes_explored=1,
         counterexample_x=None,
         counterexample_diff=None,
         neg_control_rejected=neg_ok,
-        reason=f"REJECTED (Local Box Differential IBP): sound diff {ub:.6f} > {max_allowed_delta:.6f} (neg_ok={neg_ok}).",
+        reason=f"REJECTED (Local Box Differential IBP): sound diff {ub_safe:.6f} > {max_allowed_delta:.6f} (neg_ok={neg_ok}).",
     )
 
 
@@ -1100,27 +1101,28 @@ def indep_verify_refactoring_equivalence(
     )
     neg_rejected = not bad_ok
 
-    if ok and neg_rejected:
+    ub_safe = float(np.nextafter(ub, np.inf))
+    if ok and neg_rejected and ub_safe <= max_allowed_delta:
         return IndepEquivalenceReport(
             status="ACCEPTED",
-            sound_diff_bound=round(ub, 6),
-            max_allowed_delta=round(float(max_allowed_delta), 6),
+            sound_diff_bound=ub_safe,
+            max_allowed_delta=float(max_allowed_delta),
             bab_boxes_explored=boxes,
             counterexample_x=None,
             counterexample_diff=None,
             neg_control_rejected=True,
-            reason=f"ACCEPTED (DeepPoly+BaB, {boxes} boxes): sound diff {ub:.5f} <= {max_allowed_delta:.5f}.",
+            reason=f"ACCEPTED (DeepPoly+BaB, {boxes} boxes): sound diff {ub_safe:.5f} <= {max_allowed_delta:.5f}.",
         )
     return IndepEquivalenceReport(
         status="REJECTED",
-        sound_diff_bound=round(ub, 6),
-        max_allowed_delta=round(float(max_allowed_delta), 6),
+        sound_diff_bound=ub_safe,
+        max_allowed_delta=float(max_allowed_delta),
         bab_boxes_explored=boxes,
         counterexample_x=cx,
         counterexample_diff=round(cdiff, 6) if cdiff is not None else None,
         neg_control_rejected=neg_rejected,
         reason=(
-            f"REJECTED (DeepPoly+BaB, {boxes} boxes): sound diff {ub:.5f} > {max_allowed_delta:.5f}"
+            f"REJECTED (DeepPoly+BaB, {boxes} boxes): sound diff {ub_safe:.5f} > {max_allowed_delta:.5f}"
             + (f" (counterexample diff={cdiff:.5f})" if cdiff is not None else "")
             + f", neg_ok={neg_rejected}."
         ),

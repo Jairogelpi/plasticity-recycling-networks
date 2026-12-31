@@ -1,0 +1,77 @@
+{
+  "investigation": "INV-42_LargeScale_Continual_Cycle2_Advantage_32KiB",
+  "b_max_bytes": 32768,
+  "n_stream_tasks": 1998,
+  "elapsed_seconds": 416.64,
+  "CPRN_X_ContinualC2": {
+    "method": "CPRN_X_ContinualC2",
+    "solved_certified_only": 975,
+    "solved_total": 975,
+    "stored_certified": 1017,
+    "stored_fallbacks": 0,
+    "abstractions_discovered": 31,
+    "reorg_skills_refactored": 63,
+    "reorg_bytes_reclaimed": 3775,
+    "reorg_wave_log": [
+      {
+        "t": 31,
+        "saved": 1156,
+        "ref": 17,
+        "abs": 7
+      },
+      {
+        "t": 364,
+        "saved": 1375,
+        "ref": 22,
+        "abs": 10
+      },
+      {
+        "t": 697,
+        "saved": 974,
+        "ref": 15,
+        "abs": 7
+      }
+    ],
+    "disk_bytes": 32261,
+    "total_accounted_bytes": 32653,
+    "saturated_at": 1017,
+    "mean_forgetting_early_tasks": 0.0,
+    "neg_false_accepts": "0/1260",
+    "wipe_norm": 0.0,
+    "exact_Q_audit_all_passed": true,
+    "elapsed_s": 302.08
+  },
+  "ForwardOnly_CPRN": {
+    "method": "ForwardOnly_CPRN",
+    "solved_certified_only": 946,
+    "solved_total": 946,
+    "stored_certified": 985,
+    "stored_fallbacks": 0,
+    "abstractions_discovered": 0,
+    "reorg_skills_refactored": 0,
+    "reorg_bytes_reclaimed": 0,
+    "reorg_wave_log": [],
+    "disk_bytes": 32247,
+    "total_accounted_bytes": 32639,
+    "saturated_at": 985,
+    "mean_forgetting_early_tasks": 0.0,
+    "neg_false_accepts": "0/986",
+    "wipe_norm": 0.0,
+    "exact_Q_audit_all_passed": true,
+    "elapsed_s": 63.96
+  },
+  "Compact_INT8_h4": {
+    "method": "Compact_INT8_h4",
+    "solved_total": 392,
+    "stored": 598,
+    "total_accounted_bytes": 32736,
+    "elapsed_s": 18.2,
+    "certified": false
+  },
+  "Kill_Switch": {
+    "solved_total": 0
+  },
+  "cert_task_gain_over_forward_only_abs": 29,
+  "cert_task_gain_over_forward_only_pct": 3.07,
+  "cert_task_ratio_vs_int8_x": 2.49
+}

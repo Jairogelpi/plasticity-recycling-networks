@@ -7,6 +7,8 @@
 
 ---
 
+> **Nota de auditoría y corrección (2026-12-31):** Una revisión de código posterior señaló dos limitaciones importantes de `INV-36` e `INV-37`: (1) `INV-36` construyó sus 6 corpus repitiendo fragmentos cortos `35×` (lo que produce solapamiento train/test y PPL artificial de `1,17`) y aplicó un preentrenamiento distinto al de la línea base secuencial; (2) `INV-37` utilizó transacciones y reglas simuladas (`rng.uniform`) y cotas SLA sobre el mecanismo aprendido, por lo que debe interpretarse como una **simulación empresarial controlada**, no como ERP en producción. Ambos límites se resuelven con datos y corpus 100 % reales en **`INV-38`–`INV-42`** ([research/INV-38_to_42/PREREGISTRATION.md](../INV-38_to_42/PREREGISTRATION.md)).
+
 ## 0. Resumen Ejecutivo y Balance Honesto del Preregistro
 
 Este ciclo ejecuta íntegramente las **cinco demostraciones decisivas (`INV-33` → `INV-37`)** propuestas por la revisión externa tras `INV-32` (`af5a940`), añadiendo además una aceleración real de cómputo de **`6,18×`** y **agrupación no supervisada de subespacios funcionales** para flujos heterogéneos multi-familia.

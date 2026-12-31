@@ -1,0 +1,377 @@
+{
+  "investigation": "INV-40_Official_External_Rivals_RustStitch_LightGBM_Sklearn_Feynman_UCI",
+  "elapsed_seconds": 56.17,
+  "partA_MIT_Feynman_10_laws": {
+    "official_stitch_core_on_ground_truth_feynman_ASTs": {
+      "stitch_version": "0.1.29 (official Rust Bowers et al. POPL 2023)",
+      "abstractions_discovered": [
+        "fn_0() := (mul x0 (mul x1 x2))",
+        "fn_1(#0) := (mul #0 #0)",
+        "fn_2() := (mul x0)"
+      ],
+      "rewritten_programs": [
+        "(fn_2 x1)",
+        "(div x0 (mul x1 (fn_1 x2)))",
+        "(mul 0.5 (fn_2 (add (fn_1 x1) (add (fn_1 x2) (fn_1 x3)))))",
+        "fn_0",
+        "(div (fn_2 x1) (sqrt (sub 1.0 (fn_1 x1))))",
+        "(div (add (fn_2 x1) (mul x2 x3)) (add x0 x2))",
+        "(mul 0.25 (fn_2 (mul (add (fn_1 x1) (fn_1 x2)) (fn_1 x3))))",
+        "(div 1.0 (add (div 1.0 x0) (div x1 x2)))",
+        "(div fn_0 x3)",
+        "(div fn_0 x3)"
+      ],
+      "elapsed_s": 0.0445
+    },
+    "CPRN_X": {
+      "mean_r2": 0.9454,
+      "per_law_r2": [
+        0.9946,
+        0.9783,
+        0.7944,
+        0.9851,
+        0.9489,
+        0.9882,
+        0.9484,
+        0.9366,
+        0.9316,
+        0.9475
+      ],
+      "certified_count": "10/10",
+      "serialized_disk_bytes": 800,
+      "elapsed_s": 3.908,
+      "wipe_norm": 0.0,
+      "exact_Q_audit_all_passed": true,
+      "neg_false_accepts": "0/10",
+      "certified_continuous": true
+    },
+    "Official_Stitch_Symbolic_EqualCompute": {
+      "mean_r2": 0.8183,
+      "per_law_r2": [
+        0.9998,
+        0.8019,
+        0.6782,
+        0.8808,
+        0.9941,
+        0.9662,
+        0.7073,
+        0.6668,
+        0.6534,
+        0.8341
+      ],
+      "serialized_disk_bytes": 311,
+      "stitch_abstractions_on_learned": [
+        "fn_0(#0) := (add x0 (add x1 #0))",
+        "fn_1(#0) := (add (mul #0 #0))",
+        "fn_2() := (mul x0 x1)"
+      ],
+      "elapsed_s": 1.222,
+      "certified_continuous": false
+    },
+    "Official_Sklearn_LightGBM_Rivals": {
+      "LightGBM_Official": {
+        "mean_r2": 0.9149,
+        "per_law_r2": [
+          0.983,
+          0.9298,
+          0.8199,
+          0.9484,
+          0.9837,
+          0.9598,
+          0.8193,
+          0.9573,
+          0.8816,
+          0.8667
+        ],
+        "serialized_disk_bytes": 225516,
+        "elapsed_s": 2.334,
+        "certified_continuous": false
+      },
+      "HistGBR_Official": {
+        "mean_r2": 0.9281,
+        "per_law_r2": [
+          0.9854,
+          0.9436,
+          0.8417,
+          0.9546,
+          0.9878,
+          0.9645,
+          0.8507,
+          0.961,
+          0.9025,
+          0.8897
+        ],
+        "serialized_disk_bytes": 325353,
+        "elapsed_s": 5.42,
+        "certified_continuous": false
+      },
+      "RandomForest_Official": {
+        "mean_r2": 0.9072,
+        "per_law_r2": [
+          0.9905,
+          0.9548,
+          0.6941,
+          0.9364,
+          0.9898,
+          0.9497,
+          0.8328,
+          0.9545,
+          0.8764,
+          0.8927
+        ],
+        "serialized_disk_bytes": 2416427,
+        "elapsed_s": 5.08,
+        "certified_continuous": false
+      },
+      "MLPRegressor_Official": {
+        "mean_r2": 0.916,
+        "per_law_r2": [
+          0.9441,
+          0.9206,
+          0.8886,
+          0.9005,
+          0.928,
+          0.9422,
+          0.9199,
+          0.9105,
+          0.8942,
+          0.9116
+        ],
+        "serialized_disk_bytes": 154327,
+        "elapsed_s": 5.474,
+        "certified_continuous": false
+      },
+      "Ridge_Official": {
+        "mean_r2": 0.7445,
+        "per_law_r2": [
+          0.9373,
+          0.7973,
+          0.1993,
+          0.8602,
+          0.9153,
+          0.9356,
+          0.19,
+          0.9161,
+          0.8491,
+          0.8447
+        ],
+        "serialized_disk_bytes": 3839,
+        "elapsed_s": 0.071,
+        "certified_continuous": false
+      }
+    },
+    "Kill_Switch_mean_r2": 0.0142
+  },
+  "partB_Real_Public_UCI_Datasets": {
+    "UCI_Energy_HeatingLoad": {
+      "n_samples": 768,
+      "CPRN_X": {
+        "r2_test": 0.9456,
+        "disk_bytes": 180,
+        "elapsed_s": 0.281,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.9973,
+        "disk_bytes": 52261,
+        "elapsed_s": 0.723,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.9978,
+        "disk_bytes": 792896,
+        "elapsed_s": 1.621,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.8981,
+        "disk_bytes": 17161,
+        "elapsed_s": 0.931,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.9263,
+        "disk_bytes": 405,
+        "elapsed_s": 0.003,
+        "certified": false
+      }
+    },
+    "UCI_Energy_CoolingLoad": {
+      "n_samples": 768,
+      "CPRN_X": {
+        "r2_test": 0.9174,
+        "disk_bytes": 180,
+        "elapsed_s": 0.181,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.9838,
+        "disk_bytes": 52399,
+        "elapsed_s": 1.233,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.9717,
+        "disk_bytes": 823165,
+        "elapsed_s": 0.895,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.8606,
+        "disk_bytes": 17246,
+        "elapsed_s": 0.698,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.8891,
+        "disk_bytes": 407,
+        "elapsed_s": 0.003,
+        "certified": false
+      }
+    },
+    "UCI_WineRed_Quality": {
+      "n_samples": 1599,
+      "CPRN_X": {
+        "r2_test": 0.3068,
+        "disk_bytes": 147,
+        "elapsed_s": 0.216,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.3658,
+        "disk_bytes": 60010,
+        "elapsed_s": 1.1,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.3892,
+        "disk_bytes": 464935,
+        "elapsed_s": 2.025,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.3168,
+        "disk_bytes": 17231,
+        "elapsed_s": 1.969,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.3017,
+        "disk_bytes": 403,
+        "elapsed_s": 0.007,
+        "certified": false
+      }
+    },
+    "UCI_WineWhite_Quality": {
+      "n_samples": 4898,
+      "CPRN_X": {
+        "r2_test": 0.2905,
+        "disk_bytes": 168,
+        "elapsed_s": 0.426,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.4392,
+        "disk_bytes": 90748,
+        "elapsed_s": 2.456,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.4507,
+        "disk_bytes": 982658,
+        "elapsed_s": 2.783,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.3315,
+        "disk_bytes": 17438,
+        "elapsed_s": 6.858,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.2538,
+        "disk_bytes": 400,
+        "elapsed_s": 0.004,
+        "certified": false
+      }
+    },
+    "UCI_BreastCancer_Area": {
+      "n_samples": 569,
+      "CPRN_X": {
+        "r2_test": 0.9611,
+        "disk_bytes": 137,
+        "elapsed_s": 0.17,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.9504,
+        "disk_bytes": 41759,
+        "elapsed_s": 0.576,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.9794,
+        "disk_bytes": 733393,
+        "elapsed_s": 1.077,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.9087,
+        "disk_bytes": 17045,
+        "elapsed_s": 0.349,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.9162,
+        "disk_bytes": 406,
+        "elapsed_s": 0.004,
+        "certified": false
+      }
+    },
+    "California_Housing_Price": {
+      "n_samples": 3000,
+      "CPRN_X": {
+        "r2_test": 0.8109,
+        "disk_bytes": 201,
+        "elapsed_s": 0.283,
+        "certified": true,
+        "exact_Q_passed": true,
+        "neg_FA": "0/1"
+      },
+      "LightGBM": {
+        "r2_test": 0.863,
+        "disk_bytes": 83900,
+        "elapsed_s": 1.125,
+        "certified": false
+      },
+      "RandomForest": {
+        "r2_test": 0.8354,
+        "disk_bytes": 1436796,
+        "elapsed_s": 2.231,
+        "certified": false
+      },
+      "MLPRegressor": {
+        "r2_test": 0.8152,
+        "disk_bytes": 17018,
+        "elapsed_s": 1.158,
+        "certified": false
+      },
+      "Ridge": {
+        "r2_test": 0.7156,
+        "disk_bytes": 406,
+        "elapsed_s": 0.005,
+        "certified": false
+      }
+    }
+  }
+}

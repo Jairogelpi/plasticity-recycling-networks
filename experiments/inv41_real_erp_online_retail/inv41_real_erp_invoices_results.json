@@ -1,0 +1,157 @@
+{
+  "investigation": "INV-41_Real_Historical_ERP_Invoices_UCI_Online_Retail_352",
+  "dataset": "UCI Machine Learning Repository #352 (Online Retail, UK ERP 2010-2011, 0% synthetic)",
+  "chronological_split": "Train: Dec 2010 - Sep 2011 | Held-Out Test: Oct 2011 - Dec 2011 (Q4)",
+  "total_real_invoices_parsed": 19934,
+  "total_q4_held_out_invoices_evaluated": 2240,
+  "elapsed_seconds": 123.56,
+  "cycle2_on_7_real_erp_markets": {
+    "disk_before_B": 846,
+    "disk_after_B": 846,
+    "delta_B": 0,
+    "abstractions_discovered": 0,
+    "markets_refactored": 0,
+    "detail": {
+      "net_bytes_saved": 0,
+      "bytes_before": 1310,
+      "bytes_after": 1310,
+      "skills_refactored": 0,
+      "abstractions_added": 0,
+      "atoms_added": 0,
+      "rollbacks": 13
+    }
+  },
+  "CPRN_X_ColdReloaded": {
+    "mean_r2_all_10": 0.8721,
+    "mean_r2_3_new_markets": 0.8634,
+    "mean_gbp_mae": 222.56,
+    "mean_ground_truth_sla_breach_pct": 20.58,
+    "disk_bytes": 913,
+    "certified_markets": "10/10",
+    "train_s": 12.132,
+    "q4_inference_ms": 12.78,
+    "wipe_norm": 0.0,
+    "exact_Q_audit_all_passed": true,
+    "neg_false_accepts": "0/23"
+  },
+  "ForwardOnly_CPRN": {
+    "mean_r2_all_10": 0.8721,
+    "mean_r2_3_new_markets": 0.8634,
+    "disk_bytes": 913
+  },
+  "Official_Rivals": {
+    "LightGBM_Official": {
+      "mean_r2_all_10": 0.5699,
+      "mean_r2_3_new_markets": 0.058,
+      "mean_gbp_mae": 448.58,
+      "mean_ground_truth_sla_breach_pct": 34.15,
+      "serialized_disk_bytes": 181281,
+      "train_s": 2.322,
+      "q4_inference_ms": 73.42,
+      "certified": false
+    },
+    "RandomForest_Official": {
+      "mean_r2_all_10": 0.8264,
+      "mean_r2_3_new_markets": 0.7399,
+      "mean_gbp_mae": 213.04,
+      "mean_ground_truth_sla_breach_pct": 27.26,
+      "serialized_disk_bytes": 1832864,
+      "train_s": 3.561,
+      "q4_inference_ms": 161.97,
+      "certified": false
+    },
+    "MLPRegressor_Official": {
+      "mean_r2_all_10": 0.5907,
+      "mean_r2_3_new_markets": 0.2861,
+      "mean_gbp_mae": 251.27,
+      "mean_ground_truth_sla_breach_pct": 36.43,
+      "serialized_disk_bytes": 174702,
+      "train_s": 5.884,
+      "q4_inference_ms": 12.75,
+      "certified": false
+    }
+  },
+  "Kill_Switch_mean_r2": -1.086,
+  "per_market_cprn_x": {
+    "UK_SmallOrders_1_5lines": {
+      "n_tr": 600,
+      "n_q4": 600,
+      "cprn_r2": 0.9346,
+      "gbp_mae": 89.1,
+      "gbp_median_ae": 16.96,
+      "ground_truth_sla_breach_pct": 12.83
+    },
+    "UK_MidOrders_6_20lines": {
+      "n_tr": 600,
+      "n_q4": 600,
+      "cprn_r2": 0.8338,
+      "gbp_mae": 124.64,
+      "gbp_median_ae": 45.14,
+      "ground_truth_sla_breach_pct": 23.17
+    },
+    "UK_LargeOrders_21plus": {
+      "n_tr": 600,
+      "n_q4": 600,
+      "cprn_r2": 0.9183,
+      "gbp_mae": 170.13,
+      "gbp_median_ae": 57.98,
+      "ground_truth_sla_breach_pct": 14.67
+    },
+    "Germany_ERP": {
+      "n_tr": 314,
+      "n_q4": 143,
+      "cprn_r2": 0.9038,
+      "gbp_mae": 102.35,
+      "gbp_median_ae": 49.48,
+      "ground_truth_sla_breach_pct": 18.18
+    },
+    "France_ERP": {
+      "n_tr": 275,
+      "n_q4": 117,
+      "cprn_r2": 0.7286,
+      "gbp_mae": 192.75,
+      "gbp_median_ae": 48.26,
+      "ground_truth_sla_breach_pct": 19.66
+    },
+    "EIRE_ERP": {
+      "n_tr": 205,
+      "n_q4": 83,
+      "cprn_r2": 0.8984,
+      "gbp_mae": 152.25,
+      "gbp_median_ae": 84.86,
+      "ground_truth_sla_breach_pct": 12.05
+    },
+    "Spain_ERP": {
+      "n_tr": 66,
+      "n_q4": 24,
+      "cprn_r2": 0.9136,
+      "gbp_mae": 137.49,
+      "gbp_median_ae": 72.79,
+      "ground_truth_sla_breach_pct": 20.83
+    },
+    "Netherlands_ERP_New": {
+      "n_tr": 40,
+      "n_q4": 33,
+      "cprn_r2": 0.9504,
+      "gbp_mae": 821.95,
+      "gbp_median_ae": 112.1,
+      "ground_truth_sla_breach_pct": 33.33
+    },
+    "Belgium_ERP_New": {
+      "n_tr": 40,
+      "n_q4": 26,
+      "cprn_r2": 0.6992,
+      "gbp_mae": 97.21,
+      "gbp_median_ae": 70.99,
+      "ground_truth_sla_breach_pct": 15.38
+    },
+    "Switzerland_ERP_New": {
+      "n_tr": 40,
+      "n_q4": 14,
+      "cprn_r2": 0.9406,
+      "gbp_mae": 337.68,
+      "gbp_median_ae": 132.08,
+      "ground_truth_sla_breach_pct": 35.71
+    }
+  }
+}

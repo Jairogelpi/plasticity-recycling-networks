@@ -1,0 +1,40 @@
+{
+  "investigation": "INV-38_EndToEnd_Exact_Rational_Soundness_and_Lean4_ExecChecker",
+  "elapsed_seconds": 9.29,
+  "lean4_22_theorems": {
+    "available": true,
+    "build_rc": 0,
+    "check_rc": 0,
+    "theorems_count": 22,
+    "zero_sorry_verified": true,
+    "executable_lean_checker_verified": true,
+    "passed": true
+  },
+  "real_serialized_cprnx_exact_Q_audit": {
+    "n_abstractions": 3,
+    "n_skills": 12,
+    "reorg_bytes_reclaimed": 311,
+    "numpy_file_audit_all_passed": true,
+    "exact_Q_file_audit": {
+      "file_bytes": 540,
+      "checked_nodes_exact_Q": 15,
+      "dag_cycles": 0,
+      "exact_vs_stored_fp16_violations": 0,
+      "exact_vs_numpy_fp64_violations": 0,
+      "exact_eps_overflows": 0,
+      "all_exact_passed": true
+    },
+    "corrupted_file_rejected_exact_Q": true,
+    "passed": true
+  },
+  "exact_Q_vs_numpy_500_cases": {
+    "total_cases": 500,
+    "catastrophic_cancellation_cases": 100,
+    "exact_Q_vs_numpy_envelope_violations": 0,
+    "exact_Q_eval_vs_numpy_diff_violations": 0,
+    "exact_Q_eval_vs_exact_Q_diff_violations": 0,
+    "neg_ctrl_failures": 0,
+    "passed": true
+  },
+  "all_passed": true
+}

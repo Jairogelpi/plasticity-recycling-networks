@@ -1,0 +1,88 @@
+{
+  "investigation": "INV-39_Real_Public_NonRepeated_Corpora_Transformer_IdenticalProtocol",
+  "corpora_audit": {
+    "shakespeare": {
+      "train_chars": 260000,
+      "test_chars": 65000,
+      "verbatim_32gram_overlap_pct": 0.0
+    },
+    "python_stdlib": {
+      "train_chars": 260000,
+      "test_chars": 65000,
+      "verbatim_32gram_overlap_pct": 1.157
+    },
+    "lean4_stdlib": {
+      "train_chars": 260000,
+      "test_chars": 65000,
+      "verbatim_32gram_overlap_pct": 9.283
+    },
+    "tech_markdown": {
+      "train_chars": 154976,
+      "test_chars": 59337,
+      "verbatim_32gram_overlap_pct": 2.617
+    }
+  },
+  "identical_base_checkpoint_protocol": true,
+  "elapsed_seconds": 481.97,
+  "cycle1_certified_mlp_blocks": "16/16",
+  "cycle2_certified_mlp_blocks": "16/16",
+  "cycle2_chosen_configs": [
+    "r24_i8",
+    "r24_i8",
+    "r24_i8",
+    "r16_i8"
+  ],
+  "cycle2_neg_false_accepts": "0/16",
+  "max_post_cycle2_crown_bound": 0.37817,
+  "cycle2_reorg_time_s": 1.78,
+  "memory_accounting_mlps_4_domains": {
+    "dense_4_domains_fp16_bytes": 4214784,
+    "single_dense_model_mlp_fp16_bytes": 1053696,
+    "cycle1_pruned_4_domains_bytes": 398912,
+    "cycle2_shared_subspace_disk_bytes": 184288,
+    "delta_B_cycle2_vs_cycle1": -214624,
+    "cycle2_compression_vs_cycle1_pct": 53.8,
+    "cycle2_compression_vs_dense_4dom_x": 22.87,
+    "all_4_domains_smaller_than_1_dense_model": true
+  },
+  "active_layer_weight_norm_after_wipe": 0.0,
+  "causal_prefix_routing_acc_unseen_docs_pct": 87.23,
+  "unseen_document_perplexity": {
+    "Shared_Base_Before_Adapt": {
+      "shakespeare": 19.345,
+      "python_stdlib": 21.244,
+      "lean4_stdlib": 21.797,
+      "tech_markdown": 24.721
+    },
+    "Standard_Sequential_IdenticalBase": {
+      "shakespeare": 26.806,
+      "python_stdlib": 23.513,
+      "lean4_stdlib": 21.245,
+      "tech_markdown": 11.267
+    },
+    "Experience_Replay_20pct_IdenticalBase": {
+      "shakespeare": 14.545,
+      "python_stdlib": 15.861,
+      "lean4_stdlib": 15.885,
+      "tech_markdown": 11.872
+    },
+    "CPRN_X_Cycle1": {
+      "shakespeare": 12.223,
+      "python_stdlib": 15.075,
+      "lean4_stdlib": 17.415,
+      "tech_markdown": 14.763
+    },
+    "CPRN_X_Cycle2_AfterWipe": {
+      "shakespeare": 12.223,
+      "python_stdlib": 15.074,
+      "lean4_stdlib": 17.414,
+      "tech_markdown": 14.763
+    },
+    "mean_ppl_base": 21.777,
+    "mean_ppl_std_seq": 20.708,
+    "mean_ppl_replay20": 14.541,
+    "mean_ppl_cprn_c1": 14.869,
+    "mean_ppl_cprn_c2": 14.868
+  },
+  "mlp_inference_speedup_x": 5.13
+}

@@ -27,6 +27,8 @@ and runs an executable certificate verification self-check compiled directly fro
 #print axioms CPRN.fp_outward_rounding_chain_sound
 #print axioms CPRN.epistemic_negative_marginal_memory_iff
 #print axioms CPRN.monotonic_domain_descendant_preservation
+#print axioms CPRN.intervalRelu_sound
+#print axioms CPRN.exact_serialized_cert_checker_sound
 
 def main : IO Unit := do
   IO.println "=== cprncheck (Lean 4 v4.37.1 Formal Verifier) ==="
@@ -37,4 +39,7 @@ def main : IO Unit := do
   IO.println s!"CPRN_Factorized(b_eff=110, T=100) = {bCprnGood} B (approves: {CPRN.economicApprove 684 110})"
   IO.println s!"CPRN_Incompressible(b_eff=608, T=100) = {bCprnBad} B (worsens PackNet: {decide (bPack < bCprnBad)})"
   IO.println s!"Superposition witness at x=-1: before={CPRN.denseTask2 1 0 2 (-1)}, after={CPRN.denseTask2 (-1) 0 2 (-1)}"
-  IO.println "All 20 Lean 4 theorems compiled with ZERO sorry."
+  let validRec : CPRN.SerializedCertRecord := { direct_bound := 12000, upstream_lipschitz_sum := 18500, stored_accum_bound := 31000, eps_max := 350000 }
+  let badRec : CPRN.SerializedCertRecord := { direct_bound := 200000, upstream_lipschitz_sum := 180000, stored_accum_bound := 380000, eps_max := 350000 }
+  IO.println s!"Executable Lean4 Serialized Checker: valid={CPRN.checkSerializedCert validRec}, invalid_rejected={!CPRN.checkSerializedCert badRec}"
+  IO.println "All 22 Lean 4 theorems compiled with ZERO sorry."

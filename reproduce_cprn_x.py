@@ -71,9 +71,9 @@ def main() -> int:
         if cand_lake.exists():
             lake = str(cand_lake)
     if lake:
-        rc1, dt1 = _run([lake, "build"], cwd=ROOT / "theory" / "lean", label="Lean 4 lake build (20 theorems)")
+        rc1, dt1 = _run([lake, "build"], cwd=ROOT / "theory" / "lean", label="Lean 4 lake build (22 theorems)")
         rc2, dt2 = _run([lake, "exe", "cprncheck"], cwd=ROOT / "theory" / "lean", label="Lean 4 cprncheck")
-        summary.append({"step": "Lean4_20_Theorems", "passed": rc1 == 0 and rc2 == 0, "elapsed_s": round(dt1 + dt2, 2)})
+        summary.append({"step": "Lean4_22_Theorems", "passed": rc1 == 0 and rc2 == 0, "elapsed_s": round(dt1 + dt2, 2)})
     else:
         print("[WARN] `lake` (Lean 4) not found on PATH; skipping Lean build check.", flush=True)
         summary.append({"step": "Lean4_20_Theorems", "passed": None, "elapsed_s": 0.0})
@@ -115,6 +115,7 @@ def main() -> int:
         ("tests/test_inv31_cprn_x.py", "tests.test_inv31_cprn_x"),
         ("tests/test_inv32_verifier_soundness_and_audit_closure.py", "tests.test_inv32_verifier_soundness_and_audit_closure"),
         ("tests/test_inv33_to_37_cprn_x_master.py", "tests.test_inv33_to_37_cprn_x_master"),
+        ("tests/test_inv38_to_42_external_closure.py", "tests.test_inv38_to_42_external_closure"),
     ]
     for rel_p, mod_name in test_modules:
         if (ROOT / rel_p).exists():
