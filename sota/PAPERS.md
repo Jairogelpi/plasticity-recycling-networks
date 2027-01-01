@@ -155,3 +155,8 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 
 - **Adaptado** · [PackNet](https://arxiv.org/abs/1711.05769), resumen revisado. Comparte la preocupación por liberar parámetros preservando tareas. INV-62 compara bloques independientes completos frente a exportación cuantizada. No ejecuta la poda iterativa de PackNet ni afirma superarla.
 - [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Se reutiliza el procesamiento y la selección por variación del precio de INV-59. La selección usa variación en el tramo futuro y excluye productos de precio constante. No generalizar a productos nuevos, a todo el catálogo ni a otros comercios.
+
+### INV-63 · Verificación 2027-01-01
+
+- **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434), resumen revisado. Presupone una representación común útil. Aquí se fija la media de salidas de 15 programas verificados sin demostrar que sea suficiente. No se trasladan sus garantías de complejidad muestral.
+- **Conocido** · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671), resumen revisado. Reutiliza conocimiento por conexiones laterales en tareas sucesivas. INV-63 limita el acceso a salidas escalares congeladas y cobra el archivo completo. El antecedente no establece una ventaja con estos topes ni en este panel.

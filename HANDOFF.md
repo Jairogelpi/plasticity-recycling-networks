@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).
+
 **INV-62 cerrada, solo descriptiva.** Cero pasos resuelve 1 de 333. Reiniciar tras exportar FP16 retiene 21,89 tareas de 50 frente a 13,11 congelando FP32, 22,11 continuando sin reinicio y 28,89 con árboles y regresiones. Crear un bloque nuevo con igual inicialización produce nueve archivos idénticos a los del reciclaje. El ahorro de bytes explica las admisiones adicionales. [Informe](research/INV-62/REPORT.md). VM apagada.
 
 **INV-61 cerrada.** Prioridad del investigador: ventaja real a igual presupuesto total, incluso cambiando la arquitectura. En diez tablas el selector híbrido no supera el umbral frente a la red sola y falla el control cero. [Informe](research/INV-61/REPORT.md). No escalar el selector. Siguiente pregunta: aislar el efecto de liberar pesos en aprendizaje secuencial. VM apagada.

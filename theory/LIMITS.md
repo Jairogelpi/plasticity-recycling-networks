@@ -83,3 +83,7 @@ Cero pasos de gradiente puede conservar correlación predictiva cuando se selecc
 ## INV-62 · El reinicio determinista no aporta información (2027-01-01)
 
 Con optimizador vacío, la misma inicialización y sin consultar el pasado al ajustar, reiniciar un bloque y asignar uno nuevo generan el mismo archivo por inducción. La ventaja descriptiva frente a congelar FP32 procede de admitir más registros. El control de cero pasos produjo un acierto. [Demostración](inv62_reset.md) e [informe](../research/INV-62/REPORT.md).
+
+## INV-63 · Fidelidad de sustitución frente a utilidad estadística (2027-01-01)
+
+Una cota continua sobre la media de programas con adaptador afín fijo no garantiza que la media conserve la señal necesaria. A ocho ventas la transferencia lineal resolvió 149 productos frente a 144 de la neuronal. Falló el control con donantes sin entrenar. [Cota](inv63_transfer.md) y [mediciones](../research/INV-63/REPORT.md).
