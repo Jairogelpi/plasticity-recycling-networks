@@ -1,5 +1,5 @@
 /-!
-# INV-64: observational obstruction to certified transfer.
+# INV-64L: observational obstruction to certified transfer.
 This is a necessary impossibility result, not a proof of superiority.
 -/
 namespace CPRN.INV64

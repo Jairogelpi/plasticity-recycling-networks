@@ -88,10 +88,20 @@ Con optimizador vacío, la misma inicialización y sin consultar el pasado al aj
 
 Una cota continua sobre la media de programas con adaptador afín fijo no garantiza que la media conserve la señal necesaria. A ocho ventas la transferencia lineal resolvió 149 productos frente a 144 de la neuronal. Falló el control con donantes sin entrenar. [Cota](inv63_transfer.md) y [mediciones](../research/INV-63/REPORT.md).
 
-## INV-64 · Identificación, ruido y coste de elegir
+## INV-64L · Identificación, ruido y coste de elegir
 
 Los resultados en [Lean](lean/CPRN/ResidualSearch.lean) separan tres límites. Con comparaciones binarias y 2^d umbrales distinguibles, el peor caso requiere d consultas adaptativas. Con error de archivo E y ruido de etiqueta L, a amplitud 2(E+L) existen dos mundos compatibles que requieren respuestas distintas. Sin estructura, dos funciones pueden coincidir en todas las observaciones y discrepar en otro punto. La cota de error online de [ResidualGate](lean/CPRN/ResidualGate.lean) permite pérdida adicional finita frente al mejor comparador fijo. Una predicción causal única no puede competir con dos extremos distintos con exceso cero para toda etiqueta. Estos límites no prueban separación competitiva frente a otros métodos con idéntico acceso.
 
-### INV-64 · Selección frente a certificación
+### INV-64L · Selección frente a certificación
 
 [Selection](lean/CPRN/Selection.lean) acota el evento conjunto de proponer una candidata con exceso de fallos respecto a etiquetas observables. Incluso un lote perfecto puede omitir un fallo. La cota no es condicional a emitir una propuesta. [Anchor](lean/CPRN/Anchor.lean) identifica la red en una consulta cuando su predicción en el extremo derecho está separada de las demás por más del doble de la incertidumbre. Puede abstenerse ante coincidencias aunque otros puntos las separen. Ambas rutas exigen una política fijada antes de validar y datos nuevos. No autorizan liberar pesos por muestreo.
+
+## INV-70 · Qué ventaja puede demostrarse
+
+[Lifetime](lean/CPRN/Lifetime.lean) fija tres límites. Sin promesa de estructura compartida, todo aprendiz exacto paga las `n` etiquetas en cada tarea, con cualquier memoria. Con la promesa, la biblioteca es óptima en el peor caso por paso, así que un rival con el mismo historial puede empatar pero no mejorarla. Exigir el doble que todo rival con el mismo acceso fuerza utilidad cero. Si la promesa es falsa, el fallo es silencioso. [Informe](../research/INV-70/REPORT.md).
+
+[Online](lean/CPRN/Online.lean) elimina la necesidad de conocer `r` a cambio de recibir el valor real tras responder. Los fallos totales quedan en `|S|` y no pueden bajar de ahí para quien solo aprende de esa retroalimentación. Con ruido de hasta `L`, ninguna respuesta garantiza error menor que `L`. El ruido sin cota conocida queda fuera.
+
+## INV-71 · La cota de fallos no cubre valores que cambian
+
+La garantía de [Online](lean/CPRN/Online.lean) limita las altas, no los fallos repetidos en posiciones ya conocidas cuando el valor cambia dentro de la tarea. En datos reales esos fallos dominan y una regla de «último valor» gana en dos de tres paneles. [Informe](../research/INV-71/REPORT.md).

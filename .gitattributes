@@ -1,0 +1,8 @@
+# Registros a los que cada rama añade entradas: al fusionar se conservan ambas.
+HANDOFF.md merge=union
+research/FAILED_EXPERIMENTS_LEDGER.md merge=union
+sota/PAPERS.md merge=union
+theory/LIMITS.md merge=union
+# Archivos sellados: conservar los bytes exactos.
+research/INV-71/** -text
+experiments/inv71_base_showdown/** -text

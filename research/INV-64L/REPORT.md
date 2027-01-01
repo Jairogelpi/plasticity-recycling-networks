@@ -1,4 +1,4 @@
-# INV-64 · Resultados verificados y alcance
+# INV-64L · Resultados verificados y alcance
 
 **Estado parcial**, 2027-01-01. Se formalizan tres modelos complementarios. Los modelos de umbral y regresión tienen supuestos distintos. No se trasladan sus garantías entre sí. No se declara superioridad general, ni se ha ejecutado un benchmark confirmatorio.
 
@@ -69,8 +69,8 @@ Para afirmar ventaja específica se necesita identificar una familia sin que el 
 Desde la raíz con Lean 4.37.1 y los binarios de su distribución oficial disponibles en PATH, sin dependencias Mathlib.
 
 ~~~sh
-python3 experiments/inv64_formal_design/check_bounds.py
-python3 experiments/inv64_formal_design/check_selection.py
+python3 experiments/inv64l_formal_design/check_bounds.py
+python3 experiments/inv64l_formal_design/check_selection.py
 cd theory/lean
 lake clean
 python3 audit64.py

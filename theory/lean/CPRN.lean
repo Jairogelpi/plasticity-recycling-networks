@@ -12,3 +12,5 @@ import CPRN.Risk
 import CPRN.ResidualSearch
 import CPRN.Selection
 import CPRN.Anchor
+import CPRN.Lifetime
+import CPRN.Online

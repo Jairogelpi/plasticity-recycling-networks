@@ -1,4 +1,4 @@
-# INV-64 — Diseño por demostración: transferencia residual certificada y presupuesto total
+# INV-64L — Diseño por demostración: transferencia residual certificada y presupuesto total
 
 Estado: PROPUESTA ABIERTA, no aprobada. Base 61fb682. No sustituye INV-46, 59–63 ni sus veredictos. Objetivo 10/10: cumplir todos los criterios de vision/SUCCESS_CRITERIA.md, no maximizar número de teoremas. La [auditoría de Lean](REPORT.md) verifica resultados parciales. La superioridad experimental queda abierta. No se autoriza GPU ni modificación de main.
 
@@ -52,4 +52,4 @@ G6: escalabilidad, modelos profundos, agentes reales y reproducción por dos equ
 
 ## 8. Próxima acción
 
-Ya se verificaron la obstrucción observacional y una versión finita del modelo estadístico. Ya se selecciona una red sin conocer su índice en la familia de umbrales, con abstención, coste de etiquetas y cota de riesgo sobre una población finita. Falta descubrir la familia, aprender una representación y demostrar ventaja neta a igual acceso incluyendo sus costes. No se declara resuelto INV-64 hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.
+Ya se verificaron la obstrucción observacional y una versión finita del modelo estadístico. Ya se selecciona una red sin conocer su índice en la familia de umbrales, con abstención, coste de etiquetas y cota de riesgo sobre una población finita. Falta descubrir la familia, aprender una representación y demostrar ventaja neta a igual acceso incluyendo sus costes. No se declara resuelto INV-64L hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.

@@ -1,4 +1,4 @@
-"""Finite logical checks of INV-64. No dataset, fitting or speed claims."""
+"""Finite logical checks of INV-64L. No dataset, fitting or speed claims."""
 from itertools import product
 
 def indistinguishable():

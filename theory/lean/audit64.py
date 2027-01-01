@@ -1,4 +1,4 @@
-"""Rebuild, replay and independently check INV-64. Run from theory/lean."""
+"""Rebuild, replay and independently check INV-64L and INV-70. Run from theory/lean."""
 from pathlib import Path
 import json
 import re
@@ -6,7 +6,7 @@ import subprocess as sp
 import tempfile
 
 modules = ["TransferObstruction", "ActiveTransfer", "Capacity", "ResidualGate",
-           "CertifiedReuse", "Archive", "TransferSystem", "Risk", "ResidualSearch", "Selection", "Anchor"]
+           "CertifiedReuse", "Archive", "TransferSystem", "Risk", "ResidualSearch", "Selection", "Anchor", "Lifetime", "Online"]
 
 def main():
     names = []
@@ -37,7 +37,7 @@ def main():
             sp.run(env+["nanoda_bin",str(cfg)],stdin=export.stdout,check=True)
             if export.wait() != 0:
                 raise RuntimeError("leanexport failed")
-    print("INV-64 verified declarations:",len(names))
+    print("INV-64L and INV-70 verified declarations:",len(names))
 
 if __name__ == "__main__":
     main()

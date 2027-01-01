@@ -162,21 +162,28 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Conocido** · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671), resumen revisado. Reutiliza conocimiento por conexiones laterales en tareas sucesivas. INV-63 limita el acceso a salidas escalares congeladas y cobra el archivo completo. El antecedente no establece una ventaja con estos topes ni en este panel.
 
 
-### INV-64 · Verificación 2027-01-01 (diseño, no resultado)
+### INV-64L · Verificación 2027-01-01 (diseño, no resultado)
 
 - **Conocido** · [ELLA](https://www.seas.upenn.edu/~eeaton/papers/Ruvolo2013ELLA.pdf), artículo: base latente compartida y transferencia en aprendizaje continuo. No establece aquí equivalencia certificada con la red sustituida.
 - **Conocido** · [Provable Meta-Learning of Linear Representations](https://proceedings.mlr.press/v139/tripuraneni21a.html), ICML 2021: garantías de aprendizaje y transferencia bajo modelo lineal de representación compartida y diversidad de tareas. No trasladar sin demostrar supuestos a redes profundas.
 - **Conocido** · [DreamCoder](https://arxiv.org/abs/2006.08381), síntesis por programas, aprendizaje de biblioteca y política neural de búsqueda; el ciclo de realimentación no es nuevo por sí mismo. Depende de tareas de síntesis y lenguaje de programas.
 - **Conocido** · [Loss of plasticity in deep continual learning](https://www.nature.com/articles/s41586-024-07711-7), 2024: continual backprop con reinicialización de unidades mantiene plasticidad en los escenarios estudiados. No confundir con recuperación de memoria ni extrapolar a todos los flujos.
-- **Adaptado** · INV-64: residual sobre funciones extraídas, transacciones certificadas y contabilidad total; falta demostrar una ventaja conjunta no trivial y ampliar revisión de originalidad.
+- **Adaptado** · INV-64L: residual sobre funciones extraídas, transacciones certificadas y contabilidad total; falta demostrar una ventaja conjunta no trivial y ampliar revisión de originalidad.
 
-### INV-64 · Extensión formal comprobada el 2027-01-01
+### INV-64L · Extensión formal comprobada el 2027-01-01
 
 - **Adaptado.** [Zinkevich, Online Convex Programming and Generalized Infinitesimal Gradient Ascent](https://www.martin.zinkevich.org/publications/ICML03.pdf). Se especializa el descenso proyectado online a una mezcla escalar entera con pérdida absoluta, incorporando el archivo verificado. El comparador es una mezcla fija. No se garantiza ganancia estricta.
 - **Adaptado.** [Dasgupta, Analysis of a greedy active learning strategy](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf). La búsqueda binaria de un umbral con consultas es conocida. Aquí se incorpora el error de una función previa y el ruido acotado y se demuestra una ambigüedad en la frontera.
 - **Conocido.** [Hyafil y Rivest, Constructing optimal binary decision trees is NP-complete](https://people.csail.mit.edu/rivest/pubs/HR76.pdf). Su objetivo es coste esperado. El planificador de esta rama busca factibilidad por hipótesis con profundidad limitada. La completitud no da eficiencia ni traslada automáticamente su resultado de complejidad.
 
-### INV-64 · Validación de la selección (2027-01-01)
+### INV-64L · Validación de la selección (2027-01-01)
 
 - **Conocido.** [Princeton COS 511, Rob Schapire, Lecture 4, notas de Akshay Mittal](https://www.cs.princeton.edu/courses/archive/spring14/cos511/scribe_notes/0213.pdf). En una clase finita, la consistencia con ejemplos independientes permite acotar por unión la selección de una hipótesis de alto error. No cubre reutilizar el lote para generar nuevas candidatas.
 - **Adaptado.** [Dasgupta, búsqueda activa](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf) y la cota finita anterior. Antes de buscar el umbral se elimina la incógnita del salto en el extremo derecho y se compara con el archivo. El mecanismo requiere conocer amplitud y familia, y puede abstenerse si las predicciones son próximas. La validación posterior permite rechazo y se formaliza por recuento finito. No se reivindica novedad.
+
+### INV-70 · Verificación 2027-01-01
+
+- **Adaptado.** [Balcan, Blum y Vempala, Efficient Representations for Life-Long Learning and Autoencoding](https://arxiv.org/abs/1411.1490), texto abierto, teorema 1 y corolario 1. Aprende en secuencia una representación común desconocida con menos etiquetas que por separado. Supone marginales log-cóncavas o variables ancla. INV-70 usa un modelo finito sin ruido más simple y añade cota inferior coincidente y prueba mecánica.
+- **Conocido.** [Buhrman y de Wolf, Complexity measures and decision tree complexity: a survey](https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf), sección 4.2 consultada. Define la sensibilidad, base del argumento de la cota inferior de INV-70. Trata funciones booleanas.
+- **Conocido.** [Obozinski, Wainwright y Jordan, Support union recovery in high-dimensional multivariate regression](https://arxiv.org/abs/0808.0711), resumen revisado. Recupera un soporte común a varias regresiones con ruido y diseño aleatorio. INV-70 no cubre ese caso.
+- **Conocido.** [Littlestone, Learning Quickly When Irrelevant Attributes Abound](https://doi.org/10.1007/BF00116827), 1988, metadatos verificados en Crossref, texto completo no abierto. Modelo de aprendizaje con cota de errores. INV-70 lo aplica a un soporte residual compartido entre tareas.

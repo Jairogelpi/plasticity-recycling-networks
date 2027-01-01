@@ -1,6 +1,6 @@
 import Std
 /-!
-Finite exact version of the balanced-design model from INV-64.
+Finite exact version of the balanced-design model from INV-64L.
 Coordinates are in the representation basis. No independence of noise
 coordinates is required beyond their finite second moments. Every sum is
 unnormalized. Use positive sample, test and scenario counts for averages.
