@@ -87,3 +87,7 @@ Con optimizador vacío, la misma inicialización y sin consultar el pasado al aj
 ## INV-63 · Fidelidad de sustitución frente a utilidad estadística (2027-01-01)
 
 Una cota continua sobre la media de programas con adaptador afín fijo no garantiza que la media conserve la señal necesaria. A ocho ventas la transferencia lineal resolvió 149 productos frente a 144 de la neuronal. Falló el control con donantes sin entrenar. [Cota](inv63_transfer.md) y [mediciones](../research/INV-63/REPORT.md).
+
+## INV-64 · Identificación, ruido y coste de elegir
+
+Los resultados en [Lean](lean/CPRN/ResidualSearch.lean) separan tres límites. Con comparaciones binarias y 2^d umbrales distinguibles, el peor caso requiere d consultas adaptativas. Con error de archivo E y ruido de etiqueta L, a amplitud 2(E+L) existen dos mundos compatibles que requieren respuestas distintas. Sin estructura, dos funciones pueden coincidir en todas las observaciones y discrepar en otro punto. La cota de error online de [ResidualGate](lean/CPRN/ResidualGate.lean) permite pérdida adicional finita frente al mejor comparador fijo. Una predicción causal única no puede competir con dos extremos distintos con exceso cero para toda etiqueta. Estos límites no prueban separación competitiva frente a otros métodos con idéntico acceso.

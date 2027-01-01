@@ -169,3 +169,9 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Conocido** · [DreamCoder](https://arxiv.org/abs/2006.08381), síntesis por programas, aprendizaje de biblioteca y política neural de búsqueda; el ciclo de realimentación no es nuevo por sí mismo. Depende de tareas de síntesis y lenguaje de programas.
 - **Conocido** · [Loss of plasticity in deep continual learning](https://www.nature.com/articles/s41586-024-07711-7), 2024: continual backprop con reinicialización de unidades mantiene plasticidad en los escenarios estudiados. No confundir con recuperación de memoria ni extrapolar a todos los flujos.
 - **Adaptado** · INV-64: residual sobre funciones extraídas, transacciones certificadas y contabilidad total; falta demostrar una ventaja conjunta no trivial y ampliar revisión de originalidad.
+
+### INV-64 · Extensión formal comprobada el 2027-01-01
+
+- **Adaptado.** [Zinkevich, Online Convex Programming and Generalized Infinitesimal Gradient Ascent](https://www.martin.zinkevich.org/publications/ICML03.pdf). Se especializa el descenso proyectado online a una mezcla escalar entera con pérdida absoluta, incorporando el archivo verificado. El comparador es una mezcla fija. No se garantiza ganancia estricta.
+- **Adaptado.** [Dasgupta, Analysis of a greedy active learning strategy](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf). La búsqueda binaria de un umbral con consultas es conocida. Aquí se incorpora el error de una función previa y el ruido acotado y se demuestra una ambigüedad en la frontera.
+- **Conocido.** [Hyafil y Rivest, Constructing optimal binary decision trees is NP-complete](https://people.csail.mit.edu/rivest/pubs/HR76.pdf). Su objetivo es coste esperado. El planificador de esta rama busca factibilidad por hipótesis con profundidad limitada. La completitud no da eficiencia ni traslada automáticamente su resultado de complejidad.

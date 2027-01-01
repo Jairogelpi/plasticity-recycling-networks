@@ -42,4 +42,4 @@ def main : IO Unit := do
   let validRec : CPRN.SerializedCertRecord := { direct_bound := 12000, upstream_lipschitz_sum := 18500, stored_accum_bound := 31000, eps_max := 350000 }
   let badRec : CPRN.SerializedCertRecord := { direct_bound := 200000, upstream_lipschitz_sum := 180000, stored_accum_bound := 380000, eps_max := 350000 }
   IO.println s!"Executable Lean4 Serialized Checker: valid={CPRN.checkSerializedCert validRec}, invalid_rejected={!CPRN.checkSerializedCert badRec}"
-  IO.println "All 22 Lean 4 theorems compiled with ZERO sorry."
+  IO.println "Run python3 audit64.py for the separate INV-64 kernel audit."

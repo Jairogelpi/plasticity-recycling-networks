@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-64 parcial, Lean 4.37.1.** [Informe y comandos](research/INV-64/REPORT.md). Compilación, identificación con límites por tarea, archivo con conservación, transferencia con garantía de pérdida acumulada y modelo de riesgo finito. No hay prueba de superioridad neuronal, coste completo o descubrimiento automático de la familia. La clase de umbrales admite un método directo con las mismas consultas. Mantener todos los veredictos previos.
+
 **INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).
 
 **INV-62 cerrada, solo descriptiva.** Cero pasos resuelve 1 de 333. Reiniciar tras exportar FP16 retiene 21,89 tareas de 50 frente a 13,11 congelando FP32, 22,11 continuando sin reinicio y 28,89 con árboles y regresiones. Crear un bloque nuevo con igual inicialización produce nueve archivos idénticos a los del reciclaje. El ahorro de bytes explica las admisiones adicionales. [Informe](research/INV-62/REPORT.md). VM apagada.

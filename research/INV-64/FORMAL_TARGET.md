@@ -1,6 +1,6 @@
 # INV-64 — Diseño por demostración: transferencia residual certificada y presupuesto total
 
-Estado: PROPUESTA ABIERTA, no aprobada. Base 61fb682. No sustituye INV-46, 59–63 ni sus veredictos. Objetivo 10/10: cumplir todos los criterios de vision/SUCCESS_CRITERIA.md, no maximizar número de teoremas. No se ha compilado Lean en este entorno ni se ha probado superioridad experimental. No se autoriza GPU ni modificación de main.
+Estado: PROPUESTA ABIERTA, no aprobada. Base 61fb682. No sustituye INV-46, 59–63 ni sus veredictos. Objetivo 10/10: cumplir todos los criterios de vision/SUCCESS_CRITERIA.md, no maximizar número de teoremas. La [auditoría de Lean](REPORT.md) verifica resultados parciales. La superioridad experimental queda abierta. No se autoriza GPU ni modificación de main.
 
 ## 1. Tres formulaciones del problema
 
@@ -52,4 +52,4 @@ G6: escalabilidad, modelos profundos, agentes reales y reproducción por dos equ
 
 ## 8. Próxima acción
 
-Formalizar primero la imposibilidad observacional y el modelo estadístico completo en Lean, posteriormente desarrollar un teorema constructivo que elimine la premisa de representación conocida. No se declara resuelto INV-64 hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.
+Ya se verificaron la obstrucción observacional y una versión finita del modelo estadístico. Falta demostrar cómo descubrir una representación útil y detectar cuándo es aplicable, con sus costes. No se declara resuelto INV-64 hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.

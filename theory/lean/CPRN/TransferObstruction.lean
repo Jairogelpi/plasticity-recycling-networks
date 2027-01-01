@@ -1,6 +1,5 @@
 /-!
 # INV-64: observational obstruction to certified transfer.
-Candidate formalization, NOT YET machine checked in this environment.
 This is a necessary impossibility result, not a proof of superiority.
 -/
 namespace CPRN.INV64
