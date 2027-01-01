@@ -126,3 +126,32 @@ Verificadas en la API de arXiv, OpenAlex o PMLR. **Solo se han leído los resúm
 | **Multi-Agent Distributed Lifelong Learning for Collective Knowledge Acquisition (CoLLA)** | Mohammad Rostami, Soheil Kolouri, Kyungnam Kim, Eric Eaton (2017) | [arXiv:1709.05412v2](https://arxiv.org/abs/1709.05412v2) | **El más cercano:** varios agentes comparten conocimiento aprendido sin compartir datos. | Garantías sobre el algoritmo, no equivalencia certificada de cada habilidad fusionada. |
 | **babble: Learning Better Abstractions with E-Graphs and Anti-Unification** | David Cao, Rose Kunkel, Chandrakana Nandi, Max Willsey, Zachary Tatlock, Nadia Polikarpova (POPL 2023) | [arXiv:2212.04596v1](https://arxiv.org/abs/2212.04596v1) | Aprendizaje de bibliotecas módulo una teoría ecuacional. | Programas simbólicos, no funciones aprendidas con error acotado. |
 | **Task Singular Vectors: Reducing Task Interference in Model Merging** | Antonio Andrea Gargiulo, Donato Crisostomi, Maria Sofia Bucarelli, Simone Scardapane, Fabrizio Silvestri, Emanuele Rodolà (2024) | [arXiv:2412.00081v3](https://arxiv.org/abs/2412.00081v3) | Comprime vectores de tarea al 10 % conservando el 99 % de precisión, y los fusiona. | Validación empírica en espacio de pesos, sin cotas en dominio continuo. |
+
+## Pilar 9 — Cuándo aporta una red frente a métodos directos (`INV-60`, verificado 2026-12-31)
+
+Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
+
+| Paper | Autores y fecha | Fuente | Qué aporta | Relación con `INV-60` |
+|---|---|---|---|---|
+| **Breaking the Curse of Dimensionality with Convex Neural Networks** | Francis Bach (2014) | [arXiv:1412.8690v2](https://arxiv.org/abs/1412.8690v2) | Las redes de una capa se adaptan a estructuras lineales ocultas, como una proyección a pocas dimensiones. | Teoría del régimen de direcciones. |
+| **Neural Networks can Learn Representations with Gradient Descent** | Alex Damian, Jason D. Lee, Mahdi Soltanolkotabi (2022) | [arXiv:2206.15144v1](https://arxiv.org/abs/2206.15144v1) | Funciones de pocas direcciones que los núcleos no aprenden con eficiencia y una red de dos capas sí; permite transferir. | Explica la ventaja medida; no certifica. |
+| **Few-Shot Learning via Learning the Representation, Provably** | Simon S. Du, Wei Hu, Sham M. Kakade, Jason D. Lee, Qi Lei (2020) | [arXiv:2002.09434v2](https://arxiv.org/abs/2002.09434v2) | Una representación común entre tareas reduce las muestras necesarias. | Base teórica de compartir direcciones. |
+| **Benefits of depth in neural networks** | Matus Telgarsky (2016) | [arXiv:1602.04485v2](https://arxiv.org/abs/1602.04485v2) | Funciones de redes profundas que las poco profundas no aproximan sin tamaño exponencial. | El motor actual solo entrena una capa oculta. |
+| **Why do tree-based models still outperform deep learning on tabular data?** | Léo Grinsztajn, Edouard Oyallon, Gaël Varoquaux (2022) | [arXiv:2207.08815v1](https://arxiv.org/abs/2207.08815v1) | Los árboles siguen por delante en tablas medianas (45 conjuntos). | Rival obligatorio con datos reales. |
+| **Neural Certificate Distillation** | William Bailkoski, Filip Cano, Mirco Giacobbe, Thomas Henzinger, Konstantin Kueffner (2026) | [arXiv:2612.21096v1](https://arxiv.org/abs/2612.21096v1) | Aprende un certificado con una red y lo destila a una forma más fácil de verificar. | **El más cercano** al híbrido; se aplica a sistemas dinámicos. |
+
+### INV-60 · Confirmación, fuentes verificadas el 2027-01-01
+
+- **Conocido** · Tianqi Chen y Carlos Guestrin, [XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754v3) (2016). Resumen verificado. Aprendizaje por árboles potenciados, sin garantía de superioridad en estas tablas ni de equivalencia certificada.
+- **Adaptado** · De la comparación tabular de Grinsztajn et al. (arriba) se toma el contraste con árboles. Aquí se fija PlasticCore, una rejilla por familia y particiones agrupadas por entradas idénticas. No se reivindica originalidad.
+- Fuentes UCI, regresión supervisada de un objetivo por ajuste. Panel nuevo [Concrete](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), [Airfoil](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise) y [Yacht](https://archive.ics.uci.edu/dataset/243/yacht+hydrodynamics). Réplicas [Energy](https://archive.ics.uci.edu/dataset/242/energy+efficiency) y [Wine](https://archive.ics.uci.edu/dataset/186/wine+quality). No ofrecen etiquetas de estructura composicional ni una muestra representativa de todos los problemas físicos. Las dos salidas de Energy comparten entradas.
+
+### INV-61 · Fuentes verificadas el 2027-01-01
+
+- **Adaptado** · [ForestPrune](https://arxiv.org/abs/2206.00128), resumen consultado. Reduce conjuntos de árboles mediante poda de niveles. Aquí se elige entre modelos completos de profundidad y longitud variables, incluida regresión y red, dentro de un único archivo. No se implementó ForestPrune ni se reclama originalidad.
+- Fuentes UCI [Auto MPG](https://archive.ics.uci.edu/dataset/9/auto+mpg), [Computer Hardware](https://archive.ics.uci.edu/dataset/29/computer+hardware) y [Real Estate Valuation](https://archive.ics.uci.edu/dataset/477/real+estate+valuation+data+set). Panel pequeño e histórico. Se omiten filas incompletas de MPG. PRP se toma como respuesta de Hardware y se excluye ERP por ser una estimación de rendimiento. Las particiones aleatorias de inmuebles no evalúan extrapolación temporal.
+
+### INV-62 · Fuentes verificadas el 2027-01-01
+
+- **Adaptado** · [PackNet](https://arxiv.org/abs/1711.05769), resumen revisado. Comparte la preocupación por liberar parámetros preservando tareas. INV-62 compara bloques independientes completos frente a exportación cuantizada. No ejecuta la poda iterativa de PackNet ni afirma superarla.
+- [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Se reutiliza el procesamiento y la selección por variación del precio de INV-59. La selección usa variación en el tramo futuro y excluye productos de precio constante. No generalizar a productos nuevos, a todo el catálogo ni a otros comercios.

@@ -71,3 +71,15 @@ La verificación formal completa de redes neuronales generales (SMT, *Branch-and
 - **Teorema X.1 vs. Teorema X.2 (`theory/cprn_x_reorganization.md`):** la reorganización retrospectiva certificada puede lograr $\Delta B_t = B(K_t) - B(K_{t-1}) < 0$ **únicamente** cuando la biblioteca previa $K_{t-1}$ contiene redundancia algorítmica no factorizada (por ejemplo, cuando habilidades compuestas se aprendieron en orden inverso antes de descubrir sus principios compartidos) y el ahorro neto agregado $\sum_{i \in S}(b_i^{\text{old}} - b_i^{\text{ref}})$ supera estrictamente el coste de la nueva habilidad más las abstracciones añadidas $b_t^{\text{new}} + b(\Delta\mathcal{A}_t)$.
 - **Cuándo es imposible $\Delta B_t < 0$ por teorema:** para secuencias de tareas independientes e incompresibles (alta entropía condicional $K(f_t \mid K_{t-1}) \ge L_0$), el principio del palomar prohíbe comprimir por debajo de la información conjunta; en ese régimen $\Delta B_t > 0$ necesariamente, y el controlador económico de CPRN-X debe abstenerse de refactorizar (coste neto cero de reorganización fallida más allá de la inspección acotada).
 - **Límite de precisión acumulada en refactorizaciones sucesivas:** cada ronda de refactorización aproximada consume parte del presupuesto de error $\varepsilon_i^{\max}$ (Teorema X.3: $\varepsilon_i^{(0)} + \sum_r \delta_i^{(r)} + \sum_u L_{i,u}\varepsilon_u \le \varepsilon_i^{\max}$). Por tanto, una habilidad no puede refactorizarse indefinidamente con errores no nulos; el verificador debe rechazar y revertir atómicamente cualquier refactorización que agote el margen de error certificado.
+
+## INV-60 · Alcance de la comparación predictiva (2027-01-01)
+
+En el panel preregistrado, PlasticCore pierde frente a XGBoost en 30/30 particiones nuevas, aunque gana 10/10 en composición sintética. Para un rival con R² medio mayor que 0,98, la cota R² ≤ 1 impide una mejora media de 0,02. Esto ocurre en Yacht. Ningún orden por precisión a costes distintos implica el mismo orden bajo presupuesto total fijo. [Informe](../research/INV-60/REPORT.md).
+
+## INV-61 · Selección supervisada sin gradiente (2027-01-01)
+
+Cero pasos de gradiente puede conservar correlación predictiva cuando se selecciona una inicialización por validación. Se reprodujo en tres tablas. La asignación óptima de bytes sobre validación tampoco garantiza mejora en test. [Prueba y contraejemplo](inv61_allocation.md) y [mediciones](../research/INV-61/REPORT.md).
+
+## INV-62 · El reinicio determinista no aporta información (2027-01-01)
+
+Con optimizador vacío, la misma inicialización y sin consultar el pasado al ajustar, reiniciar un bloque y asignar uno nuevo generan el mismo archivo por inducción. La ventaja descriptiva frente a congelar FP32 procede de admitir más registros. El control de cero pasos produjo un acierto. [Demostración](inv62_reset.md) e [informe](../research/INV-62/REPORT.md).

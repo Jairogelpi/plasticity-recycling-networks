@@ -1,0 +1,4 @@
+PREREGISTRATION.md -text
+data.sha256 -text
+results.json -text
+models/*.bin binary

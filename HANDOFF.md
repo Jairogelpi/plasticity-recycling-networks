@@ -1,6 +1,13 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
-**Última actualización:** 2026-12-31  
+**Última actualización:** 2027-01-01
+
+**INV-62 cerrada, solo descriptiva.** Cero pasos resuelve 1 de 333. Reiniciar tras exportar FP16 retiene 21,89 tareas de 50 frente a 13,11 congelando FP32, 22,11 continuando sin reinicio y 28,89 con árboles y regresiones. Crear un bloque nuevo con igual inicialización produce nueve archivos idénticos a los del reciclaje. El ahorro de bytes explica las admisiones adicionales. [Informe](research/INV-62/REPORT.md). VM apagada.
+
+**INV-61 cerrada.** Prioridad del investigador: ventaja real a igual presupuesto total, incluso cambiando la arquitectura. En diez tablas el selector híbrido no supera el umbral frente a la red sola y falla el control cero. [Informe](research/INV-61/REPORT.md). No escalar el selector. Siguiente pregunta: aislar el efecto de liberar pesos en aprendizaje secuencial. VM apagada.
+
+**INV-60 cerrada.** H1 y H2 rechazadas. La red gana 10/10 en composición sintética y 0/30 frente a XGBoost en tres tablas UCI nuevas. [Informe](research/INV-60/REPORT.md). VM apagada tras la ejecución.
+
 **Fase activa:** plan maestro `INV-43` a `INV-56`. `APROBADO`: `INV-43`, `INV-44` (solo sin Ciclo 2), `INV-48`. `PARCIAL`: `INV-45, 47, 49, 50, 51, 55`. `FALSIFICADO`: `INV-46`. `INV-53` es una simulación y no cuenta como prueba de agentes reales. Sin empezar: `INV-52, 54, 56`. **`INV-58`: sin red neuronal se iguala al mejor resultado (`INV-57`); con datos reales (`INV-59`) la red pierde. Recomendación preregistrada: reformular CPRN sin núcleo neuronal; falta la decisión del investigador.** VM `cprnx-c2d-32` apagada, no borrada.  
 **Leer primero:** [AGENTS.md](AGENTS.md)
 
@@ -29,7 +36,8 @@ Ablación de `INV-46` (flujo `INV-42` @ 32 KiB, semillas 42–51, exploratoria):
 6. **`INV-46b` (fusión de bibliotecas): `FALSIFICADO`.** El Ciclo 2 gana +1,4 % al reenlace voraz (`≥ 25 %` pedido); con un fallo del motor ya corregido, +3,0 %. [Informe](research/INV-46b/REPORT.md). **`INV-46` queda cerrado como `FALSIFICADO`.**
    - **`INV-57` (cuánto cuesta certificar): `APROBADO` 3/3.** Un diccionario compartido certificado resuelve `463,1` tareas frente a `302,1` del Ciclo 2 (+51,8 % sobre el mejor rival, `20/20` semillas), con hasta `61×` más cómputo. [Informe](research/INV-57/REPORT.md).
    - **`INV-58` (rivales directos sin red): iguala al diccionario** (`460,4` vs `463,2` tareas) y resuelve `+52,5 %` más con `R² ≥ 0,95`. [Informe](research/INV-58/REPORT.md). 
-   - **`INV-59` (datos reales): la red no aporta.** El diccionario resuelve `182,8` de 459 productos; una base compartida sin red, `283,5`. En tablas no lineales la red gana en `0/4`. [Informe](research/INV-59/REPORT.md). **Siguiente paso:** decidir la reformulación.
+   - **`INV-59` (datos reales): la red no aporta.** El diccionario resuelve `182,8` de 459 productos; una base compartida sin red, `283,5`. En tablas no lineales la red gana en `0/4`. [Informe](research/INV-59/REPORT.md).
+   - **`INV-60` (exploratorio): la red sí aporta al componer varias direcciones** (16 variables, con ruido: R² `0,96` frente a `0,42` del mejor método directo probado), y se certifica en FP16. Solo sintético. [Notas](research/INV-60/EXPLORATION.md). **Confirmación:** [INV-60](research/INV-60/REPORT.md) no reproduce la ventaja en el panel real. No ampliar el formato por esta vía.
    - **Auditoría externa:** corregidos el verificador de `INV-44` y la fuga del router de `INV-51` (ahora `5/7`); `INV-53` reclasificado. Detalle en el ledger.
 7. La VM `cprnx-c2d-32` (`europe-west4-a`) está **apagada, no borrada**: conserva el disco.
 
