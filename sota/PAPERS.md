@@ -160,3 +160,12 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 
 - **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434), resumen revisado. Presupone una representación común útil. Aquí se fija la media de salidas de 15 programas verificados sin demostrar que sea suficiente. No se trasladan sus garantías de complejidad muestral.
 - **Conocido** · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671), resumen revisado. Reutiliza conocimiento por conexiones laterales en tareas sucesivas. INV-63 limita el acceso a salidas escalares congeladas y cobra el archivo completo. El antecedente no establece una ventaja con estos topes ni en este panel.
+
+
+### INV-64 · Verificación 2027-01-01 (diseño, no resultado)
+
+- **Conocido** · [ELLA](https://www.seas.upenn.edu/~eeaton/papers/Ruvolo2013ELLA.pdf), artículo: base latente compartida y transferencia en aprendizaje continuo. No establece aquí equivalencia certificada con la red sustituida.
+- **Conocido** · [Provable Meta-Learning of Linear Representations](https://proceedings.mlr.press/v139/tripuraneni21a.html), ICML 2021: garantías de aprendizaje y transferencia bajo modelo lineal de representación compartida y diversidad de tareas. No trasladar sin demostrar supuestos a redes profundas.
+- **Conocido** · [DreamCoder](https://arxiv.org/abs/2006.08381), síntesis por programas, aprendizaje de biblioteca y política neural de búsqueda; el ciclo de realimentación no es nuevo por sí mismo. Depende de tareas de síntesis y lenguaje de programas.
+- **Conocido** · [Loss of plasticity in deep continual learning](https://www.nature.com/articles/s41586-024-07711-7), 2024: continual backprop con reinicialización de unidades mantiene plasticidad en los escenarios estudiados. No confundir con recuperación de memoria ni extrapolar a todos los flujos.
+- **Adaptado** · INV-64: residual sobre funciones extraídas, transacciones certificadas y contabilidad total; falta demostrar una ventaja conjunta no trivial y ampliar revisión de originalidad.
