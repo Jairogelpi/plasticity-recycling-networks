@@ -160,3 +160,8 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 
 - **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434), resumen revisado. Presupone una representación común útil. Aquí se fija la media de salidas de 15 programas verificados sin demostrar que sea suficiente. No se trasladan sus garantías de complejidad muestral.
 - **Conocido** · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671), resumen revisado. Reutiliza conocimiento por conexiones laterales en tareas sucesivas. INV-63 limita el acceso a salidas escalares congeladas y cobra el archivo completo. El antecedente no establece una ventaja con estos topes ni en este panel.
+
+### INV-64 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Taskonomy: Disentangling Task Transfer Learning](https://arxiv.org/abs/1804.08328) estudia relaciones de transferencia entre tareas visuales. Aquí se ordenan donantes tabulares por error de validación cruzada de un adaptador escalar. El antecedente no prueba esa métrica en precios ni bajo un presupuesto de bytes.
+- **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434) supone una representación común útil. Se compara seleccionar tres donantes con una media fija sin asumir identificabilidad de la representación. No se reclaman sus garantías teóricas ni originalidad.

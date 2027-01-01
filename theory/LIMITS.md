@@ -87,3 +87,7 @@ Con optimizador vacío, la misma inicialización y sin consultar el pasado al aj
 ## INV-63 · Fidelidad de sustitución frente a utilidad estadística (2027-01-01)
 
 Una cota continua sobre la media de programas con adaptador afín fijo no garantiza que la media conserve la señal necesaria. A ocho ventas la transferencia lineal resolvió 149 productos frente a 144 de la neuronal. Falló el control con donantes sin entrenar. [Cota](inv63_transfer.md) y [mediciones](../research/INV-63/REPORT.md).
+
+## INV-64 · Selección supervisada de especialistas (2027-01-01)
+
+Certificar una ruta fija no certifica que sea óptima ni estable ante reselección. Con 32 ventas seleccionar tres redes aporta un acierto sobre la media de quince y pierde tres al contar tareas antiguas frente a transferencia lineal global. Z3 resuelve 55 objetivos. [Prueba](inv64_selection.md) e [informe](../research/INV-64/REPORT.md).

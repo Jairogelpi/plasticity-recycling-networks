@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-64 cerrada, solo descriptiva.** Tres redes seleccionadas resuelven 183/315 objetivos y la transferencia lineal global 181 a 32 ventas. Incluyendo origen, 258/450 frente a 261/450. Z3 acierta 55. H1–H3 no alcanzadas. No escalar este selector. VM apagada. [Informe](research/INV-64/REPORT.md).
+
 **INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).
 
 **INV-62 cerrada, solo descriptiva.** Cero pasos resuelve 1 de 333. Reiniciar tras exportar FP16 retiene 21,89 tareas de 50 frente a 13,11 congelando FP32, 22,11 continuando sin reinicio y 28,89 con árboles y regresiones. Crear un bloque nuevo con igual inicialización produce nueve archivos idénticos a los del reciclaje. El ahorro de bytes explica las admisiones adicionales. [Informe](research/INV-62/REPORT.md). VM apagada.
