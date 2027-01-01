@@ -6,3 +6,6 @@ theory/LIMITS.md merge=union
 # Archivos sellados: conservar los bytes exactos.
 research/INV-71/** -text
 experiments/inv71_base_showdown/** -text
+research/INV-72/** -text
+experiments/inv72_problem_screen/** -text
+research/**/PREREGISTRATION.md -text

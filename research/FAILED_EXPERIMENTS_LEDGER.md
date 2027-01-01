@@ -49,3 +49,4 @@
 ## INV-69 · 2027-01-01 · Descriptiva
 
 H1–H4 incumplidas. Cascada 5/40 finales y 74/200 acumulados frente a 11/40 y 88/200 de especialistas. Z obtiene 5/40 finales y O acierta una tarea de origen. Sin atribución neuronal ni escalado. [Registro completo](INV-69/REPORT.md).
+| 2027-01-02 | INV-72 | Búsqueda de un problema que justifique CPRN, 6 paneles sin usar | 0 de 6 cumplen las cuatro condiciones. La red solo gana en un simulador eléctrico de ecuaciones conocidas. El control de cero pasos falla en `nox`. | En tablas reales ganaron árboles o regresión. | **FALSIFICADO**. CPRN se cierra como arquitectura. |

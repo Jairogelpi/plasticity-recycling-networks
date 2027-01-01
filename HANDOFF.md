@@ -1,6 +1,8 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
-**Última actualización:** 2027-01-01
+**Última actualización:** 2027-01-02
+
+**CPRN cerrada como arquitectura el 2027-01-02.** [Síntesis](research/SINTESIS_INV59_A_INV72.md) de INV-59 a INV-72. [INV-72](research/INV-72/REPORT.md) buscó un problema que la justificara: 0 de 6. No abrir más paneles ni variantes sin una condición nueva. Pendiente: reproducción externa y revisión bibliográfica completa antes de publicar.
 
 **INV-71 cerrada: H1, H2 y H3 fallan. Línea abandonada como arquitectura competitiva.** En tres paneles reales nuevos la base neuronal no supera a las directas, y la biblioteca cuesta entre 1,8 y 6,5 veces más que guardar el último valor o usar una base fija. El control de cero pasos falla en 5 de 30, así que es solo descriptiva. Queda la teoría de INV-70. VM apagada. [Informe](research/INV-71/REPORT.md).
 

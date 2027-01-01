@@ -223,3 +223,17 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Adaptado.** [UCI 447](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) aporta ciclos del mismo banco hidráulico. Se construyen dos fases de resúmenes y una de regresión de condiciones ordinales con combinaciones retenidas. Las magnitudes son contemporáneas y no validan diagnóstico operativo.
 - **Adaptado.** [UCI 374](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction) mide una vivienda. Se usan sensores interiores y exteriores locales (incluido T6), consumo y luces como objetivos a partir de meteorología. No mide extrapolación a otros edificios.
 - **Adaptado.** Respecto a las cadenas de regresión citadas, combinar productos pareados y propagación de cotas de INV-62 es una variante de diseño. Se retuvo el control plano para aislar el aporte de la segunda fase. Sin reivindicación de originalidad.
+
+## Síntesis INV-59 a INV-72 · Resúmenes verificados el 2027-01-02
+
+Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. No se ha leído el texto completo.
+
+- **Conocido.** Equivalencia entre una red y su versión comprimida: [ReluDiff](https://arxiv.org/abs/2001.03662), [NeuroDiff](https://arxiv.org/abs/2009.09943) y [Teuber et al.](https://arxiv.org/abs/2410.20207). Parten de una red de referencia ya validada, que es justo la condición que CPRN no cumplía.
+- **Conocido.** [VIPER](https://arxiv.org/abs/1805.08328) extrae árboles verificables de una política neuronal.
+- **Conocido.** [Rudin](https://arxiv.org/abs/1811.10154) defiende usar modelos interpretables en lugar de explicar cajas negras en decisiones importantes.
+- **Conocido.** [McElfresh et al.](https://arxiv.org/abs/2305.02997) estudian cuándo las redes superan a los árboles en tablas. Complementa a [Grinsztajn et al.](https://arxiv.org/abs/2207.08815).
+- **Conocido.** [Zeng et al.](https://arxiv.org/abs/2205.13504) cuestionan Transformers de predicción temporal frente a modelos lineales. [GDumb](https://doi.org/10.1007/978-3-030-58536-5_31) hace lo propio en aprendizaje continuo.
+- **Conocido.** [Dohare et al.](https://arxiv.org/abs/2306.13812) documentan la pérdida de plasticidad en redes profundas entrenadas de forma continua. INV-62 usa bloques aislados y no la contradice.
+- **Conocido.** [Boniol et al.](https://arxiv.org/abs/2604.27008) comprimen de forma exacta las tablas certificadas de ACAS-Xu con diagramas de decisión, sin red.
+- **Datos.** [SARCOS](http://www.gaussianprocess.org/gpml/data/): 4.428 de las 4.449 filas de test aparecen en el entrenamiento, comprobado aquí. [OpenML](https://api.openml.org/d/43873) ya advierte de la fuga.
+- **Datos.** UCI [471](https://archive.ics.uci.edu/dataset/471), [294](https://archive.ics.uci.edu/dataset/294), [551](https://archive.ics.uci.edu/dataset/551), [464](https://archive.ics.uci.edu/dataset/464) y [265](https://archive.ics.uci.edu/dataset/265).

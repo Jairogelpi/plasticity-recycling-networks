@@ -107,21 +107,22 @@ class TestINV43To51MasterPlanPhase1To4(unittest.TestCase):
         self.assertGreater(j49["regimeA_equal_memory_8KiB_10seeds"]["CPRN_X"]["solved_mean"], 150.0)
 
         j50 = json.loads((ROOT / "experiments" / "inv50_scalability_saturation_1m" / "inv50_scalability_results.json").read_text("utf-8"))
-        self.assertEqual(j50["verdict"], "APROBADO")
+        self.assertEqual(j50["verdict"], "PARCIAL")  # rebajado en FAILED_EXPERIMENTS_LEDGER.md
         self.assertEqual(j50["stage_100000_streaming"]["independent_verifier_spot_audit"], "100/100")
         self.assertEqual(j50["stage_1000000_streaming"]["independent_verifier_spot_audit"], "100/100")
         self.assertEqual(j50["stage_1000000_streaming"]["certified_tasks"], 1000000)
 
         j51 = json.loads((ROOT / "experiments" / "inv51_autonomous_certified_transformer" / "inv51_autonomous_transformer_results.json").read_text("utf-8"))
-        self.assertEqual(j51["verdict"], "APROBADO")
+        # PARCIAL 5/7: incumple enrutamiento >= 99 % y aceleración >= 1,5x. Ver FAILED_EXPERIMENTS_LEDGER.md
+        self.assertEqual(j51["verdict"], "PARCIAL")
         self.assertEqual(j51["cycle1_certified"], "16/16")
         self.assertEqual(j51["cycle2_certified"], "16/16")
         self.assertEqual(j51["cycle2_neg_false_accepts"], "0/16")
         self.assertEqual(j51["clean_subprocess_autonomous_eval"]["active_weight_norm_after_wipe"], 0.0)
-        self.assertGreaterEqual(j51["clean_subprocess_autonomous_eval"]["autonomous_routing_acc_pct"], 99.0)
+        self.assertLess(j51["clean_subprocess_autonomous_eval"]["autonomous_routing_acc_pct"], 99.0)
         self.assertLessEqual(j51["clean_subprocess_autonomous_eval"]["ood_5th_domain_false_accept_pct"], 1.0)
         self.assertGreaterEqual(j51["full_system_memory_accounting"]["total_memory_compression_x"], 2.0)
-        self.assertGreaterEqual(j51["clean_subprocess_autonomous_eval"]["e2e_inference_speedup_x"], 1.5)
+        self.assertLess(j51["clean_subprocess_autonomous_eval"]["e2e_inference_speedup_x"], 1.5)
 
     def test_inv53_and_inv55_autonomous_agents_and_six_scientific_laws(self) -> None:
         from evaluation.external_harness import ImmutableHypothesisRegistry

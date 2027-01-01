@@ -127,3 +127,7 @@ El nuevo lector distingue los contraejemplos de INV-67 e INV-66 y cambia al cola
 ## INV-69 · Transferencia por salidas congeladas
 
 Una cascada estricta conserva las colisiones de su primera representación. Las señales aleatorias pueden permitir ajuste posterior. En INV-69 el control sin entrenamiento neuronal igualó los aciertos finales de la cascada con ambos tamaños. [Prueba y alcance](inv69_chain.md) e [informe](../research/INV-69/REPORT.md).
+
+## Síntesis INV-59 a INV-72 · El certificado no puede mejorar una puntuación predictiva
+
+Si la medida depende solo de las predicciones y hay un tope de memoria, quitar los certificados conserva las predicciones y nunca ocupa más. El mejor sistema sin certificar iguala o supera al mejor certificado. [Demostración y mediciones](../research/SINTESIS_INV59_A_INV72.md).
