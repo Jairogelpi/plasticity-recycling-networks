@@ -187,3 +187,39 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Conocido.** [Buhrman y de Wolf, Complexity measures and decision tree complexity: a survey](https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf), sección 4.2 consultada. Define la sensibilidad, base del argumento de la cota inferior de INV-70. Trata funciones booleanas.
 - **Conocido.** [Obozinski, Wainwright y Jordan, Support union recovery in high-dimensional multivariate regression](https://arxiv.org/abs/0808.0711), resumen revisado. Recupera un soporte común a varias regresiones con ruido y diseño aleatorio. INV-70 no cubre ese caso.
 - **Conocido.** [Littlestone, Learning Quickly When Irrelevant Attributes Abound](https://doi.org/10.1007/BF00116827), 1988, metadatos verificados en Crossref, texto completo no abierto. Modelo de aprendizaje con cota de errores. INV-70 lo aplica a un soporte residual compartido entre tareas.
+### INV-64 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Taskonomy: Disentangling Task Transfer Learning](https://arxiv.org/abs/1804.08328) estudia relaciones de transferencia entre tareas visuales. Aquí se ordenan donantes tabulares por error de validación cruzada de un adaptador escalar. El antecedente no prueba esa métrica en precios ni bajo un presupuesto de bytes.
+- **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434) supone una representación común útil. Se compara seleccionar tres donantes con una media fija sin asumir identificabilidad de la representación. No se reclaman sus garantías teóricas ni originalidad.
+
+### INV-65 · Verificado el 2027-01-01
+
+- **Adaptado** · [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://arxiv.org/abs/1211.6581), resumen consultado. Usa predicciones de otras salidas como entradas. INV-65 separa cronológicamente las dos etapas y acota la sustitución en un adaptador cuadrático fijo. No se reclama novedad ni se deducen garantías temporales del antecedente.
+- [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). Los recuentos casual y registrado provienen del mismo sistema y calendario, no son muestras independientes. Se excluyen ventanas incompletas.
+- [UCI Individual Household Electric Power Consumption](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). Una vivienda y lecturas por minuto con faltantes. Se promedia solo en horas completas, sin inferir representatividad residencial.
+- [UCI Beijing Multi-Site Air Quality](https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data). Se usa PM2.5 horario en 12 estaciones de la misma región. Comparten condiciones ambientales y calendario. No es una muestra de 12 ciudades.
+
+### INV-66 · Resúmenes verificados el 2027-01-01
+
+- **Conocido** · [A covariance regression model](https://arxiv.org/abs/1102.5721) modela una matriz de covarianza multivariante mediante una parametrización cuadrática parsimoniosa. Su estructura de factores no se implementa en INV-66. Ajustar productos independientemente no hereda sus propiedades.
+- **Adaptado** · [Multivariate Probabilistic Time Series Forecasting with Correlated Errors](https://arxiv.org/abs/2402.01000) estudia errores correlacionados con estructura contemporánea y temporal. INV-66 estima los momentos de cuatro horizontes de una sola serie mediante predictores separados y comprueba la sustitución, sin reproducir el modelo probabilístico del artículo ni reclamar originalidad.
+- Se reutilizan las tres fuentes UCI y límites documentados para INV-65. Compartir panel no constituye una réplica independiente.
+
+### INV-67 · Verificado el 2027-01-01
+
+- **Adaptado** · [Probabilistic Forecasting with Generative Networks via Scoring Rule Minimization](https://jmlr.org/papers/v25/23-0038.html). Entrenamiento de generadores con reglas de puntuación. INV-67 usa 16 átomos equiprobables generados de una vez y una cota racional por acoplamiento en la exportación. No se atribuye al antecedente una garantía de transferencia o de calibración en este panel.
+- **Conocido** · [Weighted Verification Tools to Evaluate Univariate and Multivariate Probabilistic Forecasts for High-Impact Weather Events](https://journals.ametsoc.org/view/journals/wefo/38/3/WAF-D-22-0161.1.xml) discute las puntuaciones de energía y variograma en evaluación multivariante. Aquí se usan sin pesos de eventos extremos, con seis pares de horas y potencia uno. Un buen promedio no implica que un adaptador fijo pueda resolver más tareas.
+- Datos y limitaciones de las tres fuentes UCI documentados en INV-65. La nueva evaluación reutiliza sus fechas de test.
+
+### INV-68 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Deep Sets](https://arxiv.org/abs/1703.06114). Se toma el principio de transformar elementos con parámetros compartidos y agregar de forma invariante ante permutaciones. Aquí se centran los escenarios, se añade una vía afín de la media y se acota la sustitución. No se asume que doce unidades sean universales.
+- **Conocido** · [Learning Theory for Distribution Regression](https://arxiv.org/abs/1411.2066). Regresión sobre medidas mediante representaciones en espacios de núcleos. El problema general tiene antecedentes. Las garantías del análisis de muestreo no se trasladan automáticamente a las dieciséis trayectorias deterministas de este generador.
+- Se reutilizan las fuentes UCI y el panel observado de INV-65, con dependencia temporal y geográfica.
+## INV-69 · Fuentes primarias verificadas el 2027-01-01
+
+- **Conocido.** [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://arxiv.org/abs/1211.6581) estudia apilamiento y cadenas de regresión con predicciones auxiliares y la discrepancia entre entrenamiento e inferencia. Aquí cada fase recibe filas nuevas y solo puede consultar predicciones archivadas.
+- **Adaptado.** [Progressive Neural Networks](https://arxiv.org/abs/1606.04671) preserva columnas anteriores y conecta representaciones laterales en aprendizaje secuencial. Aquí se reutilizan salidas acotadas con adaptadores ridge, sin replicar esa arquitectura ni inferir de ella ventajas a memoria fija.
+- **Adaptado.** [UCI 447](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) aporta ciclos del mismo banco hidráulico. Se construyen dos fases de resúmenes y una de regresión de condiciones ordinales con combinaciones retenidas. Las magnitudes son contemporáneas y no validan diagnóstico operativo.
+- **Adaptado.** [UCI 374](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction) mide una vivienda. Se usan sensores interiores y exteriores locales (incluido T6), consumo y luces como objetivos a partir de meteorología. No mide extrapolación a otros edificios.
+- **Adaptado.** Respecto a las cadenas de regresión citadas, combinar productos pareados y propagación de cotas de INV-62 es una variante de diseño. Se retuvo el control plano para aislar el aporte de la segunda fase. Sin reivindicación de originalidad.

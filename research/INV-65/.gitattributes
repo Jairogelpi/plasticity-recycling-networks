@@ -1,0 +1,4 @@
+PREREGISTRATION.md -text whitespace=cr-at-eol
+data.sha256 -text whitespace=cr-at-eol
+models/*.bin binary
+results.json -text

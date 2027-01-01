@@ -105,3 +105,25 @@ Los resultados en [Lean](lean/CPRN/ResidualSearch.lean) separan tres límites. C
 ## INV-71 · La cota de fallos no cubre valores que cambian
 
 La garantía de [Online](lean/CPRN/Online.lean) limita las altas, no los fallos repetidos en posiciones ya conocidas cuando el valor cambia dentro de la tarea. En datos reales esos fallos dominan y una regla de «último valor» gana en dos de tres paneles. [Informe](../research/INV-71/REPORT.md).
+## INV-64 · Selección supervisada de especialistas (2027-01-01)
+
+Certificar una ruta fija no certifica que sea óptima ni estable ante reselección. Con 32 ventas seleccionar tres redes aporta un acierto sobre la media de quince y pierde tres al contar tareas antiguas frente a transferencia lineal global. Z3 resuelve 55 objetivos. [Prueba](inv64_selection.md) e [informe](../research/INV-64/REPORT.md).
+
+## INV-65 · Medias horarias y variabilidad (2027-01-01)
+
+Las medias condicionales de una trayectoria pueden ser idénticas con picos, rangos y saltos esperados distintos. Ninguna certificación de fidelidad elimina esa ambigüedad. A 32 ejemplos N resuelve 2/30 de variabilidad, igual que XGBoost directo. Falló el control Z. [Prueba](inv65_composition.md) e [informe](../research/INV-65/REPORT.md).
+
+## INV-66 · Coherencia y suficiencia de momentos (2027-01-01)
+
+Ajustar entradas de covarianza por separado no garantiza una matriz semidefinida positiva. En N14 el 97,02 % falla ese requisito. Incluso distribuciones con momentos idénticos hasta orden dos pueden diferir en pico, rango y salto esperados. [Prueba](inv66_moments.md) e [informe](../research/INV-66/REPORT.md).
+
+## INV-67 · Fidelidad conjunta y pérdida de información al adaptar (2027-01-01)
+
+Los escenarios discretos son coherentes y admiten cota W₁ frente al original. Una proyección ReLU que no cambia de región sobre los escenarios solo transmite su media. Existen distribuciones de rango distinto que coinciden en las 38 características usadas. [Prueba](inv67_scenarios.md) y [mediciones](../research/INV-67/REPORT.md).
+
+## INV-68 · Sensibilidad a escenarios y utilidad predictiva (2027-01-01)
+
+El nuevo lector distingue los contraejemplos de INV-67 e INV-66 y cambia al colapsar las trayectorias. No supera al lector ajustado con solo la media en la prueba principal. El control de origen aleatorio con lector supervisado no colapsó según los dos criterios. [Cota](inv68_reader.md) e [informe](../research/INV-68/REPORT.md).
+## INV-69 · Transferencia por salidas congeladas
+
+Una cascada estricta conserva las colisiones de su primera representación. Las señales aleatorias pueden permitir ajuste posterior. En INV-69 el control sin entrenamiento neuronal igualó los aciertos finales de la cascada con ambos tamaños. [Prueba y alcance](inv69_chain.md) e [informe](../research/INV-69/REPORT.md).
