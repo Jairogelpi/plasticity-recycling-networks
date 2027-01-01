@@ -172,3 +172,9 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). Los recuentos casual y registrado provienen del mismo sistema y calendario, no son muestras independientes. Se excluyen ventanas incompletas.
 - [UCI Individual Household Electric Power Consumption](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). Una vivienda y lecturas por minuto con faltantes. Se promedia solo en horas completas, sin inferir representatividad residencial.
 - [UCI Beijing Multi-Site Air Quality](https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data). Se usa PM2.5 horario en 12 estaciones de la misma región. Comparten condiciones ambientales y calendario. No es una muestra de 12 ciudades.
+
+### INV-66 · Resúmenes verificados el 2027-01-01
+
+- **Conocido** · [A covariance regression model](https://arxiv.org/abs/1102.5721) modela una matriz de covarianza multivariante mediante una parametrización cuadrática parsimoniosa. Su estructura de factores no se implementa en INV-66. Ajustar productos independientemente no hereda sus propiedades.
+- **Adaptado** · [Multivariate Probabilistic Time Series Forecasting with Correlated Errors](https://arxiv.org/abs/2402.01000) estudia errores correlacionados con estructura contemporánea y temporal. INV-66 estima los momentos de cuatro horizontes de una sola serie mediante predictores separados y comprueba la sustitución, sin reproducir el modelo probabilístico del artículo ni reclamar originalidad.
+- Se reutilizan las tres fuentes UCI y límites documentados para INV-65. Compartir panel no constituye una réplica independiente.

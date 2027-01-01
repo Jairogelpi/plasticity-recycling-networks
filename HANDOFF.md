@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-66 cerrada, solo descriptiva.** N14 20/60 nuevas a 32 ejemplos frente a N4 21. Z14 acierta 6. El 97,02 % de matrices N14 no representa covarianzas válidas. H1–H4 no alcanzadas. No escalar esta estimación independiente. [Informe](research/INV-66/REPORT.md) y [contraejemplo](theory/inv66_moments.md). VM apagada.
+
 **INV-65 cerrada, solo descriptiva.** En 15 series nuevas, N resuelve 21/60 tareas nuevas y 71/120 totales a 32 ejemplos frente a 20 y 72 de L. Z resuelve tres. H1–H3 no alcanzadas. [Informe](research/INV-65/REPORT.md). [Límite de las medias](theory/inv65_composition.md). VM apagada.
 
 **INV-64 cerrada, solo descriptiva.** Tres redes seleccionadas resuelven 183/315 objetivos y la transferencia lineal global 181 a 32 ventas. Incluyendo origen, 258/450 frente a 261/450. Z3 acierta 55. H1–H3 no alcanzadas. No escalar este selector. VM apagada. [Informe](research/INV-64/REPORT.md).

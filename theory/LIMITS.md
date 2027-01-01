@@ -95,3 +95,7 @@ Certificar una ruta fija no certifica que sea óptima ni estable ante reselecci�
 ## INV-65 · Medias horarias y variabilidad (2027-01-01)
 
 Las medias condicionales de una trayectoria pueden ser idénticas con picos, rangos y saltos esperados distintos. Ninguna certificación de fidelidad elimina esa ambigüedad. A 32 ejemplos N resuelve 2/30 de variabilidad, igual que XGBoost directo. Falló el control Z. [Prueba](inv65_composition.md) e [informe](../research/INV-65/REPORT.md).
+
+## INV-66 · Coherencia y suficiencia de momentos (2027-01-01)
+
+Ajustar entradas de covarianza por separado no garantiza una matriz semidefinida positiva. En N14 el 97,02 % falla ese requisito. Incluso distribuciones con momentos idénticos hasta orden dos pueden diferir en pico, rango y salto esperados. [Prueba](inv66_moments.md) e [informe](../research/INV-66/REPORT.md).

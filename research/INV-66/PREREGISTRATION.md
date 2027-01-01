@@ -1,0 +1,27 @@
+# INV-66 · Preregistro local del 2027-01-01
+
+## Pregunta y alternativas
+
+¿Conservar información de segundo orden sobre las cuatro horas siguientes aporta ventaja predictiva y de capacidad acumulada bajo un presupuesto total fijo? Tres lecturas y mecanismos considerados antes de consultar literatura: estimar cuantiles marginales, aprender momentos cruzados de la trayectoria, o conservar escenarios conjuntos. Elegimos los momentos por admitir una ablación separada de dispersión y dependencia, y propagación continua de error. Posibles refutaciones: ruido al estimar productos, redundancia con los niveles previstos o pérdida de información de orden superior. Se compara contra rivales con las mismas variables auxiliares.
+
+## Datos y propiedad medida
+
+Panel de INV-65 SHA-256 e674a6b369adabc85d386e0582a15641c8485f945615bfbe38ab852ec0c8a1cd. Las mismas quince series UCI y ventanas temporales no solapadas de cuatro horas. Es una extensión sobre un panel ya observado, no una réplica ciega. Mantener el código de ajuste de INV-65: últimas 512 ventanas antes del corte de 55 %, adaptación en las últimas n=32 (principal) o 128 (secundario) antes del 75 %, test restante. Mismos seis predictores pasados y reloj, escalas FP32 del ajuste. Cuatro pronósticos horarios y cuatro tareas nuevas de media, máximo, rango y mayor salto absoluto. Los objetivos auxiliares no suman aciertos.
+
+## Intervención congelada
+
+Identificadores 4, 8 y 14 según cantidad de predictores fuente. Mantener las cuatro medias estandarizadas z predichas, recortadas a ±3 y divididas por 3 (u). Aprender además en adquisición los cuadrados de cada respuesta horaria estandarizada y, en 14, los seis productos distintos en orden lexicográfico. Son etiquetas auxiliares de entrenamiento derivadas solo del bloque de origen, nunca entradas futuras ni información entregada al compilador. Estandarizar cada producto con media y desviación de entrenamiento. En inferencia invertir esa escala, dividir por 9 y restar uᵢuⱼ. Saturar la diagonal a [0,1] y el resto a [−1,1]. Son aproximaciones acotadas a varianzas y covarianzas condicionales, no una distribución calibrada ni una matriz necesariamente semidefinida positiva.
+
+En los métodos con transferencia, ridge lambda 0,1 con intercepto libre FP32 sobre cuatro u, sus diez productos y las señales adicionales anteriores sin otros cruces. Solo esas salidas previstas alimentan las tareas nuevas. Diagnóstico secundario: comparar el error cuadrático de las señales de segundo orden con productos de errores observados (respuesta estandarizada dividida por 3 menos u) en test, frente a una constante igual al promedio de los productos de errores en adquisición. Misma predicción de media para ambos. Reportar fracción de matrices con autovalor mínimo < −1e−8. No seleccionar con este diagnóstico.
+
+- N4, N8 y N14, PlasticCore 6×4 con skip, Adam 400 pasos, lr 0,02. Semillas de INV-65 en las cuatro medias y 66000 + 10 × índice alfabético desde cero + índice auxiliar desde cero en productos. Exportación solo desde pesos, FP16 con pesos originales FP32 y cotas. Z14 repite la ruta completa a cero pasos de red, manteniendo el adaptador supervisado. Q14 repite N14 sin coste de testigo o verificación y debe empatar exactamente.
+- L4, L8, L14, ridge lineal lambda 0,1 por origen. T4, T8, T14, XGBoost hist 24 árboles, profundidad 2, eta 0,15, base 0 y formato compacto de INV-65. Misma construcción de momentos y adaptador que N.
+- D, X y S conservan cuatro modelos de origen y aprenden las tareas nuevas directamente desde el historial, respectivamente como ridge cuadrático, XGBoost y red FP16 de INV-65. Todos los brazos se vuelven a entrenar en la misma máquina con datos idénticos.
+
+## Presupuesto, contrastes y controles
+
+Tope por serie, método y n de 8192 B de estado incluyendo programas auxiliares, núcleo activo en exportación, rutas, escalas, parámetros y cuerpos de árboles, testigos y cotas. 30 s CPU de proceso acumulada a un hilo desde escalado hasta inferencia con ajuste, compilación, verificación y enrutamiento. Contar también el diagnóstico de momentos cuando proceda y desglosarlo. Fuera solo preparación común, RAM transitoria, escritura y auditoría independiente posterior. Reportar consumos. Comprobar recarga y conservación de origen.
+
+D=[−1,1]^6, ε=0,30 en respuesta estandarizada por salida. Verificación racional de los modelos fuente N y Z, y propagación por escalado, recorte, producto y suma del adaptador fijo. Por cada verificación probar un programa falso tras verificar en el origen su violación. Una falsa aceptación, discrepancia de recarga o N14/Q14, fuga de presupuesto o cota excedida invalida la comparación. Z14 debe resolver cero tareas y tener R² medio sin suelo <0,05 en cada serie, etapa y n. Si falla, resultados únicamente descriptivos sin atribución neuronal. Sin búsqueda de semillas, ajuste de umbrales o cambio de panel tras observar resultados.
+
+Acierto si R² de test ≥0,50. Principal n=32. Rivales para H1–H3: N4, N8, todas las L y T, D, X, S. H1 exige que N14 supere en ≥6 tareas nuevas de 60 al mejor y gane estrictamente en ≥10/15 series frente a cada rival. H2 exige ≥3 aciertos adicionales en las 30 tareas de rango y salto frente al mejor en ese subconjunto. H3 exige ≥6 aciertos más frente al mejor en las 120 tareas acumuladas. H4 separa los efectos: en las 30 de variabilidad, mejora media ≥0,02 de R² con suelo −1 tanto de N8 frente a N4 como de N14 frente a N8. Publicar desglose por familia y n. Escalar solo si pasan H1–H4 y controles.
