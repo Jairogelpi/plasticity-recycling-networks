@@ -1,0 +1,185 @@
+{
+ "invalid": [
+  "nox-0: cero pasos (m\u00e1x -0.085, red -0.647)",
+  "nox-1: cero pasos (m\u00e1x -0.091, red -0.568)",
+  "nox-2: cero pasos (m\u00e1x -0.015, red -0.711)",
+  "nox-3: cero pasos (m\u00e1x -0.090, red -1.324)",
+  "nox-4: cero pasos (m\u00e1x -0.021, red -1.026)",
+  "nox-5: cero pasos (m\u00e1x -0.019, red -1.519)",
+  "nox-6: cero pasos (m\u00e1x -0.093, red -1.054)",
+  "nox-7: cero pasos (m\u00e1x -0.010, red -0.875)",
+  "nox-8: cero pasos (m\u00e1x -0.014, red -1.190)",
+  "nox-9: cero pasos (m\u00e1x -0.017, red -0.941)"
+ ],
+ "paneles": {
+  "control_red": {
+   "rmse": {
+    "red": 0.6109039193575567,
+    "tabla": 1.2567734574669407,
+    "lineal": 1.4029156012005524,
+    "cuadratica": 1.4075157048985103,
+    "arboles": 1.3292009754241012,
+    "simbolica": 1.3275257968342893
+   },
+   "mejor_rival": "tabla",
+   "ganancia": 0.5139108677638297,
+   "semillas": 10,
+   "r2_red": 0.7968131068803684,
+   "cero_max": -0.007331526046716164,
+   "abc": null,
+   "d": true,
+   "aceptado": false
+  },
+  "control_arbol": {
+   "rmse": {
+    "red": 0.2912460220774154,
+    "tabla": 0.9246550410670504,
+    "lineal": 1.1006301092494482,
+    "cuadratica": 0.8902786230535451,
+    "arboles": 0.13564662116878082,
+    "simbolica": 0.6755438822538349
+   },
+   "mejor_rival": "arboles",
+   "ganancia": -1.147093820457401,
+   "semillas": 0,
+   "r2_red": 0.9686626938762612,
+   "cero_max": 0.15590871442924603,
+   "abc": null,
+   "d": false,
+   "aceptado": false
+  },
+  "sarcos": {
+   "rmse": {
+    "red": 6.978351679044624,
+    "tabla": 11.912061732372786,
+    "lineal": 5.167501598698206,
+    "cuadratica": 6.367170390708518,
+    "arboles": 6.801968898661757,
+    "simbolica": 6.6862096091856085
+   },
+   "mejor_rival": "lineal",
+   "ganancia": -0.35043048284737943,
+   "semillas": 0,
+   "r2_red": 0.8033502195022404,
+   "cero_max": 0.16289905712644437,
+   "abc": [
+    false,
+    true,
+    true
+   ],
+   "d": false,
+   "aceptado": false
+  },
+  "red_electrica": {
+   "rmse": {
+    "red": 0.007039057808342882,
+    "tabla": 0.016761713714174748,
+    "lineal": 0.022005210724735665,
+    "cuadratica": 0.012331122660759464,
+    "arboles": 0.008215675990282008,
+    "simbolica": 0.008432306114609078
+   },
+   "mejor_rival": "arboles",
+   "ganancia": 0.1432162348333722,
+   "semillas": 10,
+   "r2_red": 0.9634238681065254,
+   "cero_max": 0.21621988643314038,
+   "abc": [
+    true,
+    false,
+    true
+   ],
+   "d": true,
+   "aceptado": false
+  },
+  "central": {
+   "rmse": {
+    "red": 3.970669290621493,
+    "tabla": 3.7997320006892856,
+    "lineal": 4.593111876503005,
+    "cuadratica": 4.3054545888629,
+    "arboles": 3.161694723523696,
+    "simbolica": 4.214472727160362
+   },
+   "mejor_rival": "arboles",
+   "ganancia": -0.2558673869045138,
+   "semillas": 0,
+   "r2_red": 0.945666691845633,
+   "cero_max": 0.35787780024185045,
+   "abc": [
+    false,
+    true,
+    false
+   ],
+   "d": false,
+   "aceptado": false
+  },
+  "nox": {
+   "rmse": {
+    "red": 14.864581201475147,
+    "tabla": 11.766097158662477,
+    "lineal": 11.265037237895251,
+    "cuadratica": 22.461587980269574,
+    "arboles": 12.600616647832307,
+    "simbolica": 13.487334916643585
+   },
+   "mejor_rival": "lineal",
+   "ganancia": -0.3195323626158231,
+   "semillas": 0,
+   "r2_red": -0.9854920615442728,
+   "cero_max": -0.010124215940239045,
+   "abc": [
+    true,
+    false,
+    true
+   ],
+   "d": false,
+   "aceptado": false
+  },
+  "superconductor": {
+   "rmse": {
+    "red": 14.943661517394208,
+    "tabla": 16.24044915699185,
+    "lineal": 18.289846050911894,
+    "cuadratica": 15.868030123174691,
+    "arboles": 13.364564547255473,
+    "simbolica": 16.607813175272042
+   },
+   "mejor_rival": "arboles",
+   "ganancia": -0.11815551225445775,
+   "semillas": 0,
+   "r2_red": 0.8126048421260517,
+   "cero_max": 0.5066369338283255,
+   "abc": [
+    true,
+    true,
+    true
+   ],
+   "d": false,
+   "aceptado": false
+  },
+  "proteina": {
+   "rmse": {
+    "red": 4.307378584426787,
+    "tabla": 4.323525224685456,
+    "lineal": 5.182795408031995,
+    "cuadratica": 4.907355564381142,
+    "arboles": 4.012832638982607,
+    "simbolica": 5.068332931389551
+   },
+   "mejor_rival": "arboles",
+   "ganancia": -0.07340100421403517,
+   "semillas": 0,
+   "r2_red": 0.5040604242933368,
+   "cero_max": 0.1510898428885995,
+   "abc": [
+    true,
+    true,
+    true
+   ],
+   "d": false,
+   "aceptado": false
+  }
+ },
+ "casos": []
+}

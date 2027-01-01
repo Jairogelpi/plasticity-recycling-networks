@@ -1,0 +1,116 @@
+Build completed successfully (68 jobs).
+replaying CPRN.TransferObstruction
+replaying CPRN.ActiveTransfer
+replaying CPRN.Capacity
+replaying CPRN.ResidualGate
+replaying CPRN.CertifiedReuse
+replaying CPRN.Archive
+replaying CPRN.TransferSystem
+replaying CPRN.Risk
+replaying CPRN.ResidualSearch
+replaying CPRN.Selection
+replaying CPRN.Anchor
+'CPRN.INV64.observation_obstruction' does not depend on any axioms
+'CPRN.INV64.membership_obstruction' does not depend on any axioms
+'CPRN.Active.split_valid' depends on axioms: [propext, Quot.sound]
+'CPRN.Active.first_ok' depends on axioms: [propext]
+'CPRN.Active.first_none' depends on axioms: [propext, Quot.sound]
+'CPRN.Active.one_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.one_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.infeasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.deploy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.partition_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.demo_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.supporting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.energy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.first_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.half_activations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.reuse_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.check_iff' depends on axioms: [propext, Classical.choice]
+'CPRN.Archive.transaction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.acquired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.permanent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.demo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.reference_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.lifetime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.congr' depends on axioms: [propext, Quot.sound]
+'CPRN.Risk.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.kept_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.expected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.exact_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.from_archive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.covering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.passive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.example1024' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.unknown_background' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.rowCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.unionStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.picked' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.reject' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.calls' depends on axioms: [propext]
+'CPRN.Selection.plan' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.cost' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.provenance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.budgeted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.calibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.executable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.allPoor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.blindSpot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.iffUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.acquisition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.endToEnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.exampleRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 4776 declarations with no errors
+INV-64 verified declarations: 91
+Expected negative control (exit 1): export file declares unpermitted axiom "sorryAx"
+INV-64 constructed test only. Full=some (6, 731), anchor=some (6, 731), labels=144, ambiguous=none
+PASS: noise boundary, finite risk and 4096 binary streams
+PASS: 70976 menu/row/cutoff combinations, 16384 anchor searches, ambiguity, no match, budget boundaries and blind spot

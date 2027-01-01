@@ -1,0 +1,3 @@
+# INV-61 · Diagnóstico posterior del control cero
+
+Se conocen los fallos en MPG y ambas salidas de Energy. Hipótesis de implementación, sin nueva confirmación de rendimiento. Predecimos que los 100 cuerpos de red elegidos por el control cero se reproducen byte a byte a partir de d y h, sin datos ni llamadas al entrenador, y que en los 30 casos fallidos se recupera R² con error < 1e-8 desde las filas públicas, sin invocar el motor. Contraejemplo a que cero pasos implique siempre R² bajo. Si hay una sola discrepancia, revisar la implementación. Las escalas son parte del predictor y usan estadísticas del ajuste. Esta comprobación no cambia la decisión de INV-61.

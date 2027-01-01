@@ -1,48 +1,48 @@
 {
   "investigation": "INV-51_Autonomous_EndToEnd_Certified_Transformer_CleanSubprocess",
-  "elapsed_seconds": 27.11,
+  "elapsed_seconds": 21.15,
   "cycle1_certified": "16/16",
   "cycle2_certified": "16/16",
   "cycle2_neg_false_accepts": "0/16",
   "cycle1_ppls": {
-    "shakespeare": 13.745,
-    "python_stdlib": 12.499,
-    "lean4_stdlib": 16.734,
-    "tech_markdown": 17.511
+    "shakespeare": 14.118,
+    "python_stdlib": 12.35,
+    "lean4_stdlib": 16.935,
+    "tech_markdown": 17.195
   },
-  "mean_c1_ppl": 15.122,
+  "mean_c1_ppl": 15.149,
   "clean_subprocess_autonomous_eval": {
     "clean_subprocess_verified": true,
     "active_weight_norm_after_wipe": 0.0,
-    "autonomous_routing_acc_pct": 99.17,
+    "autonomous_routing_acc_pct": 98.61,
     "ood_5th_domain_false_accept_pct": 0.0,
     "autonomous_unseen_ppls": {
-      "shakespeare": 13.744,
-      "python_stdlib": 12.509,
-      "lean4_stdlib": 16.717,
-      "tech_markdown": 17.511
+      "shakespeare": 14.119,
+      "python_stdlib": 12.38,
+      "lean4_stdlib": 16.928,
+      "tech_markdown": 17.197
     },
-    "mean_autonomous_ppl": 15.12,
-    "e2e_dense_ms": 133.65,
-    "e2e_cprn_x_autonomous_ms": 76.74,
-    "e2e_inference_speedup_x": 1.74
+    "mean_autonomous_ppl": 15.156,
+    "e2e_dense_ms": 94.49,
+    "e2e_cprn_x_autonomous_ms": 64.35,
+    "e2e_inference_speedup_x": 1.47
   },
-  "ppl_degradation_pct": 0.0,
-  "retention_pct": 100.0,
+  "ppl_degradation_pct": 0.046,
+  "retention_pct": 99.954,
   "full_system_memory_accounting": {
     "four_dense_specialized_fp16_bytes": 6660096,
-    "cprn_x_full_system_disk_bytes_incl_stem_attn_mlp_router_certs": 2229357,
-    "router_bytes": 30328,
+    "cprn_x_full_system_disk_bytes_incl_stem_attn_mlp_router_certs": 2229636,
+    "router_bytes": 30445,
     "total_memory_compression_x": 2.99
   },
   "criteria_checks": {
-    "autonomous_routing_ge_99pct": true,
+    "autonomous_routing_ge_99pct": false,
     "ood_false_accept_le_1pct": true,
     "ppl_degradation_le_1pct": true,
     "retention_ge_99pct": true,
     "total_system_memory_ge_2x_less": true,
-    "e2e_speedup_ge_1_5x": true,
+    "e2e_speedup_ge_1_5x": false,
     "100pct_certified_and_clean_subprocess_wipe0": true
   },
-  "verdict": "APROBADO"
+  "verdict": "PARCIAL"
 }

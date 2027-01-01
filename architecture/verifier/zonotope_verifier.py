@@ -257,6 +257,33 @@ def _eval_x1_direct(w_lin: np.ndarray, b_out: float, relus: list, X: np.ndarray)
     return y
 
 
+def _cancel_identical_relus(
+    r_old: list[tuple[np.ndarray, float, float]],
+    r_new: list[tuple[np.ndarray, float, float]],
+) -> tuple[list[tuple[np.ndarray, float, float]], list[tuple[np.ndarray, float, float]]]:
+    """
+    100% exact algebraic cancellation of identical ReLU hyperplanes between `r_old` and `r_new`:
+      a1 * ReLU(w^T x + b) - a2 * ReLU(w^T x + b) == (a1 - a2) * ReLU(w^T x + b).
+    Zero approximation; eliminates spurious self-relaxation slack in DeepPoly+BaB!
+    """
+    rem_old = [(wv.copy(), float(bi), float(ai)) for wv, bi, ai in r_old]
+    rem_new = []
+    for wv2, bi2, ai2 in r_new:
+        matched = False
+        for idx, (wv1, bi1, ai1) in enumerate(rem_old):
+            if float(np.max(np.abs(wv1 - wv2))) <= 1e-12 and abs(bi1 - bi2) <= 1e-12:
+                diff_a = ai1 - ai2
+                if abs(diff_a) <= 1e-12:
+                    rem_old.pop(idx)
+                else:
+                    rem_old[idx] = (wv1, bi1, diff_a)
+                matched = True
+                break
+        if not matched:
+            rem_new.append((wv2.copy(), float(bi2), float(ai2)))
+    return rem_old, rem_new
+
+
 def _zonotope_diff_box(
     w_old: np.ndarray, b_old: float, r_old: list,
     w_new: np.ndarray, b_new: float, r_new: list,
@@ -267,7 +294,7 @@ def _zonotope_diff_box(
     Sound DeepPoly linear relaxation of `P_old(x) - P_new(x)` over sub-zonotope `xi in [xi_lo, xi_hi]`.
     Returns `(sound_ub, best_split_xi_axis)`.
     """
-    d = len(zono.center)
+    r_old_c, r_new_c = _cancel_identical_relus(r_old, r_new)
     # Build affine lower & upper bounds on `P_old - P_new` in xi-coordinates!
     w_lo_xi = zono.gen_G.T @ (w_old - w_new)
     w_hi_xi = w_lo_xi.copy()
@@ -304,8 +331,8 @@ def _zonotope_diff_box(
                     w_lo_xi = w_lo_xi + eff_a * slope_u * gw
                     c_lo += eff_a * (slope_u * wc + inter_u)
 
-    _add_relu_list(r_old, +1.0)
-    _add_relu_list(r_new, -1.0)
+    _add_relu_list(r_old_c, +1.0)
+    _add_relu_list(r_new_c, -1.0)
 
     # Exact bounds of `w_hi_xi . xi + c_hi` (upper) and `w_lo_xi . xi + c_lo` (lower) on [xi_lo, xi_hi]
     ub_val = c_hi + float(np.dot(np.maximum(w_hi_xi, 0.0), xi_hi) + np.dot(np.minimum(w_hi_xi, 0.0), xi_lo))

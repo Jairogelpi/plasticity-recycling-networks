@@ -756,6 +756,134 @@ def _deeppoly_forward_batch(
     return res
 
 
+def _try_flatten_raw_linear_combo(
+    node_key: int,
+    nodes_map: dict[int, dict],
+    raw_dim: int,
+    relu_pool: dict[int, bytes] | None,
+) -> tuple[np.ndarray, float, list[tuple[np.ndarray, float, float]]] | None:
+    """
+    Flattens a raw X1 node OR a pure-linear combination of raw X1 nodes (the exact structure
+    of Cycle-2 abstraction refactoring!) into an EXACT algebraic 1-layer ReLU representation:
+        f(x) == b_out + w_lin @ x + sum_u a_u * ReLU(w_u @ x + b_u)
+    Returns None if the DAG contains nested nonlinearities (falls back to full DAG DeepPoly+BaB).
+    """
+    nd = nodes_map[node_key]
+    uses_raw = bool(nd["uses_raw"])
+    ref_ids = tuple(nd["ref_ids"])
+    in_dim = (raw_dim if uses_raw else 0) + len(ref_ids)
+    parsed = indep_parse_x1_body(nd["body"], in_dim)
+    units = _expand_parsed_units_with_pool(parsed, uses_raw, raw_dim, ref_ids, relu_pool)
+
+    if not ref_ids:
+        w_lin = np.zeros(raw_dim, dtype=np.float64)
+        for j, w in parsed["lin_vec"]:
+            if j < raw_dim:
+                w_lin[j] += w
+        relus = []
+        for idxs, w_vals, bi, ai in units:
+            if abs(ai) < 1e-12:
+                continue
+            wv = np.zeros(raw_dim, dtype=np.float64)
+            for j, w in zip(idxs, w_vals):
+                wv[j] = w
+            relus.append((wv, float(bi), float(ai)))
+        return w_lin, float(parsed["out_bias"]), relus
+
+    # Pure linear combination of raw parents (no ReLUs at top node, no raw inputs unless folded)
+    if units:
+        return None
+    w_lin = np.zeros(raw_dim, dtype=np.float64)
+    b_out = float(parsed["out_bias"])
+    relus: list[tuple[np.ndarray, float, float]] = []
+    base_off = raw_dim if uses_raw else 0
+    for j, w in parsed["lin_vec"]:
+        if uses_raw and j < raw_dim:
+            w_lin[j] += w
+        else:
+            r_idx = j - base_off
+            if r_idx < 0 or r_idx >= len(ref_ids):
+                return None
+            sub = _try_flatten_raw_linear_combo(ref_ids[r_idx], nodes_map, raw_dim, relu_pool)
+            if sub is None:
+                return None
+            sw, sb, sr = sub
+            w_lin += w * sw
+            b_out += w * sb
+            for rw, rb, ra in sr:
+                relus.append((rw, rb, w * ra))
+    return w_lin, b_out, relus
+
+
+def _sound_exact_flat_diff_bound(
+    old_flat: tuple[np.ndarray, float, list[tuple[np.ndarray, float, float]]],
+    new_flat: tuple[np.ndarray, float, list[tuple[np.ndarray, float, float]]],
+    raw_dim: int,
+) -> float:
+    """
+    100% sound exact algebraic cancellation + 1-Lipschitz ReLU matching over [-1, 1]^raw_dim!
+    When analytical abstractions reuse the exact ReLU hyperplanes of old skills, identical
+    ReLUs cancel to ZERO in < 0.05 ms with ZERO BaB splits!
+    """
+    w1, b1, r1 = old_flat
+    w2, b2, r2 = new_flat
+
+    def _fold(wl: np.ndarray, bl: float, rl: list):
+        wf = wl.copy(); bf = float(bl); act = []
+        for wv, bi, ai in rl:
+            if abs(ai) < 1e-12:
+                continue
+            rad = float(np.sum(np.abs(wv)))
+            if bi + rad <= 0.0:
+                continue
+            if bi - rad >= 0.0:
+                wf += ai * wv; bf += ai * bi
+            else:
+                # Normalize hyperplane by ||w||_2 so identical scaled hyperplanes merge cleanly!
+                wn = float(np.linalg.norm(wv))
+                if wn < 1e-12:
+                    bf += ai * max(0.0, bi)
+                    continue
+                act.append((wv / wn, bi / wn, ai * wn))
+        # Merge identical normalized hyperplanes within a single program
+        merged: list[tuple[np.ndarray, float, float]] = []
+        for wv, bi, ai in act:
+            done = False
+            for idx, (mw, mb, ma) in enumerate(merged):
+                if float(np.max(np.abs(mw - wv))) <= 1e-9 and abs(mb - bi) <= 1e-9:
+                    merged[idx] = (mw, mb, ma + ai)
+                    done = True
+                    break
+            if not done:
+                merged.append((wv, bi, ai))
+        return wf, bf, [u for u in merged if abs(u[2]) > 1e-12]
+
+    wf1, bf1, a1 = _fold(w1, b1, r1)
+    wf2, bf2, a2 = _fold(w2, b2, r2)
+    err = abs(bf1 - bf2) + float(np.sum(np.abs(wf1 - wf2)))
+
+    used: set[int] = set()
+    for wv2, bi2, ai2 in a2:
+        best_i, best_b = -1, float("inf")
+        for i, (wv1, bi1, ai1) in enumerate(a1):
+            if i in used:
+                continue
+            max_act1 = max(0.0, bi1 + float(np.sum(np.abs(wv1))))
+            tb = abs(ai1 - ai2) * max_act1 + abs(ai2) * (float(np.sum(np.abs(wv1 - wv2))) + abs(bi1 - bi2))
+            if tb < best_b:
+                best_b, best_i = tb, i
+        if best_i >= 0:
+            used.add(best_i)
+            err += best_b
+        else:
+            err += abs(ai2) * max(0.0, bi2 + float(np.sum(np.abs(wv2))))
+    for i, (wv1, bi1, ai1) in enumerate(a1):
+        if i not in used:
+            err += abs(ai1) * max(0.0, bi1 + float(np.sum(np.abs(wv1))))
+    pad = 1e-8 * (1.0 + err)
+    return float(np.nextafter(err + pad, np.inf))
+
+
 def _sound_diff_bound_bab(
     old_key: int,
     new_key: int,
@@ -767,10 +895,35 @@ def _sound_diff_bound_bab(
     batch_split_k: int = 16,
 ) -> tuple[bool, float, int, list[float] | None, float | None]:
     """
-    Runs vectorized DeepPoly/CROWN + Branch-and-Bound over `D = [-1, 1]^raw_dim` to prove:
+    Runs exact algebraic matched-ReLU cancellation (O(1) fast path when flat) followed by
+    vectorized DeepPoly/CROWN + Branch-and-Bound over `D = [-1, 1]^raw_dim` to prove:
         `sup_{x in D} |P_old(x) - P_new(x)| <= max_allowed_delta`
     Returns `(certified_ok, upper_bound, boxes_explored, counterexample_x, counterexample_diff)`.
     """
+    # Sound Fast Path: Exact algebraic flattening + matched-ReLU cancellation (< 0.05 ms!)
+    f_old = _try_flatten_raw_linear_combo(old_key, nodes_map, raw_dim, relu_pool)
+    f_new = _try_flatten_raw_linear_combo(new_key, nodes_map, raw_dim, relu_pool)
+    if f_old is not None and f_new is not None:
+        flat_ub = _sound_exact_flat_diff_bound(f_old, f_new, raw_dim)
+        if flat_ub <= max_allowed_delta:
+            return True, flat_ub, 1, None, None
+
+    # Sound Fast Counterexample Falsifier (< 0.05 ms!): if ANY concrete point in D = [-1,1]^raw_dim
+    # already violates `max_allowed_delta`, it is an exact proof that sup_D |P_old - P_new| > max_allowed_delta,
+    # avoiding 256 wasted BaB splits on doomed rollbacks (100% sound — NEVER accepts, ONLY rejects!).
+    _rng_ce = np.random.default_rng(1337 + raw_dim)
+    _x_ce = np.vstack([
+        np.zeros((1, raw_dim), dtype=np.float64),
+        _rng_ce.uniform(-1.0, 1.0, size=(31, raw_dim)),
+        _rng_ce.choice([-1.0, 1.0], size=(16, raw_dim)),
+    ])
+    _d_ce = np.abs(
+        indep_eval_dag_node(old_key, nodes_map, _x_ce, raw_dim, relu_pool)[:, 0]
+        - indep_eval_dag_node(new_key, nodes_map, _x_ce, raw_dim, relu_pool)[:, 0]
+    )
+    _ce_idx = int(np.argmax(_d_ce))
+    if float(_d_ce[_ce_idx]) > max_allowed_delta:
+        return False, float(_d_ce[_ce_idx]), 1, _x_ce[_ce_idx].tolist(), float(_d_ce[_ce_idx])
     active_dims = sorted(
         _collect_active_raw_dims(old_key, nodes_map, raw_dim, relu_pool, set())
         | _collect_active_raw_dims(new_key, nodes_map, raw_dim, relu_pool, set())
@@ -1060,7 +1213,8 @@ def indep_verify_refactoring_equivalence(
     # 2. Sound DeepPoly + BaB equivalence proof (plus exact coupled local IBP tightening when
     #    old & new share identical local interface — min of two sound upper bounds is sound!)
     ok, ub, boxes, cx, cdiff = _sound_diff_bound_bab(
-        old_node_key, new_node_key, nodes_map, raw_dim, max_allowed_delta, relu_pool, max_bab_splits=max_bab_splits
+        old_node_key, new_node_key, nodes_map, raw_dim, max_allowed_delta, relu_pool, max_bab_splits=max_bab_splits,
+        batch_split_k=max(16, max_bab_splits // 128),  # large budgets need large batches to stay fast
     )
     old_nd = nodes_map[old_node_key]
     new_nd_cur = nodes_map[new_node_key]
@@ -1167,28 +1321,83 @@ def indep_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
     def _read_records(count: int, is_abs: bool) -> None:
         nonlocal off
         for _ in range(count):
-            nid, rflags, n_refs, sb, db, ab, blen = struct.unpack_from(rec_fmt, raw, off)
-            off += rec_sz
-            if n_refs > 0:
-                ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off))
-                off += 2 * n_refs
+            nid, rflags = struct.unpack_from("<HB", raw, off)
+            if (not is_abs) and (rflags & 0xA0) == 0xA0:
+                # Compact linear-over-any-refs record: output/accumulated bounds are derived in topological order below
+                k = (rflags >> 2) & 0x03
+                db = raw[off + 3] / 512.0
+                ref_ids = tuple(struct.unpack_from(f"<{k}H", raw, off + 4))
+                off += 4 + 2 * k
+                if rflags & 0x40:
+                    coef = struct.pack(f"<{k + 1}e", *(q / 64.0 for q in struct.unpack_from(f"<{k + 1}b", raw, off)))
+                    off += 1 + k
+                else:
+                    coef = raw[off : off + 2 + 2 * k]
+                    off += 2 + 2 * k
+                body = bytes([0x80, 0]) + coef[:2] + bytes([(1 << k) - 1]) + coef[2:]
+                nodes[int(nid)] = {
+                    "key": int(nid), "is_abs": False, "valid": bool(rflags & 0x01), "uses_raw": False, "depth": 0,
+                    "ref_ids": ref_ids, "sound_output_bound": None, "direct_cert_bound": db,
+                    "accumulated_cert_bound": None, "body": body,
+                }
+            elif (not is_abs) and (rflags & 0x80):
+                k = (rflags >> 2) & 0x03
+                is_i8 = bool(rflags & 0x40)
+                ab_u8 = raw[off + 3]
+                ab = float(ab_u8) / 512.0
+                off += 4
+                abs_bytes = raw[off : off + k]
+                off += k
+                ref_ids = tuple(ABS_ID_FLAG | int(b_id) for b_id in abs_bytes)
+                if is_i8:
+                    qs = struct.unpack_from(f"<b{k}b", raw, off)
+                    off += 1 + k
+                    bias_b = struct.pack("<e", qs[0] / 64.0)
+                    w_b = struct.pack(f"<{k}e", *(q / 64.0 for q in qs[1:]))
+                else:
+                    bias_b = raw[off : off + 2]
+                    off += 2
+                    w_b = raw[off : off + 2 * k]
+                    off += 2 * k
+                body = bytes([0x80, 0]) + bias_b + bytes([(1 << k) - 1]) + w_b
+                ch_b_c = [(-nodes[r]["sound_output_bound"], nodes[r]["sound_output_bound"]) for r in ref_ids]
+                _, _, out_m_c = indep_sound_x1_envelope(body, k, ch_b_c, False, raw_dim, ref_ids, relu_pool)
+                key = int(nid)
+                nodes[key] = {
+                    "key": key,
+                    "is_abs": False,
+                    "valid": bool(rflags & 0x01),
+                    "uses_raw": False,
+                    "depth": 2,
+                    "ref_ids": ref_ids,
+                    "sound_output_bound": fp16_ceil(out_m_c),
+                    "direct_cert_bound": ab,
+                    "accumulated_cert_bound": ab,
+                    "body": body,
+                }
             else:
-                ref_ids = ()
-            body = raw[off : off + blen]
-            off += blen
-            key = (ABS_ID_FLAG | int(nid)) if is_abs else int(nid)
-            nodes[key] = {
-                "key": key,
-                "is_abs": is_abs,
-                "valid": bool(rflags & 0x01),
-                "uses_raw": bool(rflags & 0x02),
-                "depth": int(rflags >> 2),
-                "ref_ids": ref_ids,
-                "sound_output_bound": float(sb),
-                "direct_cert_bound": float(db),
-                "accumulated_cert_bound": float(ab),
-                "body": body,
-            }
+                nid, rflags, n_refs, sb, db, ab, blen = struct.unpack_from(rec_fmt, raw, off)
+                off += rec_sz
+                if n_refs > 0:
+                    ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off))
+                    off += 2 * n_refs
+                else:
+                    ref_ids = ()
+                body = raw[off : off + blen]
+                off += blen
+                key = (ABS_ID_FLAG | int(nid)) if is_abs else int(nid)
+                nodes[key] = {
+                    "key": key,
+                    "is_abs": is_abs,
+                    "valid": bool(rflags & 0x01),
+                    "uses_raw": bool(rflags & 0x02),
+                    "depth": int((rflags >> 2) & 0x1F),
+                    "ref_ids": ref_ids,
+                    "sound_output_bound": float(sb),
+                    "direct_cert_bound": float(db),
+                    "accumulated_cert_bound": float(ab),
+                    "body": body,
+                }
 
     _read_records(n_abs, is_abs=True)
     _read_records(n_skills, is_abs=False)
@@ -1255,6 +1464,9 @@ def indep_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
             relu_pool=relu_pool,
         )
         checked += 1
+        if nd["sound_output_bound"] is None:
+            nd["sound_output_bound"] = rep.sound_output_bound
+            nd["accumulated_cert_bound"] = rep.accumulated_end_to_end_bound
         if not rep.domain_inclusion_verified:
             domain_failures += 1
         if nd["sound_output_bound"] + 1e-6 < rep.sound_output_bound:

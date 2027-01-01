@@ -1,0 +1,128 @@
+[
+ {
+  "seed": 42,
+  "kind": {
+   "raw": 80,
+   "linear": 593,
+   "nonlinear_refs": 47
+  },
+  "bytes": {
+   "raw": 9797,
+   "linear": 7076,
+   "nonlinear_refs": 2696
+  },
+  "why": {
+   "true_counterexample": 58,
+   "bound_too_loose": 22
+  },
+  "relink": 290,
+  "linear_mean": 11.9,
+  "max_recoverable": 9077,
+  "uniform_ceiling": 534
+ },
+ {
+  "seed": 43,
+  "kind": {
+   "raw": 79,
+   "linear": 592,
+   "nonlinear_refs": 49
+  },
+  "bytes": {
+   "raw": 9860,
+   "linear": 7036,
+   "nonlinear_refs": 2769
+  },
+  "why": {
+   "true_counterexample": 54,
+   "bound_too_loose": 18
+  },
+  "relink": 292,
+  "linear_mean": 11.9,
+  "max_recoverable": 9149,
+  "uniform_ceiling": 532
+ },
+ {
+  "seed": 44,
+  "kind": {
+   "raw": 79,
+   "linear": 595,
+   "nonlinear_refs": 46
+  },
+  "bytes": {
+   "raw": 10207,
+   "linear": 7154,
+   "nonlinear_refs": 2548
+  },
+  "why": {
+   "true_counterexample": 46,
+   "bound_too_loose": 26
+  },
+  "relink": 272,
+  "linear_mean": 12.0,
+  "max_recoverable": 9496,
+  "uniform_ceiling": 538
+ },
+ {
+  "seed": 45,
+  "kind": {
+   "raw": 74,
+   "linear": 593,
+   "nonlinear_refs": 53
+  },
+  "bytes": {
+   "raw": 9666,
+   "linear": 7226,
+   "nonlinear_refs": 3107
+  },
+  "why": {
+   "bound_too_loose": 32,
+   "true_counterexample": 36
+  },
+  "relink": 265,
+  "linear_mean": 12.2,
+  "max_recoverable": 9000,
+  "uniform_ceiling": 509
+ },
+ {
+  "seed": 46,
+  "kind": {
+   "raw": 83,
+   "linear": 611,
+   "nonlinear_refs": 26
+  },
+  "bytes": {
+   "raw": 10597,
+   "linear": 7330,
+   "nonlinear_refs": 1483
+  },
+  "why": {
+   "true_counterexample": 46,
+   "bound_too_loose": 24
+  },
+  "relink": 329,
+  "linear_mean": 12.0,
+  "max_recoverable": 9850,
+  "uniform_ceiling": 586
+ },
+ {
+  "seed": 47,
+  "kind": {
+   "raw": 78,
+   "linear": 608,
+   "nonlinear_refs": 34
+  },
+  "bytes": {
+   "raw": 9759,
+   "linear": 7454,
+   "nonlinear_refs": 1921
+  },
+  "why": {
+   "true_counterexample": 36,
+   "bound_too_loose": 4
+  },
+  "relink": 315,
+  "linear_mean": 12.3,
+  "max_recoverable": 9057,
+  "uniform_ceiling": 556
+ }
+]

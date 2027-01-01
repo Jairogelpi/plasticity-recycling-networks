@@ -1,0 +1,58 @@
+{
+ "development_N12": {
+  "gain_pct": {
+   "mean": 2.6857955365064923,
+   "lo95": 1.448401901709393,
+   "hi95": 3.8898094052182763,
+   "min": -2.8213166144200663,
+   "max": 8.56164383561644
+  },
+  "seeds_with_gain": 16,
+  "saved": 1009.3,
+  "drift": 0.0016483814722507832,
+  "all_exact": true,
+  "false_accepts": 0
+ },
+ "development_N48": {
+  "gain_pct": {
+   "mean": 1.5904679755410371,
+   "lo95": 0.29470646552206764,
+   "hi95": 2.813530691392569,
+   "min": -5.513784461152882,
+   "max": 6.145251396648055
+  },
+  "seeds_with_gain": 14,
+  "saved": 1212.95,
+  "drift": 0.001390489539176977,
+  "all_exact": true,
+  "false_accepts": 0
+ },
+ "confirmatory_seeds_posthoc_N12": {
+  "gain_pct": {
+   "mean": 2.9713662032075594,
+   "lo95": 1.7140353121443481,
+   "hi95": 4.297544588387913,
+   "min": -1.967213114754096,
+   "max": 9.060402684563762
+  },
+  "seeds_with_gain": 16,
+  "saved": 1079.15,
+  "drift": 0.0016703633659039495,
+  "all_exact": true,
+  "false_accepts": 0
+ },
+ "confirmatory_seeds_posthoc_N48": {
+  "gain_pct": {
+   "mean": 2.3899974319085215,
+   "lo95": 1.1749394103374418,
+   "hi95": 3.8253231000613197,
+   "min": -1.049868766404205,
+   "max": 11.940298507462677
+  },
+  "seeds_with_gain": 15,
+  "saved": 1247.05,
+  "drift": 0.0014726555274554318,
+  "all_exact": true,
+  "false_accepts": 0
+ }
+}

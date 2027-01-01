@@ -1,0 +1,537 @@
+{
+ "summary": {
+  "means": {
+   "quadratic": {
+    "solved": 423.95,
+    "solved95": 303.7,
+    "stored": 454.0,
+    "bytes": 8188.0
+   },
+   "hinge": {
+    "solved": 183.75,
+    "solved95": 143.8,
+    "stored": 194.0,
+    "bytes": 8164.0
+   },
+   "shared": {
+    "solved": 460.35,
+    "solved95": 308.35,
+    "stored": 490.75,
+    "bytes": 8188.0
+   }
+  },
+  "seconds": 4.56865455499792,
+  "quadratic_vs_dictionary_pct": {
+   "solved": {
+    "mean": -8.246281142525207,
+    "lo95": -10.263282981448045,
+    "hi95": -6.0729019361664776,
+    "min": -16.30648330058939,
+    "max": 5.9113300492610765
+   },
+   "solved95": {
+    "mean": 50.566471646972595,
+    "lo95": 41.72110066650399,
+    "hi95": 59.97750193145352,
+    "min": 15.74468085106382,
+    "max": 108.05369127516778
+   }
+  },
+  "hinge_vs_dictionary_pct": {
+   "solved": {
+    "mean": -60.22818900780727,
+    "lo95": -61.16661774952139,
+    "hi95": -59.24509747762217,
+    "min": -64.47105788423153,
+    "max": -54.187192118226605
+   },
+   "solved95": {
+    "mean": -28.64170012938764,
+    "lo95": -32.88886468722213,
+    "hi95": -24.0261700295329,
+    "min": -41.83266932270916,
+    "max": -4.026845637583898
+   }
+  },
+  "shared_vs_dictionary_pct": {
+   "solved": {
+    "mean": -0.368454891552078,
+    "lo95": -2.5545492590645784,
+    "hi95": 1.9546008871938005,
+    "min": -10.379241516966065,
+    "max": 14.532019704433496
+   },
+   "solved95": {
+    "mean": 52.46528515972668,
+    "lo95": 42.083631629701316,
+    "hi95": 63.26152882397908,
+    "min": -1.1173184357541888,
+    "max": 110.73825503355704
+   }
+  },
+  "H1": true,
+  "H2": true
+ },
+ "rows": [
+  {
+   "seed": 300,
+   "quadratic": {
+    "solved": 416,
+    "solved95": 305,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 183,
+    "solved95": 148,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 467,
+    "solved95": 177,
+    "stored": 562,
+    "rank": 8,
+    "bytes": 8188
+   },
+   "seconds": 4.749920199988992
+  },
+  {
+   "seed": 301,
+   "quadratic": {
+    "solved": 421,
+    "solved95": 322,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 178,
+    "solved95": 142,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 449,
+    "solved95": 321,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.75419530000363
+  },
+  {
+   "seed": 302,
+   "quadratic": {
+    "solved": 420,
+    "solved95": 296,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 181,
+    "solved95": 148,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 456,
+    "solved95": 320,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.982309400002123
+  },
+  {
+   "seed": 303,
+   "quadratic": {
+    "solved": 430,
+    "solved95": 322,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 185,
+    "solved95": 141,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 459,
+    "solved95": 314,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.908814299997175
+  },
+  {
+   "seed": 304,
+   "quadratic": {
+    "solved": 426,
+    "solved95": 321,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 185,
+    "solved95": 137,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 464,
+    "solved95": 305,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.916941700008465
+  },
+  {
+   "seed": 305,
+   "quadratic": {
+    "solved": 432,
+    "solved95": 299,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 184,
+    "solved95": 142,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 470,
+    "solved95": 307,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.7881083999964176
+  },
+  {
+   "seed": 306,
+   "quadratic": {
+    "solved": 427,
+    "solved95": 312,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 187,
+    "solved95": 140,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 462,
+    "solved95": 305,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 4.143883299999288
+  },
+  {
+   "seed": 307,
+   "quadratic": {
+    "solved": 415,
+    "solved95": 312,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 179,
+    "solved95": 142,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 453,
+    "solved95": 328,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 8.260904499999015
+  },
+  {
+   "seed": 308,
+   "quadratic": {
+    "solved": 421,
+    "solved95": 307,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 187,
+    "solved95": 151,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 465,
+    "solved95": 310,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 4.77416539999831
+  },
+  {
+   "seed": 309,
+   "quadratic": {
+    "solved": 425,
+    "solved95": 272,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 183,
+    "solved95": 145,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 461,
+    "solved95": 305,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.6712655000010272
+  },
+  {
+   "seed": 310,
+   "quadratic": {
+    "solved": 430,
+    "solved95": 310,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 186,
+    "solved95": 143,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 465,
+    "solved95": 314,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 3.8050969999894733
+  },
+  {
+   "seed": 311,
+   "quadratic": {
+    "solved": 429,
+    "solved95": 294,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 187,
+    "solved95": 146,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 468,
+    "solved95": 328,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 4.602521199994953
+  },
+  {
+   "seed": 312,
+   "quadratic": {
+    "solved": 428,
+    "solved95": 304,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 187,
+    "solved95": 140,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 460,
+    "solved95": 321,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 2.903771700002835
+  },
+  {
+   "seed": 313,
+   "quadratic": {
+    "solved": 412,
+    "solved95": 308,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 178,
+    "solved95": 145,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 447,
+    "solved95": 321,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 2.3892538999934914
+  },
+  {
+   "seed": 314,
+   "quadratic": {
+    "solved": 412,
+    "solved95": 286,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 177,
+    "solved95": 139,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 451,
+    "solved95": 302,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 2.231989699997939
+  },
+  {
+   "seed": 315,
+   "quadratic": {
+    "solved": 429,
+    "solved95": 305,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 184,
+    "solved95": 137,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 462,
+    "solved95": 302,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 4.280212599987863
+  },
+  {
+   "seed": 316,
+   "quadratic": {
+    "solved": 430,
+    "solved95": 318,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 190,
+    "solved95": 146,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 462,
+    "solved95": 313,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 7.78605830000015
+  },
+  {
+   "seed": 317,
+   "quadratic": {
+    "solved": 425,
+    "solved95": 288,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 188,
+    "solved95": 148,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 458,
+    "solved95": 320,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 6.77693539999018
+  },
+  {
+   "seed": 318,
+   "quadratic": {
+    "solved": 423,
+    "solved95": 299,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 184,
+    "solved95": 152,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 466,
+    "solved95": 329,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 6.99210370000219
+  },
+  {
+   "seed": 319,
+   "quadratic": {
+    "solved": 428,
+    "solved95": 294,
+    "stored": 454,
+    "bytes": 8188
+   },
+   "hinge": {
+    "solved": 182,
+    "solved95": 144,
+    "stored": 194,
+    "bytes": 8164
+   },
+   "shared": {
+    "solved": 462,
+    "solved95": 325,
+    "stored": 487,
+    "rank": 10,
+    "bytes": 8188
+   },
+   "seconds": 4.654639600004884
+  }
+ ]
+}

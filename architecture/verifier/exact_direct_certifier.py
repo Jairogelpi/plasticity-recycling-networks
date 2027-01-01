@@ -17,6 +17,7 @@ Closes the remaining trust gap identified in INV-38:
 from __future__ import annotations
 
 from fractions import Fraction
+import hashlib
 import json
 import struct
 from pathlib import Path
@@ -205,16 +206,8 @@ def exact_certify_neural_vs_x1(
     return lin_err + relu_err
 
 
-def save_verifiable_proof_bundle(
-    bundle_path: Path,
-    cprnx_bytes: bytes,
-    neural_witnesses: dict[int, dict],
-) -> int:
-    """
-    Saves a self-contained `.cprnx_proof` bundle pairing raw `.cprnx` bytes with the original
-    neural weight snapshots needed to re-verify direct neural->program equivalence independently!
-    """
-    witness_json = json.dumps({
+def _witness_json(neural_witnesses: dict[int, dict]) -> bytes:
+    return json.dumps({
         str(tid): {
             "W1": np.asarray(w["W1"], dtype=np.float64).tolist(),
             "b1": np.asarray(w["b1"], dtype=np.float64).tolist(),
@@ -225,20 +218,40 @@ def save_verifiable_proof_bundle(
             "ref_ids": list(w["ref_ids"]),
             "in_dim": int(w["in_dim"]),
         }
-        for tid, w in neural_witnesses.items()
+        for tid, w in sorted(neural_witnesses.items())
     }).encode("utf-8")
+
+
+def witness_digest(neural_witnesses: dict[int, dict]) -> str:
+    """SHA-256 of the original weights. Record it when the networks are trained and keep it OUTSIDE the bundle."""
+    return hashlib.sha256(_witness_json(neural_witnesses)).hexdigest()
+
+
+def save_verifiable_proof_bundle(
+    bundle_path: Path,
+    cprnx_bytes: bytes,
+    neural_witnesses: dict[int, dict],
+) -> int:
+    """
+    Saves a self-contained `.cprnx_proof` bundle pairing raw `.cprnx` bytes with the original
+    neural weight snapshots needed to re-verify direct neural->program equivalence independently!
+    """
+    witness_json = _witness_json(neural_witnesses)
     raw = b"CXPF" + struct.pack("<II", len(cprnx_bytes), len(witness_json)) + cprnx_bytes + witness_json
     bundle_path.write_bytes(raw)
     return len(raw)
 
 
-def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps: float = 0.35) -> dict:
+def independently_verify_proof_bundle_from_disk(bundle_path: Path, trusted_witness_sha256: str, max_total_eps: float = 0.35) -> dict:
     """
     100% INDEPENDENT FULL-CHAIN VERIFICATION FROM RAW DISK BYTES IN EXACT RATIONAL Q!
     Verifies:
       1. Raw `.cprnx` structure, DAG acyclicity, and exact rational propagation (`exact_verify_cprnx_file`), AND
-      2. Direct neural-to-X1 equivalence in exact rational Q for EVERY witnessed skill without trusting
-         the engine's stored `direct_cert_bound`!
+      2. Direct neural-to-X1 equivalence in exact rational Q for EVERY stored skill without trusting
+         the engine's stored `direct_cert_bound`. A skill without its own valid witness rejects the bundle
+         (skills rewritten by Cycle 2 have none yet, so their bundles are rejected), AND
+      3. The witnesses are the original weights: their SHA-256 must equal `trusted_witness_sha256`, which the
+         caller obtains from outside the bundle.
     """
     raw = bundle_path.read_bytes()
     if len(raw) < 12 or raw[:4] != b"CXPF":
@@ -247,13 +260,15 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
     if 12 + cprnx_len + wit_len != len(raw):
         raise ValueError("Corrupted CXPF proof bundle length")
     cprnx_bytes = raw[12 : 12 + cprnx_len]
+    weights_anchored = hashlib.sha256(raw[12 + cprnx_len :]).hexdigest() == trusted_witness_sha256
     witnesses = json.loads(raw[12 + cprnx_len :].decode("utf-8"))
 
     # Write temporary `.cprnx` for exact file audit + parse raw node records
     tmp_p = bundle_path.with_suffix(".tmp_verify.cprnx")
     try:
         tmp_p.write_bytes(cprnx_bytes)
-        file_q = exact_verify_cprnx_file(tmp_p, max_total_eps=max_total_eps)
+        stored_nodes: dict[int, dict] = {}
+        file_q = exact_verify_cprnx_file(tmp_p, max_total_eps=max_total_eps, nodes_out=stored_nodes)
     finally:
         tmp_p.unlink(missing_ok=True)
 
@@ -269,29 +284,9 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
         relu_pool[int(aid)] = cprnx_bytes[off : off + blen]
         off += blen
 
-    rec_fmt = "<HBBeeeH"
-    rec_sz = struct.calcsize(rec_fmt)
-    stored_bounds: dict[int, Fraction] = {}
-    stored_nodes: dict[int, dict] = {}
-    for is_abs, cnt in ((True, n_abs), (False, n_skills)):
-        for _ in range(cnt):
-            nid, rflags, n_refs = struct.unpack_from("<HBB", cprnx_bytes, off)
-            (sb_f, db_f, ab_f, blen) = struct.unpack_from("<eeeH", cprnx_bytes, off + 4)
-            off += rec_sz
-            ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", cprnx_bytes, off)) if n_refs > 0 else ()
-            off += 2 * n_refs
-            body = cprnx_bytes[off : off + blen]
-            off += blen
-            key = (0x8000 | int(nid)) if is_abs else int(nid)
-            stored_bounds[key] = f_exact(sb_f)
-            stored_nodes[key] = {
-                "uses_raw": bool(rflags & 0x02),
-                "ref_ids": ref_ids,
-                "db_q": f_exact(db_f),
-                "ab_q": f_exact(ab_f),
-                "body": body,
-            }
-
+    # An abstraction is defined by its own bytes, so it needs no witness only if it claims zero error
+    required = {k for k, nd in stored_nodes.items() if nd["valid"] and (not nd["is_abs"] or nd["db_q"] != ZERO)}
+    missing = required - {int(t) for t in witnesses}
     direct_checked = 0
     direct_violations = 0
     for tid_s, wit in witnesses.items():
@@ -304,8 +299,12 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
         if nd["uses_raw"]:
             ch_b_q.extend([(-ONE, ONE)] * raw_dim)
         for r in nd["ref_ids"]:
-            br = stored_bounds[r]
+            br = stored_nodes[r]["sb_q"]
             ch_b_q.append((-br, br))
+        interface_ok = bool(wit["uses_raw"]) == nd["uses_raw"] and tuple(wit["ref_ids"]) == tuple(nd["ref_ids"])
+        if not interface_ok or np.shape(wit["w_skip"]) != (len(ch_b_q), 1) or np.shape(wit["W1"])[0] != len(ch_b_q):
+            direct_violations += 1
+            continue
         eps_dir_q = exact_certify_neural_vs_x1(
             np.array(wit["W1"], dtype=np.float64),
             np.array(wit["b1"], dtype=np.float64),
@@ -330,5 +329,10 @@ def independently_verify_proof_bundle_from_disk(bundle_path: Path, max_total_eps
         "file_exact_Q_passed": bool(file_q["all_exact_passed"]),
         "direct_neural_to_x1_checked_Q": direct_checked,
         "direct_neural_to_x1_violations": direct_violations,
-        "full_chain_verified_from_disk": bool(file_q["all_exact_passed"] and direct_violations == 0 and direct_checked > 0),
+        "skills_requiring_witness": len(required),
+        "skills_missing_witness": sorted(missing),
+        "original_weights_anchored": weights_anchored,
+        "full_chain_verified_from_disk": bool(
+            file_q["all_exact_passed"] and weights_anchored and required and not missing and direct_violations == 0
+        ),
     }

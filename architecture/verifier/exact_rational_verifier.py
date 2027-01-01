@@ -38,6 +38,14 @@ def _unpack_fp16_q(buf: bytes, offset: int) -> Fraction:
     return f_exact(val)
 
 
+def _fp16_ceil_q(q: Fraction) -> Fraction:
+    """Smallest-or-next float16 >= q, checked in exact arithmetic."""
+    (bits,) = struct.unpack("<H", struct.pack("<e", float(q)))
+    while _unpack_fp16_q(struct.pack("<H", bits), 0) < q:
+        bits += 1
+    return _unpack_fp16_q(struct.pack("<H", bits), 0)
+
+
 def _unpack_i8_int(buf: bytes, offset: int) -> int:
     (val,) = struct.unpack_from("<b", buf, offset)
     return int(val)
@@ -413,7 +421,7 @@ def exact_local_x1_diff_bound(
     return max(abs(d_lo), abs(d_hi)) + relu_err
 
 
-def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> dict:
+def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35, nodes_out: dict | None = None) -> dict:
     """
     100% EXACT RATIONAL END-TO-END AUDIT OF A RAW `.cprnx` FILE ON DISK!
     Cross-checks every single node's exact rational output bound and exact rational
@@ -422,6 +430,7 @@ def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
       2. The NumPy float64 verifier (`cprn_x_verifier.py`)!
     Returns `exact_soundness_violations == 0` ONLY IF every single inequality holds
     strictly in exact mathematical rational arithmetic Q (ZERO floating-point trust gap!).
+    `nodes_out`, if given, receives every parsed node with its exact bounds.
     """
     from architecture.verifier.cprn_x_verifier import indep_verify_dag_composition
 
@@ -449,28 +458,81 @@ def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
     def _read(count: int, is_abs: bool) -> None:
         nonlocal off
         for _ in range(count):
-            nid, rflags, n_refs = struct.unpack_from("<HBB", raw, off)
-            sb_q = _unpack_fp16_q(raw, off + 4)
-            db_q = _unpack_fp16_q(raw, off + 6)
-            ab_q = _unpack_fp16_q(raw, off + 8)
-            (blen,) = struct.unpack_from("<H", raw, off + 10)
-            off += rec_sz
-            ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off)) if n_refs > 0 else ()
-            off += 2 * n_refs
-            body = raw[off : off + blen]
-            off += blen
-            key = (ABS_ID_FLAG | int(nid)) if is_abs else int(nid)
-            nodes[key] = {
-                "key": key,
-                "is_abs": is_abs,
-                "valid": bool(rflags & 0x01),
-                "uses_raw": bool(rflags & 0x02),
-                "ref_ids": ref_ids,
-                "sb_q": sb_q,
-                "db_q": db_q,
-                "ab_q": ab_q,
-                "body": body,
-            }
+            nid, rflags = struct.unpack_from("<HB", raw, off)
+            if (not is_abs) and (rflags & 0xA0) == 0xA0:
+                # Compact linear-over-any-refs record: output/accumulated bounds are derived exactly in topological order below
+                k = (rflags >> 2) & 0x03
+                db_q = Fraction(raw[off + 3], 512)
+                ref_ids = tuple(struct.unpack_from(f"<{k}H", raw, off + 4))
+                off += 4 + 2 * k
+                if rflags & 0x40:
+                    coef = struct.pack(f"<{k + 1}e", *(q / 64.0 for q in struct.unpack_from(f"<{k + 1}b", raw, off)))
+                    off += 1 + k
+                else:
+                    coef = raw[off : off + 2 + 2 * k]
+                    off += 2 + 2 * k
+                body = bytes([0x80, 0]) + coef[:2] + bytes([(1 << k) - 1]) + coef[2:]
+                nodes[int(nid)] = {
+                    "key": int(nid), "is_abs": False, "valid": bool(rflags & 0x01), "uses_raw": False,
+                    "ref_ids": ref_ids, "sb_q": None, "db_q": db_q, "ab_q": None, "body": body,
+                }
+            elif (not is_abs) and (rflags & 0x80):
+                k = (rflags >> 2) & 0x03
+                is_i8 = bool(rflags & 0x40)
+                ab_u8 = raw[off + 3]
+                ab_q = Fraction(int(ab_u8), 512)
+                off += 4
+                abs_bytes = raw[off : off + k]
+                off += k
+                ref_ids = tuple(ABS_ID_FLAG | int(b_id) for b_id in abs_bytes)
+                if is_i8:
+                    qs = struct.unpack_from(f"<b{k}b", raw, off)
+                    off += 1 + k
+                    bias_b = struct.pack("<e", qs[0] / 64.0)
+                    w_b = struct.pack(f"<{k}e", *(q / 64.0 for q in qs[1:]))
+                else:
+                    bias_b = raw[off : off + 2]
+                    off += 2
+                    w_b = raw[off : off + 2 * k]
+                    off += 2 * k
+                body = bytes([0x80, 0]) + bias_b + bytes([(1 << k) - 1]) + w_b
+                ch_b_q_c = [(-nodes[r]["sb_q"], nodes[r]["sb_q"]) for r in ref_ids]
+                _, _, sb_q = exact_sound_x1_envelope(body, k, ch_b_q_c, False, raw_dim, ref_ids, relu_pool)
+                key = int(nid)
+                nodes[key] = {
+                    "key": key,
+                    "is_abs": False,
+                    "valid": bool(rflags & 0x01),
+                    "uses_raw": False,
+                    "ref_ids": ref_ids,
+                    "sb_q": sb_q,
+                    "db_q": ab_q,
+                    "ab_q": ab_q,
+                    "body": body,
+                }
+            else:
+                nid, rflags, n_refs = struct.unpack_from("<HBB", raw, off)
+                sb_q = _unpack_fp16_q(raw, off + 4)
+                db_q = _unpack_fp16_q(raw, off + 6)
+                ab_q = _unpack_fp16_q(raw, off + 8)
+                (blen,) = struct.unpack_from("<H", raw, off + 10)
+                off += rec_sz
+                ref_ids = tuple(struct.unpack_from(f"<{n_refs}H", raw, off)) if n_refs > 0 else ()
+                off += 2 * n_refs
+                body = raw[off : off + blen]
+                off += blen
+                key = (ABS_ID_FLAG | int(nid)) if is_abs else int(nid)
+                nodes[key] = {
+                    "key": key,
+                    "is_abs": is_abs,
+                    "valid": bool(rflags & 0x01),
+                    "uses_raw": bool(rflags & 0x02),
+                    "ref_ids": ref_ids,
+                    "sb_q": sb_q,
+                    "db_q": db_q,
+                    "ab_q": ab_q,
+                    "body": body,
+                }
 
     _read(n_abs, True)
     _read(n_skills, False)
@@ -534,6 +596,8 @@ def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
         for idx, r in enumerate(nd["ref_ids"]):
             prop_q += lip_q[base_off + idx] * up_errs_q[r]
         acc_q = nd["db_q"] + prop_q
+        if nd["sb_q"] is None:
+            nd["sb_q"], nd["ab_q"] = _fp16_ceil_q(m_q), _fp16_ceil_q(acc_q)
 
         # Cross-audit against the fast NumPy float64 verifier on the EXACT same node!
         np_rep = indep_verify_dag_composition(
@@ -562,6 +626,8 @@ def exact_verify_cprnx_file(path: Path, max_total_eps: float | None = 0.35) -> d
         up_errs_f[k] = float(nd["ab_q"])
         checked += 1
 
+    if nodes_out is not None:
+        nodes_out.update(nodes)
     return {
         "file_bytes": len(raw),
         "checked_nodes_exact_Q": checked,

@@ -115,3 +115,125 @@ Verificadas vía API oficial de arXiv (`literature-search-arxiv/scripts/search_a
 - **Conocido:** (1) Aprendizaje continuo en dos fases progreso+compresión (`Progress & Compress`, 2018); (2) descubrimiento de abstracciones y refactorización de corpus en DSLs discretos (`DreamCoder`, 2020; `Stitch`, 2023; `LILO`, 2023); (3) verificación diferencial formal entre dos modelos ReLU (`ReluDiff`, 2020); (4) preservación de propiedades certificadas en aprendizaje continuo de regresión (`Certified Continual Learning`, 2024).
 - **Adaptado:** Unificación de `Stitch` continuo (descubrimiento de subespacios afines, hiperplanos ReLU compartidos y subprogramas DAG sobre funciones reales compiladas sin acceso a datos previos ni oráculos) con verificación diferencial DeepPoly/CROWN + Branch-and-Bound sobre artefactos binarios autocontenidos.
 - **No encontrado en la literatura revisada (aportación diferencial de CPRN-X):** Una arquitectura de aprendizaje continuo neuronal-compilado capaz de ejecutar un **segundo ciclo de reorganización retrospectiva certificada** sobre habilidades ya almacenadas — descubriendo autónomamente principios compartidos cuando las habilidades llegan en orden inverso, reescribiendo programas antiguos sobre esas abstracciones, demostrando en dominio continuo que la deriva acumulada respeta $\forall i \le t,\ \sup_{x \in D_i}|f_i(x) - P_i(x)| \le \varepsilon_i$, y logrando **coste marginal negativo de memoria ($\Delta B_t = B(K_t) - B(K_{t-1}) < 0$)** junto con transferencia neuronal acelerada hacia tareas inéditas.
+
+## Pilar 8 — Fusión de bibliotecas y bases compartidas (`INV-46b`, verificado 2026-12-31)
+
+Verificadas en la API de arXiv, OpenAlex o PMLR. **Solo se han leído los resúmenes.**
+
+| Paper | Autores y fecha | Fuente | Qué aporta | Diferencia con `INV-46b` |
+|---|---|---|---|---|
+| **ELLA: An Efficient Lifelong Learning Algorithm** | Paul Ruvolo, Eric Eaton (ICML 2013) | [PMLR v28](https://proceedings.mlr.press/v28/ruvolo13.html) | Base compartida de forma dispersa por todas las tareas, refinada con el tiempo. | El resumen no menciona certificación de equivalencia ni contabilidad de bytes. |
+| **Multi-Agent Distributed Lifelong Learning for Collective Knowledge Acquisition (CoLLA)** | Mohammad Rostami, Soheil Kolouri, Kyungnam Kim, Eric Eaton (2017) | [arXiv:1709.05412v2](https://arxiv.org/abs/1709.05412v2) | **El más cercano:** varios agentes comparten conocimiento aprendido sin compartir datos. | Garantías sobre el algoritmo, no equivalencia certificada de cada habilidad fusionada. |
+| **babble: Learning Better Abstractions with E-Graphs and Anti-Unification** | David Cao, Rose Kunkel, Chandrakana Nandi, Max Willsey, Zachary Tatlock, Nadia Polikarpova (POPL 2023) | [arXiv:2212.04596v1](https://arxiv.org/abs/2212.04596v1) | Aprendizaje de bibliotecas módulo una teoría ecuacional. | Programas simbólicos, no funciones aprendidas con error acotado. |
+| **Task Singular Vectors: Reducing Task Interference in Model Merging** | Antonio Andrea Gargiulo, Donato Crisostomi, Maria Sofia Bucarelli, Simone Scardapane, Fabrizio Silvestri, Emanuele Rodolà (2024) | [arXiv:2412.00081v3](https://arxiv.org/abs/2412.00081v3) | Comprime vectores de tarea al 10 % conservando el 99 % de precisión, y los fusiona. | Validación empírica en espacio de pesos, sin cotas en dominio continuo. |
+
+## Pilar 9 — Cuándo aporta una red frente a métodos directos (`INV-60`, verificado 2026-12-31)
+
+Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
+
+| Paper | Autores y fecha | Fuente | Qué aporta | Relación con `INV-60` |
+|---|---|---|---|---|
+| **Breaking the Curse of Dimensionality with Convex Neural Networks** | Francis Bach (2014) | [arXiv:1412.8690v2](https://arxiv.org/abs/1412.8690v2) | Las redes de una capa se adaptan a estructuras lineales ocultas, como una proyección a pocas dimensiones. | Teoría del régimen de direcciones. |
+| **Neural Networks can Learn Representations with Gradient Descent** | Alex Damian, Jason D. Lee, Mahdi Soltanolkotabi (2022) | [arXiv:2206.15144v1](https://arxiv.org/abs/2206.15144v1) | Funciones de pocas direcciones que los núcleos no aprenden con eficiencia y una red de dos capas sí; permite transferir. | Explica la ventaja medida; no certifica. |
+| **Few-Shot Learning via Learning the Representation, Provably** | Simon S. Du, Wei Hu, Sham M. Kakade, Jason D. Lee, Qi Lei (2020) | [arXiv:2002.09434v2](https://arxiv.org/abs/2002.09434v2) | Una representación común entre tareas reduce las muestras necesarias. | Base teórica de compartir direcciones. |
+| **Benefits of depth in neural networks** | Matus Telgarsky (2016) | [arXiv:1602.04485v2](https://arxiv.org/abs/1602.04485v2) | Funciones de redes profundas que las poco profundas no aproximan sin tamaño exponencial. | El motor actual solo entrena una capa oculta. |
+| **Why do tree-based models still outperform deep learning on tabular data?** | Léo Grinsztajn, Edouard Oyallon, Gaël Varoquaux (2022) | [arXiv:2207.08815v1](https://arxiv.org/abs/2207.08815v1) | Los árboles siguen por delante en tablas medianas (45 conjuntos). | Rival obligatorio con datos reales. |
+| **Neural Certificate Distillation** | William Bailkoski, Filip Cano, Mirco Giacobbe, Thomas Henzinger, Konstantin Kueffner (2026) | [arXiv:2612.21096v1](https://arxiv.org/abs/2612.21096v1) | Aprende un certificado con una red y lo destila a una forma más fácil de verificar. | **El más cercano** al híbrido; se aplica a sistemas dinámicos. |
+
+### INV-60 · Confirmación, fuentes verificadas el 2027-01-01
+
+- **Conocido** · Tianqi Chen y Carlos Guestrin, [XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754v3) (2016). Resumen verificado. Aprendizaje por árboles potenciados, sin garantía de superioridad en estas tablas ni de equivalencia certificada.
+- **Adaptado** · De la comparación tabular de Grinsztajn et al. (arriba) se toma el contraste con árboles. Aquí se fija PlasticCore, una rejilla por familia y particiones agrupadas por entradas idénticas. No se reivindica originalidad.
+- Fuentes UCI, regresión supervisada de un objetivo por ajuste. Panel nuevo [Concrete](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength), [Airfoil](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise) y [Yacht](https://archive.ics.uci.edu/dataset/243/yacht+hydrodynamics). Réplicas [Energy](https://archive.ics.uci.edu/dataset/242/energy+efficiency) y [Wine](https://archive.ics.uci.edu/dataset/186/wine+quality). No ofrecen etiquetas de estructura composicional ni una muestra representativa de todos los problemas físicos. Las dos salidas de Energy comparten entradas.
+
+### INV-61 · Fuentes verificadas el 2027-01-01
+
+- **Adaptado** · [ForestPrune](https://arxiv.org/abs/2206.00128), resumen consultado. Reduce conjuntos de árboles mediante poda de niveles. Aquí se elige entre modelos completos de profundidad y longitud variables, incluida regresión y red, dentro de un único archivo. No se implementó ForestPrune ni se reclama originalidad.
+- Fuentes UCI [Auto MPG](https://archive.ics.uci.edu/dataset/9/auto+mpg), [Computer Hardware](https://archive.ics.uci.edu/dataset/29/computer+hardware) y [Real Estate Valuation](https://archive.ics.uci.edu/dataset/477/real+estate+valuation+data+set). Panel pequeño e histórico. Se omiten filas incompletas de MPG. PRP se toma como respuesta de Hardware y se excluye ERP por ser una estimación de rendimiento. Las particiones aleatorias de inmuebles no evalúan extrapolación temporal.
+
+### INV-62 · Fuentes verificadas el 2027-01-01
+
+- **Adaptado** · [PackNet](https://arxiv.org/abs/1711.05769), resumen revisado. Comparte la preocupación por liberar parámetros preservando tareas. INV-62 compara bloques independientes completos frente a exportación cuantizada. No ejecuta la poda iterativa de PackNet ni afirma superarla.
+- [UCI Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail). Se reutiliza el procesamiento y la selección por variación del precio de INV-59. La selección usa variación en el tramo futuro y excluye productos de precio constante. No generalizar a productos nuevos, a todo el catálogo ni a otros comercios.
+
+### INV-63 · Verificación 2027-01-01
+
+- **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434), resumen revisado. Presupone una representación común útil. Aquí se fija la media de salidas de 15 programas verificados sin demostrar que sea suficiente. No se trasladan sus garantías de complejidad muestral.
+- **Conocido** · [Progressive Neural Networks](https://arxiv.org/abs/1606.04671), resumen revisado. Reutiliza conocimiento por conexiones laterales en tareas sucesivas. INV-63 limita el acceso a salidas escalares congeladas y cobra el archivo completo. El antecedente no establece una ventaja con estos topes ni en este panel.
+
+
+### INV-64L · Verificación 2027-01-01 (diseño, no resultado)
+
+- **Conocido** · [ELLA](https://www.seas.upenn.edu/~eeaton/papers/Ruvolo2013ELLA.pdf), artículo: base latente compartida y transferencia en aprendizaje continuo. No establece aquí equivalencia certificada con la red sustituida.
+- **Conocido** · [Provable Meta-Learning of Linear Representations](https://proceedings.mlr.press/v139/tripuraneni21a.html), ICML 2021: garantías de aprendizaje y transferencia bajo modelo lineal de representación compartida y diversidad de tareas. No trasladar sin demostrar supuestos a redes profundas.
+- **Conocido** · [DreamCoder](https://arxiv.org/abs/2006.08381), síntesis por programas, aprendizaje de biblioteca y política neural de búsqueda; el ciclo de realimentación no es nuevo por sí mismo. Depende de tareas de síntesis y lenguaje de programas.
+- **Conocido** · [Loss of plasticity in deep continual learning](https://www.nature.com/articles/s41586-024-07711-7), 2024: continual backprop con reinicialización de unidades mantiene plasticidad en los escenarios estudiados. No confundir con recuperación de memoria ni extrapolar a todos los flujos.
+- **Adaptado** · INV-64L: residual sobre funciones extraídas, transacciones certificadas y contabilidad total; falta demostrar una ventaja conjunta no trivial y ampliar revisión de originalidad.
+
+### INV-64L · Extensión formal comprobada el 2027-01-01
+
+- **Adaptado.** [Zinkevich, Online Convex Programming and Generalized Infinitesimal Gradient Ascent](https://www.martin.zinkevich.org/publications/ICML03.pdf). Se especializa el descenso proyectado online a una mezcla escalar entera con pérdida absoluta, incorporando el archivo verificado. El comparador es una mezcla fija. No se garantiza ganancia estricta.
+- **Adaptado.** [Dasgupta, Analysis of a greedy active learning strategy](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf). La búsqueda binaria de un umbral con consultas es conocida. Aquí se incorpora el error de una función previa y el ruido acotado y se demuestra una ambigüedad en la frontera.
+- **Conocido.** [Hyafil y Rivest, Constructing optimal binary decision trees is NP-complete](https://people.csail.mit.edu/rivest/pubs/HR76.pdf). Su objetivo es coste esperado. El planificador de esta rama busca factibilidad por hipótesis con profundidad limitada. La completitud no da eficiencia ni traslada automáticamente su resultado de complejidad.
+
+### INV-64L · Validación de la selección (2027-01-01)
+
+- **Conocido.** [Princeton COS 511, Rob Schapire, Lecture 4, notas de Akshay Mittal](https://www.cs.princeton.edu/courses/archive/spring14/cos511/scribe_notes/0213.pdf). En una clase finita, la consistencia con ejemplos independientes permite acotar por unión la selección de una hipótesis de alto error. No cubre reutilizar el lote para generar nuevas candidatas.
+- **Adaptado.** [Dasgupta, búsqueda activa](https://cseweb.ucsd.edu/~dasgupta/papers/greedy.pdf) y la cota finita anterior. Antes de buscar el umbral se elimina la incógnita del salto en el extremo derecho y se compara con el archivo. El mecanismo requiere conocer amplitud y familia, y puede abstenerse si las predicciones son próximas. La validación posterior permite rechazo y se formaliza por recuento finito. No se reivindica novedad.
+
+### INV-70 · Verificación 2027-01-01
+
+- **Adaptado.** [Balcan, Blum y Vempala, Efficient Representations for Life-Long Learning and Autoencoding](https://arxiv.org/abs/1411.1490), texto abierto, teorema 1 y corolario 1. Aprende en secuencia una representación común desconocida con menos etiquetas que por separado. Supone marginales log-cóncavas o variables ancla. INV-70 usa un modelo finito sin ruido más simple y añade cota inferior coincidente y prueba mecánica.
+- **Conocido.** [Buhrman y de Wolf, Complexity measures and decision tree complexity: a survey](https://homepages.cwi.nl/~rdewolf/publ/qc/dectree.pdf), sección 4.2 consultada. Define la sensibilidad, base del argumento de la cota inferior de INV-70. Trata funciones booleanas.
+- **Conocido.** [Obozinski, Wainwright y Jordan, Support union recovery in high-dimensional multivariate regression](https://arxiv.org/abs/0808.0711), resumen revisado. Recupera un soporte común a varias regresiones con ruido y diseño aleatorio. INV-70 no cubre ese caso.
+- **Conocido.** [Littlestone, Learning Quickly When Irrelevant Attributes Abound](https://doi.org/10.1007/BF00116827), 1988, metadatos verificados en Crossref, texto completo no abierto. Modelo de aprendizaje con cota de errores. INV-70 lo aplica a un soporte residual compartido entre tareas.
+### INV-64 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Taskonomy: Disentangling Task Transfer Learning](https://arxiv.org/abs/1804.08328) estudia relaciones de transferencia entre tareas visuales. Aquí se ordenan donantes tabulares por error de validación cruzada de un adaptador escalar. El antecedente no prueba esa métrica en precios ni bajo un presupuesto de bytes.
+- **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434) supone una representación común útil. Se compara seleccionar tres donantes con una media fija sin asumir identificabilidad de la representación. No se reclaman sus garantías teóricas ni originalidad.
+
+### INV-65 · Verificado el 2027-01-01
+
+- **Adaptado** · [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://arxiv.org/abs/1211.6581), resumen consultado. Usa predicciones de otras salidas como entradas. INV-65 separa cronológicamente las dos etapas y acota la sustitución en un adaptador cuadrático fijo. No se reclama novedad ni se deducen garantías temporales del antecedente.
+- [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). Los recuentos casual y registrado provienen del mismo sistema y calendario, no son muestras independientes. Se excluyen ventanas incompletas.
+- [UCI Individual Household Electric Power Consumption](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). Una vivienda y lecturas por minuto con faltantes. Se promedia solo en horas completas, sin inferir representatividad residencial.
+- [UCI Beijing Multi-Site Air Quality](https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data). Se usa PM2.5 horario en 12 estaciones de la misma región. Comparten condiciones ambientales y calendario. No es una muestra de 12 ciudades.
+
+### INV-66 · Resúmenes verificados el 2027-01-01
+
+- **Conocido** · [A covariance regression model](https://arxiv.org/abs/1102.5721) modela una matriz de covarianza multivariante mediante una parametrización cuadrática parsimoniosa. Su estructura de factores no se implementa en INV-66. Ajustar productos independientemente no hereda sus propiedades.
+- **Adaptado** · [Multivariate Probabilistic Time Series Forecasting with Correlated Errors](https://arxiv.org/abs/2402.01000) estudia errores correlacionados con estructura contemporánea y temporal. INV-66 estima los momentos de cuatro horizontes de una sola serie mediante predictores separados y comprueba la sustitución, sin reproducir el modelo probabilístico del artículo ni reclamar originalidad.
+- Se reutilizan las tres fuentes UCI y límites documentados para INV-65. Compartir panel no constituye una réplica independiente.
+
+### INV-67 · Verificado el 2027-01-01
+
+- **Adaptado** · [Probabilistic Forecasting with Generative Networks via Scoring Rule Minimization](https://jmlr.org/papers/v25/23-0038.html). Entrenamiento de generadores con reglas de puntuación. INV-67 usa 16 átomos equiprobables generados de una vez y una cota racional por acoplamiento en la exportación. No se atribuye al antecedente una garantía de transferencia o de calibración en este panel.
+- **Conocido** · [Weighted Verification Tools to Evaluate Univariate and Multivariate Probabilistic Forecasts for High-Impact Weather Events](https://journals.ametsoc.org/view/journals/wefo/38/3/WAF-D-22-0161.1.xml) discute las puntuaciones de energía y variograma en evaluación multivariante. Aquí se usan sin pesos de eventos extremos, con seis pares de horas y potencia uno. Un buen promedio no implica que un adaptador fijo pueda resolver más tareas.
+- Datos y limitaciones de las tres fuentes UCI documentados en INV-65. La nueva evaluación reutiliza sus fechas de test.
+
+### INV-68 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Deep Sets](https://arxiv.org/abs/1703.06114). Se toma el principio de transformar elementos con parámetros compartidos y agregar de forma invariante ante permutaciones. Aquí se centran los escenarios, se añade una vía afín de la media y se acota la sustitución. No se asume que doce unidades sean universales.
+- **Conocido** · [Learning Theory for Distribution Regression](https://arxiv.org/abs/1411.2066). Regresión sobre medidas mediante representaciones en espacios de núcleos. El problema general tiene antecedentes. Las garantías del análisis de muestreo no se trasladan automáticamente a las dieciséis trayectorias deterministas de este generador.
+- Se reutilizan las fuentes UCI y el panel observado de INV-65, con dependencia temporal y geográfica.
+## INV-69 · Fuentes primarias verificadas el 2027-01-01
+
+- **Conocido.** [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://arxiv.org/abs/1211.6581) estudia apilamiento y cadenas de regresión con predicciones auxiliares y la discrepancia entre entrenamiento e inferencia. Aquí cada fase recibe filas nuevas y solo puede consultar predicciones archivadas.
+- **Adaptado.** [Progressive Neural Networks](https://arxiv.org/abs/1606.04671) preserva columnas anteriores y conecta representaciones laterales en aprendizaje secuencial. Aquí se reutilizan salidas acotadas con adaptadores ridge, sin replicar esa arquitectura ni inferir de ella ventajas a memoria fija.
+- **Adaptado.** [UCI 447](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems) aporta ciclos del mismo banco hidráulico. Se construyen dos fases de resúmenes y una de regresión de condiciones ordinales con combinaciones retenidas. Las magnitudes son contemporáneas y no validan diagnóstico operativo.
+- **Adaptado.** [UCI 374](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction) mide una vivienda. Se usan sensores interiores y exteriores locales (incluido T6), consumo y luces como objetivos a partir de meteorología. No mide extrapolación a otros edificios.
+- **Adaptado.** Respecto a las cadenas de regresión citadas, combinar productos pareados y propagación de cotas de INV-62 es una variante de diseño. Se retuvo el control plano para aislar el aporte de la segunda fase. Sin reivindicación de originalidad.
+
+## Síntesis INV-59 a INV-72 · Resúmenes verificados el 2027-01-02
+
+Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. No se ha leído el texto completo.
+
+- **Conocido.** Equivalencia entre una red y su versión comprimida: [ReluDiff](https://arxiv.org/abs/2001.03662), [NeuroDiff](https://arxiv.org/abs/2009.09943) y [Teuber et al.](https://arxiv.org/abs/2410.20207). Parten de una red de referencia ya validada, que es justo la condición que CPRN no cumplía.
+- **Conocido.** [VIPER](https://arxiv.org/abs/1805.08328) extrae árboles verificables de una política neuronal.
+- **Conocido.** [Rudin](https://arxiv.org/abs/1811.10154) defiende usar modelos interpretables en lugar de explicar cajas negras en decisiones importantes.
+- **Conocido.** [McElfresh et al.](https://arxiv.org/abs/2305.02997) estudian cuándo las redes superan a los árboles en tablas. Complementa a [Grinsztajn et al.](https://arxiv.org/abs/2207.08815).
+- **Conocido.** [Zeng et al.](https://arxiv.org/abs/2205.13504) cuestionan Transformers de predicción temporal frente a modelos lineales. [GDumb](https://doi.org/10.1007/978-3-030-58536-5_31) hace lo propio en aprendizaje continuo.
+- **Conocido.** [Dohare et al.](https://arxiv.org/abs/2306.13812) documentan la pérdida de plasticidad en redes profundas entrenadas de forma continua. INV-62 usa bloques aislados y no la contradice.
+- **Conocido.** [Boniol et al.](https://arxiv.org/abs/2604.27008) comprimen de forma exacta las tablas certificadas de ACAS-Xu con diagramas de decisión, sin red.
+- **Datos.** [SARCOS](http://www.gaussianprocess.org/gpml/data/): 4.428 de las 4.449 filas de test aparecen en el entrenamiento, comprobado aquí. [OpenML](https://api.openml.org/d/43873) ya advierte de la fuga.
+- **Datos.** UCI [471](https://archive.ics.uci.edu/dataset/471), [294](https://archive.ics.uci.edu/dataset/294), [551](https://archive.ics.uci.edu/dataset/551), [464](https://archive.ics.uci.edu/dataset/464) y [265](https://archive.ics.uci.edu/dataset/265).

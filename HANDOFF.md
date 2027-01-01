@@ -1,8 +1,66 @@
 # HANDOFF.md — Estado actual y siguiente paso
 
-**Última actualización:** 2026-12-31  
-**Fase activa:** **PLAN MAESTRO `INV-43` a `INV-56` — 11/14 INVESTIGACIONES EJECUTADAS Y VERIFICADAS (`INV-43..51`, `INV-53` Y `INV-55`: 5 `APROBADO` [`INV-43, 44, 50, 51, 53`] + 6 `PARCIAL` HONESTOS [`INV-45, 46, 47, 48, 49, 55`], 0 `FALSIFICADO`; AGENTE AUTÓNOMO CONTINUO `INV-53` `APROBADO 7/7` [`-80 %` TOKENS, `-84 %` LLAMADAS, `-72 %` COSTE, `0` VIOLACIONES]; `INV-55` 5/6 LEYES CIENTÍFICAS VERIFICADAS INCLUYENDO LEY 3 `0,907×` MÁS RÁPIDO QUE `ForwardOnly` Y LEY 6 `R²=0,9957` / `21,7×` ZONOTOPO EN `512D`)** — **`lake build` (`22` teoremas, `0 sorry`) + [reproduce_cprn_x.py](reproduce_cprn_x.py)** — 0 VMs GCP activas (`cprnx-c2d-32` eliminada).  
+**Última actualización:** 2027-01-02
+
+**CPRN cerrada como arquitectura el 2027-01-02.** [Síntesis](research/SINTESIS_INV59_A_INV72.md) de INV-59 a INV-72. [INV-72](research/INV-72/REPORT.md) buscó un problema que la justificara: 0 de 6. No abrir más paneles ni variantes sin una condición nueva. Pendiente: reproducción externa y revisión bibliográfica completa antes de publicar.
+
+**INV-71 cerrada: H1, H2 y H3 fallan. Línea abandonada como arquitectura competitiva.** En tres paneles reales nuevos la base neuronal no supera a las directas, y la biblioteca cuesta entre 1,8 y 6,5 veces más que guardar el último valor o usar una base fija. El control de cero pasos falla en 5 de 30, así que es solo descriptiva. Queda la teoría de INV-70. VM apagada. [Informe](research/INV-71/REPORT.md).
+
+**INV-70, teoría en Lean y motor Python.** Con ruido acotado y sin conocer el tamaño de la estructura, los fallos que dan de alta posiciones no superan el número de entradas donde falla la base. [online_library.py](architecture/library/online_library.py) coincide con el binario de Lean en 5.000 casos y funciona sobre una habilidad CPRN-X recargada. Solo demostración sintética, sin comparación con bases no neuronales. El criterio «≥ 2× frente a todo rival con el mismo acceso» es contradictorio como teorema. G4–G6 siguen abiertas. La INV-64 de Lean se llama ahora INV-64L. [Informe](research/INV-70/REPORT.md).
+
+**INV-64L parcial, Lean 4.37.1.** Dos selectores ejecutables recuperan una red y un umbral sin recibir la clave correcta. El ejemplo de ocho redes requiere 253 o 144 etiquetas según el método. Ambos limitan el riesgo de proponer una candidata mala bajo muestreo independiente. La opción de una consulta inicial exige separación y se abstiene ante ambigüedad. La siguiente prueba debe medir cobertura y coste con donantes aprendidos y rivales con acceso equivalente. [Informe y comandos](research/INV-64L/REPORT.md). Compilación, identificación con límites por tarea, archivo con conservación, transferencia con garantía de pérdida acumulada y modelo de riesgo finito. No hay prueba de superioridad neuronal, coste completo o descubrimiento automático de la familia. La clase de umbrales admite un método directo con las mismas consultas. Mantener todos los veredictos previos.
+**INV-69 cerrada, solo descriptiva.** Cascada 5/40 finales frente a 11/40 de especialistas y 5/40 de redes aleatorias con adaptadores. Z y O fallan. H1–H4 incumplidas. No escalar. [Informe](research/INV-69/REPORT.md) y [prueba](theory/inv69_chain.md). VM apagada.
+
+**INV-68 cerrada, solo descriptiva.** El lector entrenado sobre trayectorias supera las pruebas sintéticas pero resuelve 21/60 tareas nuevas frente a 23/60 con solo la media. UZ falla el límite medio y U0 pasa. H1–H4 no alcanzadas. [Informe](research/INV-68/REPORT.md) y [prueba](theory/inv68_reader.md). VM apagada.
+
+**INV-67 cerrada, solo descriptiva.** Mejoran energía y variograma, pero los escenarios completos, permutados y colapsados empatan en 21/60 y 74/120. Z falla el límite medio. [Informe](research/INV-67/REPORT.md) y [límite del adaptador](theory/inv67_scenarios.md). VM apagada.
+
+**INV-66 cerrada, solo descriptiva.** N14 20/60 nuevas a 32 ejemplos frente a N4 21. Z14 acierta 6. El 97,02 % de matrices N14 no representa covarianzas válidas. H1–H4 no alcanzadas. No escalar esta estimación independiente. [Informe](research/INV-66/REPORT.md) y [contraejemplo](theory/inv66_moments.md). VM apagada.
+
+**INV-65 cerrada, solo descriptiva.** En 15 series nuevas, N resuelve 21/60 tareas nuevas y 71/120 totales a 32 ejemplos frente a 20 y 72 de L. Z resuelve tres. H1–H3 no alcanzadas. [Informe](research/INV-65/REPORT.md). [Límite de las medias](theory/inv65_composition.md). VM apagada.
+
+**INV-64 cerrada, solo descriptiva.** Tres redes seleccionadas resuelven 183/315 objetivos y la transferencia lineal global 181 a 32 ventas. Incluyendo origen, 258/450 frente a 261/450. Z3 acierta 55. H1–H3 no alcanzadas. No escalar este selector. VM apagada. [Informe](research/INV-64/REPORT.md).
+
+**INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).
+
+**INV-62 cerrada, solo descriptiva.** Cero pasos resuelve 1 de 333. Reiniciar tras exportar FP16 retiene 21,89 tareas de 50 frente a 13,11 congelando FP32, 22,11 continuando sin reinicio y 28,89 con árboles y regresiones. Crear un bloque nuevo con igual inicialización produce nueve archivos idénticos a los del reciclaje. El ahorro de bytes explica las admisiones adicionales. [Informe](research/INV-62/REPORT.md). VM apagada.
+
+**INV-61 cerrada.** Prioridad del investigador: ventaja real a igual presupuesto total, incluso cambiando la arquitectura. En diez tablas el selector híbrido no supera el umbral frente a la red sola y falla el control cero. [Informe](research/INV-61/REPORT.md). No escalar el selector. Siguiente pregunta: aislar el efecto de liberar pesos en aprendizaje secuencial. VM apagada.
+
+**INV-60 cerrada.** H1 y H2 rechazadas. La red gana 10/10 en composición sintética y 0/30 frente a XGBoost en tres tablas UCI nuevas. [Informe](research/INV-60/REPORT.md). VM apagada tras la ejecución.
+
+**Fase activa:** plan maestro `INV-43` a `INV-56`. `APROBADO`: `INV-43`, `INV-44` (solo sin Ciclo 2), `INV-48`. `PARCIAL`: `INV-45, 47, 49, 50, 51, 55`. `FALSIFICADO`: `INV-46`. `INV-53` es una simulación y no cuenta como prueba de agentes reales. Sin empezar: `INV-52, 54, 56`. **`INV-58`: sin red neuronal se iguala al mejor resultado (`INV-57`); con datos reales (`INV-59`) la red pierde. Recomendación preregistrada: reformular CPRN sin núcleo neuronal; falta la decisión del investigador.** VM `cprnx-c2d-32` apagada, no borrada.  
 **Leer primero:** [AGENTS.md](AGENTS.md)
+
+---
+
+## 000000000. CORRECCIÓN: qué sostiene de verdad `INV-46` y estado real de los `PARCIAL` (2026-12-31)
+
+Prevalece sobre las secciones siguientes. Detalle en [FAILED_EXPERIMENTS_LEDGER.md](research/FAILED_EXPERIMENTS_LEDGER.md) (dos últimas filas) y [ablation_hint_and_codec.py](experiments/inv46_adaptive_reorg_controller/ablation_hint_and_codec.py).
+
+Ablación de `INV-46` (flujo `INV-42` @ 32 KiB, semillas 42–51, exploratoria):
+
+| Formato de registro | Pista `is_base_hint` | CPRN-X | ForwardOnly | Ganancia media (mín..máx) | Cómputo |
+|---|---|---|---|---|---|
+| Nativo (9 B solo sobre abstracciones) | sí | 1301 | 948 | +37,3 % (+21,8..+55,9) | 1,49× |
+| Nativo (9 B solo sobre abstracciones) | no | 1170 | 1168 | +0,1 % (+0,0..+1,2) | 1,01× |
+| Mismo registro compacto para ambos (contabilidad) | sí | 1500 | 1291 | +16,2 % (+1,2..+23,9) | 1,18× |
+| Mismo registro compacto para ambos (contabilidad) | no | 1887 | 1880 | +0,4 % (-0,2..+1,4) | 1,02× |
+| Sin registro compacto | sí | 944 | 948 | -0,4 % (-3,4..+3,8) | 0,99× |
+| Sin registro compacto | no | 1167 | 1168 | -0,1 % (-1,0..+0,3) | 1,01× |
+
+1. **Hecho:** sin la pista del benchmark, la ventaja de Ciclo 2 en este flujo es prácticamente nula. Con la pista, la ganancia baja de `+37,3 %` a `+16,2 %` si ambos usan el registro compacto y a `-0,4 %` si no lo usa nadie; el mejor `ForwardOnly` (mismo registro, sin pista) supera a la mejor configuración con pista (`1880` vs `1500`).
+2. **Hecho:** `INV-45`, `INV-47`, `INV-49` e `INV-55` siguen `PARCIAL` con el motor actual y los scripts originales (`fef3738`). `INV-48` pasa `7/7`.
+3. **Scripts restaurados:** los de `INV-45/47/49/55` vuelven a la versión de `fef3738`; se descartó el benchmark modificado después de ver resultados. El JSON de `INV-45` también se restauró (`PARCIAL`).
+4. **Intento descartado:** decidir sin pista cuándo aprender en crudo (`R²` lineal `< 0,88` y `n` ≥ nº de parámetros) dio cómputo `0,77–0,92×`, pero tareas entre `-7,6 %` y `+7,6 %` (semillas 42–46). Revertido.
+5. **Formato compartido, hecho:** cualquier habilidad lineal sobre 1–3 referencias usa un registro de `6+4k` B, o `5+3k` si los pesos caben en 8 bits (`k = 2`: 14 u 11 B; antes 25 B), leído por el motor y los dos verificadores ([test](tests/test_compact_ref_linear_record.py)). `exact_direct_certifier.py` ya no tiene parser propio. `INV-44` e `INV-48` siguen `APROBADO` con este motor; Reejecutado en GCP: `INV-53` sigue `APROBADO`; **`INV-50` baja a `PARCIAL`** y sus etapas de 100k/1M no aprenden tareas (ver ledger); **`INV-51` baja a `PARCIAL`** (`6/7`: aceleración `1,45–1,46×`, se pide `1,5×`). La tabla de arriba es anterior a este cambio.
+6. **`INV-46b` (fusión de bibliotecas): `FALSIFICADO`.** El Ciclo 2 gana +1,4 % al reenlace voraz (`≥ 25 %` pedido); con un fallo del motor ya corregido, +3,0 %. [Informe](research/INV-46b/REPORT.md). **`INV-46` queda cerrado como `FALSIFICADO`.**
+   - **`INV-57` (cuánto cuesta certificar): `APROBADO` 3/3.** Un diccionario compartido certificado resuelve `463,1` tareas frente a `302,1` del Ciclo 2 (+51,8 % sobre el mejor rival, `20/20` semillas), con hasta `61×` más cómputo. [Informe](research/INV-57/REPORT.md).
+   - **`INV-58` (rivales directos sin red): iguala al diccionario** (`460,4` vs `463,2` tareas) y resuelve `+52,5 %` más con `R² ≥ 0,95`. [Informe](research/INV-58/REPORT.md). 
+   - **`INV-59` (datos reales): la red no aporta.** El diccionario resuelve `182,8` de 459 productos; una base compartida sin red, `283,5`. En tablas no lineales la red gana en `0/4`. [Informe](research/INV-59/REPORT.md).
+   - **`INV-60` (exploratorio): la red sí aporta al componer varias direcciones** (16 variables, con ruido: R² `0,96` frente a `0,42` del mejor método directo probado), y se certifica en FP16. Solo sintético. [Notas](research/INV-60/EXPLORATION.md). **Confirmación:** [INV-60](research/INV-60/REPORT.md) no reproduce la ventaja en el panel real. No ampliar el formato por esta vía.
+   - **Auditoría externa:** corregidos el verificador de `INV-44` y la fuga del router de `INV-51` (ahora `5/7`); `INV-53` reclasificado. Detalle en el ledger.
+7. La VM `cprnx-c2d-32` (`europe-west4-a`) está **apagada, no borrada**: conserva el disco.
 
 ---
 

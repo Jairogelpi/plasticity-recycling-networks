@@ -1,0 +1,171 @@
+✔ [61/74] Built CPRN.TransferObstruction (1.3s)
+✔ [64/74] Built CPRN.Risk (2.0s)
+✔ [67/74] Built CPRN (2.6s)
+ℹ [71/74] Built Main (2.9s)
+info: Main.lean:10:0: 'CPRN.consolidation_dominates_packnet' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:11:0: 'CPRN.incompressible_counterexample' does not depend on any axioms
+info: Main.lean:12:0: 'CPRN.economic_controller_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:13:0: 'CPRN.slot_isolated_non_interference' depends on axioms: [propext]
+info: Main.lean:14:0: 'CPRN.registry_total_independence' does not depend on any axioms
+info: Main.lean:15:0: 'CPRN.dense_superposition_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:16:0: 'CPRN.reluInt_one_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:17:0: 'CPRN.decomposed_verifier_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:18:0: 'CPRN.contractive_all_length_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:19:0: 'CPRN.cprn_plasticity_conserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:20:0: 'CPRN.compositional_domain_inclusion' does not depend on any axioms
+info: Main.lean:21:0: 'CPRN.recursive_error_accumulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:22:0: 'CPRN.multi_channel_error_accumulation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:23:0: 'CPRN.contractive_depth_error_bound' depends on axioms: [propext]
+info: Main.lean:24:0: 'CPRN.enforced_global_eps_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:25:0: 'CPRN.bab_partition_max_bound_sound' depends on axioms: [propext]
+info: Main.lean:26:0: 'CPRN.multi_round_reorg_triangle_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:27:0: 'CPRN.fp_outward_rounding_chain_sound' does not depend on any axioms
+info: Main.lean:28:0: 'CPRN.epistemic_negative_marginal_memory_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:29:0: 'CPRN.monotonic_domain_descendant_preservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:30:0: 'CPRN.intervalRelu_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Main.lean:31:0: 'CPRN.exact_serialized_cert_checker_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [73/74] Built Main:c.o (678ms)
+✔ [74/74] Built cprncheck:exe (783ms)
+Build completed successfully (74 jobs).
+replaying CPRN.TransferObstruction
+replaying CPRN.ActiveTransfer
+replaying CPRN.Capacity
+replaying CPRN.ResidualGate
+replaying CPRN.CertifiedReuse
+replaying CPRN.Archive
+replaying CPRN.TransferSystem
+replaying CPRN.Risk
+replaying CPRN.ResidualSearch
+replaying CPRN.Selection
+replaying CPRN.Anchor
+replaying CPRN.Lifetime
+replaying CPRN.Online
+'CPRN.INV64.observation_obstruction' does not depend on any axioms
+'CPRN.INV64.membership_obstruction' does not depend on any axioms
+'CPRN.Active.split_valid' depends on axioms: [propext, Quot.sound]
+'CPRN.Active.first_ok' depends on axioms: [propext]
+'CPRN.Active.first_none' depends on axioms: [propext, Quot.sound]
+'CPRN.Active.one_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.one_needed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.infeasible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.deploy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.tradeoff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.partition_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Active.demo_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.supporting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.one_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.regret' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.energy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.horizon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Gate.first_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.collapse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.half_activations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Reuse.reuse_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.check_iff' depends on axioms: [propext, Classical.choice]
+'CPRN.Archive.transaction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.acquired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.permanent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.demo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.reference_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.lifetime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Archive.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.congr' depends on axioms: [propext, Quot.sound]
+'CPRN.Risk.delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.normal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.constant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.kept_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.expected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Risk.realized' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.exact_search' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.from_archive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.covering' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.passive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.example1024' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Search.unknown_background' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.rowCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.unionStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.picked' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.reject' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.calls' depends on axioms: [propext]
+'CPRN.Selection.plan' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.cost' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.provenance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.budgeted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.calibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.executable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.allPoor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.blindSpot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.iffUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.acquisition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.endToEnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.exampleRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.unseen' depends on axioms: [propext]
+'CPRN.Lifetime.nodup_length' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.shortfall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.scan_path' depends on axioms: [propext]
+'CPRN.Lifetime.scan_out' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.policy_cost' depends on axioms: [propext]
+'CPRN.Lifetime.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.policy_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.optimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.no_free_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.isolated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.lookup_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.grow_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.spent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.memory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.no_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Lifetime.broken_promise' depends on axioms: [propext, Classical.choice]
+'CPRN.Lifetime.witness' does not depend on any axioms
+'CPRN.Online.serve_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.online_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.mistakes_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.approximate_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.unavoidable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.noise_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.noise_violation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Online.example_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+Checked 5029 declarations with no errors
+INV-64L and INV-70 verified declarations: 120

@@ -34,6 +34,7 @@ from architecture.verifier.exact_direct_certifier import (
     exact_eval_neural_q,
     independently_verify_proof_bundle_from_disk,
     save_verifiable_proof_bundle,
+    witness_digest,
 )
 from architecture.verifier.exact_rational_verifier import (
     ONE,
@@ -80,6 +81,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         )
         witnesses[tid] = {"W1": W1, "b1": b1, "W2": W2, "b2": b2, "w_skip": wsk, "uses_raw": True, "ref_ids": (), "in_dim": 4}
 
+    trusted = witness_digest(witnesses)
     eng.wipe_all_active_neural_weights()
     with tempfile.TemporaryDirectory() as td:
         fp_cx = Path(td) / "clean.cprnx"
@@ -87,7 +89,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         cx_bytes = fp_cx.read_bytes()
         fp_pf = Path(td) / "clean.cprnx_proof"
         save_verifiable_proof_bundle(fp_pf, cx_bytes, witnesses)
-        clean_rep = independently_verify_proof_bundle_from_disk(fp_pf, max_total_eps=0.35)
+        clean_rep = independently_verify_proof_bundle_from_disk(fp_pf, trusted, max_total_eps=0.35)
 
         # 5 distinct tampering attacks -> ALL 5 MUST BE REJECTED!
         attacks_rejected = 0
@@ -95,7 +97,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         eng.library[0].direct_cert_bound = 0.0
         eng.save_full_binary_state(fp_cx)
         save_verifiable_proof_bundle(fp_pf, fp_cx.read_bytes(), witnesses)
-        if not independently_verify_proof_bundle_from_disk(fp_pf, 0.35)["full_chain_verified_from_disk"]:
+        if not independently_verify_proof_bundle_from_disk(fp_pf, trusted, 0.35)["full_chain_verified_from_disk"]:
             attacks_rejected += 1
         eng.library[0].direct_cert_bound = eng.library[0].accumulated_cert_bound
 
@@ -104,7 +106,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         eng.library[0].accumulated_cert_bound = 0.0
         eng.save_full_binary_state(fp_cx)
         save_verifiable_proof_bundle(fp_pf, fp_cx.read_bytes(), witnesses)
-        if not independently_verify_proof_bundle_from_disk(fp_pf, 0.35)["full_chain_verified_from_disk"]:
+        if not independently_verify_proof_bundle_from_disk(fp_pf, trusted, 0.35)["full_chain_verified_from_disk"]:
             attacks_rejected += 1
         eng.library[0].accumulated_cert_bound = orig_acc
 
@@ -113,7 +115,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         eng.library[0].sound_output_bound = 0.001
         eng.save_full_binary_state(fp_cx)
         save_verifiable_proof_bundle(fp_pf, fp_cx.read_bytes(), witnesses)
-        if not independently_verify_proof_bundle_from_disk(fp_pf, 0.35)["full_chain_verified_from_disk"]:
+        if not independently_verify_proof_bundle_from_disk(fp_pf, trusted, 0.35)["full_chain_verified_from_disk"]:
             attacks_rejected += 1
         eng.library[0].sound_output_bound = orig_sb
 
@@ -126,7 +128,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         eng.library[0].body = bytes(bad_b)
         eng.save_full_binary_state(fp_cx)
         save_verifiable_proof_bundle(fp_pf, fp_cx.read_bytes(), witnesses)
-        if not independently_verify_proof_bundle_from_disk(fp_pf, 0.35)["full_chain_verified_from_disk"]:
+        if not independently_verify_proof_bundle_from_disk(fp_pf, trusted, 0.35)["full_chain_verified_from_disk"]:
             attacks_rejected += 1
         eng.library[0].body = orig_body
 
@@ -137,7 +139,7 @@ def test_full_chain_bundle_and_5_tamper_attacks() -> dict:
         bad_w[0] = bad_w0
         eng.save_full_binary_state(fp_cx)
         save_verifiable_proof_bundle(fp_pf, fp_cx.read_bytes(), bad_w)
-        if not independently_verify_proof_bundle_from_disk(fp_pf, 0.35)["full_chain_verified_from_disk"]:
+        if not independently_verify_proof_bundle_from_disk(fp_pf, trusted, 0.35)["full_chain_verified_from_disk"]:
             attacks_rejected += 1
 
     return {
