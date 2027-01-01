@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-67 cerrada, solo descriptiva.** Mejoran energía y variograma, pero los escenarios completos, permutados y colapsados empatan en 21/60 y 74/120. Z falla el límite medio. [Informe](research/INV-67/REPORT.md) y [límite del adaptador](theory/inv67_scenarios.md). VM apagada.
+
 **INV-66 cerrada, solo descriptiva.** N14 20/60 nuevas a 32 ejemplos frente a N4 21. Z14 acierta 6. El 97,02 % de matrices N14 no representa covarianzas válidas. H1–H4 no alcanzadas. No escalar esta estimación independiente. [Informe](research/INV-66/REPORT.md) y [contraejemplo](theory/inv66_moments.md). VM apagada.
 
 **INV-65 cerrada, solo descriptiva.** En 15 series nuevas, N resuelve 21/60 tareas nuevas y 71/120 totales a 32 ejemplos frente a 20 y 72 de L. Z resuelve tres. H1–H3 no alcanzadas. [Informe](research/INV-65/REPORT.md). [Límite de las medias](theory/inv65_composition.md). VM apagada.

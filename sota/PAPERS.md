@@ -178,3 +178,9 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Conocido** · [A covariance regression model](https://arxiv.org/abs/1102.5721) modela una matriz de covarianza multivariante mediante una parametrización cuadrática parsimoniosa. Su estructura de factores no se implementa en INV-66. Ajustar productos independientemente no hereda sus propiedades.
 - **Adaptado** · [Multivariate Probabilistic Time Series Forecasting with Correlated Errors](https://arxiv.org/abs/2402.01000) estudia errores correlacionados con estructura contemporánea y temporal. INV-66 estima los momentos de cuatro horizontes de una sola serie mediante predictores separados y comprueba la sustitución, sin reproducir el modelo probabilístico del artículo ni reclamar originalidad.
 - Se reutilizan las tres fuentes UCI y límites documentados para INV-65. Compartir panel no constituye una réplica independiente.
+
+### INV-67 · Verificado el 2027-01-01
+
+- **Adaptado** · [Probabilistic Forecasting with Generative Networks via Scoring Rule Minimization](https://jmlr.org/papers/v25/23-0038.html). Entrenamiento de generadores con reglas de puntuación. INV-67 usa 16 átomos equiprobables generados de una vez y una cota racional por acoplamiento en la exportación. No se atribuye al antecedente una garantía de transferencia o de calibración en este panel.
+- **Conocido** · [Weighted Verification Tools to Evaluate Univariate and Multivariate Probabilistic Forecasts for High-Impact Weather Events](https://journals.ametsoc.org/view/journals/wefo/38/3/WAF-D-22-0161.1.xml) discute las puntuaciones de energía y variograma en evaluación multivariante. Aquí se usan sin pesos de eventos extremos, con seis pares de horas y potencia uno. Un buen promedio no implica que un adaptador fijo pueda resolver más tareas.
+- Datos y limitaciones de las tres fuentes UCI documentados en INV-65. La nueva evaluación reutiliza sus fechas de test.

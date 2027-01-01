@@ -99,3 +99,7 @@ Las medias condicionales de una trayectoria pueden ser idénticas con picos, ran
 ## INV-66 · Coherencia y suficiencia de momentos (2027-01-01)
 
 Ajustar entradas de covarianza por separado no garantiza una matriz semidefinida positiva. En N14 el 97,02 % falla ese requisito. Incluso distribuciones con momentos idénticos hasta orden dos pueden diferir en pico, rango y salto esperados. [Prueba](inv66_moments.md) e [informe](../research/INV-66/REPORT.md).
+
+## INV-67 · Fidelidad conjunta y pérdida de información al adaptar (2027-01-01)
+
+Los escenarios discretos son coherentes y admiten cota W₁ frente al original. Una proyección ReLU que no cambia de región sobre los escenarios solo transmite su media. Existen distribuciones de rango distinto que coinciden en las 38 características usadas. [Prueba](inv67_scenarios.md) y [mediciones](../research/INV-67/REPORT.md).
