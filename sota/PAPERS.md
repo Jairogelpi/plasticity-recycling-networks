@@ -184,3 +184,9 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 - **Adaptado** · [Probabilistic Forecasting with Generative Networks via Scoring Rule Minimization](https://jmlr.org/papers/v25/23-0038.html). Entrenamiento de generadores con reglas de puntuación. INV-67 usa 16 átomos equiprobables generados de una vez y una cota racional por acoplamiento en la exportación. No se atribuye al antecedente una garantía de transferencia o de calibración en este panel.
 - **Conocido** · [Weighted Verification Tools to Evaluate Univariate and Multivariate Probabilistic Forecasts for High-Impact Weather Events](https://journals.ametsoc.org/view/journals/wefo/38/3/WAF-D-22-0161.1.xml) discute las puntuaciones de energía y variograma en evaluación multivariante. Aquí se usan sin pesos de eventos extremos, con seis pares de horas y potencia uno. Un buen promedio no implica que un adaptador fijo pueda resolver más tareas.
 - Datos y limitaciones de las tres fuentes UCI documentados en INV-65. La nueva evaluación reutiliza sus fechas de test.
+
+### INV-68 · Resúmenes verificados el 2027-01-01
+
+- **Adaptado** · [Deep Sets](https://arxiv.org/abs/1703.06114). Se toma el principio de transformar elementos con parámetros compartidos y agregar de forma invariante ante permutaciones. Aquí se centran los escenarios, se añade una vía afín de la media y se acota la sustitución. No se asume que doce unidades sean universales.
+- **Conocido** · [Learning Theory for Distribution Regression](https://arxiv.org/abs/1411.2066). Regresión sobre medidas mediante representaciones en espacios de núcleos. El problema general tiene antecedentes. Las garantías del análisis de muestreo no se trasladan automáticamente a las dieciséis trayectorias deterministas de este generador.
+- Se reutilizan las fuentes UCI y el panel observado de INV-65, con dependencia temporal y geográfica.

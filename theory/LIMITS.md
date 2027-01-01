@@ -103,3 +103,7 @@ Ajustar entradas de covarianza por separado no garantiza una matriz semidefinida
 ## INV-67 · Fidelidad conjunta y pérdida de información al adaptar (2027-01-01)
 
 Los escenarios discretos son coherentes y admiten cota W₁ frente al original. Una proyección ReLU que no cambia de región sobre los escenarios solo transmite su media. Existen distribuciones de rango distinto que coinciden en las 38 características usadas. [Prueba](inv67_scenarios.md) y [mediciones](../research/INV-67/REPORT.md).
+
+## INV-68 · Sensibilidad a escenarios y utilidad predictiva (2027-01-01)
+
+El nuevo lector distingue los contraejemplos de INV-67 e INV-66 y cambia al colapsar las trayectorias. No supera al lector ajustado con solo la media en la prueba principal. El control de origen aleatorio con lector supervisado no colapsó según los dos criterios. [Cota](inv68_reader.md) e [informe](../research/INV-68/REPORT.md).
