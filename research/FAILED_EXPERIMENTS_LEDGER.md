@@ -43,3 +43,6 @@
 | 2027-01-01 | INV-66 | Momentos condicionales | 15 series, 32 y 128 ejemplos | N14 20/60 frente a N4 21/60 a 32. Z14 6. El 97,02 % de matrices N14 es inválido. | Ajustar productos separados no impone coherencia. | H1–H4 no alcanzadas, solo descriptivo. [Informe](INV-66/REPORT.md). |
 | 2027-01-01 | INV-67 | Escenarios conjuntos certificados | 15 series y 120 tareas, 8192 B y 30 s CPU | G, P y M empatan a 21 nuevas de 60. Energía −15,99 % frente a A y variograma −21,62 % frente a P. | Z no resuelve tareas pero supera el límite medio de R². | H1–H3 fallan, H4 solo descriptiva. [Informe](INV-67/REPORT.md). |
 | 2027-01-01 | INV-68 | Aprendizaje directo de escenarios | 15 series y 120 tareas, 8192 B y 30 s CPU | UG 21 nuevas frente a 23 de UM a 32 ejemplos. UZ supera el límite de R² medio. | Distinguir leyes y reaccionar a la dispersión no basta para resolver más tareas. | H1–H4 no alcanzadas, solo descriptivo. [Informe](INV-68/REPORT.md). |
+## INV-69 · 2027-01-01 · Descriptiva
+
+H1–H4 incumplidas. Cascada 5/40 finales y 74/200 acumulados frente a 11/40 y 88/200 de especialistas. Z obtiene 5/40 finales y O acierta una tarea de origen. Sin atribución neuronal ni escalado. [Registro completo](INV-69/REPORT.md).

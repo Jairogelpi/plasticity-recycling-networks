@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-69 cerrada, solo descriptiva.** Cascada 5/40 finales frente a 11/40 de especialistas y 5/40 de redes aleatorias con adaptadores. Z y O fallan. H1–H4 incumplidas. No escalar. [Informe](research/INV-69/REPORT.md) y [prueba](theory/inv69_chain.md). VM apagada.
+
 **INV-68 cerrada, solo descriptiva.** El lector entrenado sobre trayectorias supera las pruebas sintéticas pero resuelve 21/60 tareas nuevas frente a 23/60 con solo la media. UZ falla el límite medio y U0 pasa. H1–H4 no alcanzadas. [Informe](research/INV-68/REPORT.md) y [prueba](theory/inv68_reader.md). VM apagada.
 
 **INV-67 cerrada, solo descriptiva.** Mejoran energía y variograma, pero los escenarios completos, permutados y colapsados empatan en 21/60 y 74/120. Z falla el límite medio. [Informe](research/INV-67/REPORT.md) y [límite del adaptador](theory/inv67_scenarios.md). VM apagada.

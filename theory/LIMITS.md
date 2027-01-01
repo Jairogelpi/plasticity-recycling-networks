@@ -107,3 +107,6 @@ Los escenarios discretos son coherentes y admiten cota W₁ frente al original. 
 ## INV-68 · Sensibilidad a escenarios y utilidad predictiva (2027-01-01)
 
 El nuevo lector distingue los contraejemplos de INV-67 e INV-66 y cambia al colapsar las trayectorias. No supera al lector ajustado con solo la media en la prueba principal. El control de origen aleatorio con lector supervisado no colapsó según los dos criterios. [Cota](inv68_reader.md) e [informe](../research/INV-68/REPORT.md).
+## INV-69 · Transferencia por salidas congeladas
+
+Una cascada estricta conserva las colisiones de su primera representación. Las señales aleatorias pueden permitir ajuste posterior. En INV-69 el control sin entrenamiento neuronal igualó los aciertos finales de la cascada con ambos tamaños. [Prueba y alcance](inv69_chain.md) e [informe](../research/INV-69/REPORT.md).
