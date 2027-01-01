@@ -45,4 +45,4 @@ Detalles y cómo enviar una revisión externa en [REPRODUCE.md](REPRODUCE.md).
 - Los resultados son del propio proyecto. **Falta una reproducción externa.**
 - El [README anterior](README_HISTORICO.md) se conserva. Sus afirmaciones de ventaja, de INV-00 a INV-31, no deben citarse sin leer antes la síntesis.
 
-Reglas de trabajo en [AGENTS.md](AGENTS.md) · Estado detallado en [HANDOFF.md](HANDOFF.md) · Cómo citar en [CITATION.cff](CITATION.cff)
+Reglas de trabajo en [AGENTS.md](AGENTS.md) · Estado detallado en [HANDOFF.md](HANDOFF.md) · Cómo citar en [CITATION.cff](CITATION.cff) · Licencia [MIT](LICENSE)
