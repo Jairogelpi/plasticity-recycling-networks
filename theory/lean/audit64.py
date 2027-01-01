@@ -6,7 +6,7 @@ import subprocess as sp
 import tempfile
 
 modules = ["TransferObstruction", "ActiveTransfer", "Capacity", "ResidualGate",
-           "CertifiedReuse", "Archive", "TransferSystem", "Risk", "ResidualSearch"]
+           "CertifiedReuse", "Archive", "TransferSystem", "Risk", "ResidualSearch", "Selection", "Anchor"]
 
 def main():
     names = []

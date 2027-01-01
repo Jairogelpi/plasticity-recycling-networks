@@ -91,3 +91,7 @@ Una cota continua sobre la media de programas con adaptador afín fijo no garant
 ## INV-64 · Identificación, ruido y coste de elegir
 
 Los resultados en [Lean](lean/CPRN/ResidualSearch.lean) separan tres límites. Con comparaciones binarias y 2^d umbrales distinguibles, el peor caso requiere d consultas adaptativas. Con error de archivo E y ruido de etiqueta L, a amplitud 2(E+L) existen dos mundos compatibles que requieren respuestas distintas. Sin estructura, dos funciones pueden coincidir en todas las observaciones y discrepar en otro punto. La cota de error online de [ResidualGate](lean/CPRN/ResidualGate.lean) permite pérdida adicional finita frente al mejor comparador fijo. Una predicción causal única no puede competir con dos extremos distintos con exceso cero para toda etiqueta. Estos límites no prueban separación competitiva frente a otros métodos con idéntico acceso.
+
+### INV-64 · Selección frente a certificación
+
+[Selection](lean/CPRN/Selection.lean) acota el evento conjunto de proponer una candidata con exceso de fallos respecto a etiquetas observables. Incluso un lote perfecto puede omitir un fallo. La cota no es condicional a emitir una propuesta. [Anchor](lean/CPRN/Anchor.lean) identifica la red en una consulta cuando su predicción en el extremo derecho está separada de las demás por más del doble de la incertidumbre. Puede abstenerse ante coincidencias aunque otros puntos las separen. Ambas rutas exigen una política fijada antes de validar y datos nuevos. No autorizan liberar pesos por muestreo.

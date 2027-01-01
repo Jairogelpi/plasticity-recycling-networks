@@ -1,4 +1,4 @@
-Build completed successfully (62 jobs).
+Build completed successfully (68 jobs).
 replaying CPRN.TransferObstruction
 replaying CPRN.ActiveTransfer
 replaying CPRN.Capacity
@@ -8,6 +8,8 @@ replaying CPRN.Archive
 replaying CPRN.TransferSystem
 replaying CPRN.Risk
 replaying CPRN.ResidualSearch
+replaying CPRN.Selection
+replaying CPRN.Anchor
 'CPRN.INV64.observation_obstruction' does not depend on any axioms
 'CPRN.INV64.membership_obstruction' does not depend on any axioms
 'CPRN.Active.split_valid' depends on axioms: [propext, Quot.sound]
@@ -72,6 +74,33 @@ replaying CPRN.ResidualSearch
 'CPRN.Search.passive' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CPRN.Search.example1024' depends on axioms: [propext, Classical.choice, Quot.sound]
 'CPRN.Search.unknown_background' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.rowCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.prepend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.survival' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.unionStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.picked' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.reject' depends on axioms: [propext, Quot.sound]
+'CPRN.Selection.calls' depends on axioms: [propext]
+'CPRN.Selection.plan' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.cost' depends on axioms: [propext, Classical.choice]
+'CPRN.Selection.provenance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.coverage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.budgeted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.calibration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.executable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.allPoor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Selection.blindSpot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.iffUnique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.acquisition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.limits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.within' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.controlled' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.endToEnd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CPRN.Anchor.exampleRun' depends on axioms: [propext, Classical.choice, Quot.sound]
 
 axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
 
@@ -79,9 +108,9 @@ axiom propext {a b : Prop} : Iff a b → Eq a b
 
 axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
 
-Checked 4552 declarations with no errors
-INV-64 verified declarations: 64
+Checked 4776 declarations with no errors
+INV-64 verified declarations: 91
 Expected negative control (exit 1): export file declares unpermitted axiom "sorryAx"
-
-run with `-h` or `--help` for help
+INV-64 constructed test only. Full=some (6, 731), anchor=some (6, 731), labels=144, ambiguous=none
 PASS: noise boundary, finite risk and 4096 binary streams
+PASS: 70976 menu/row/cutoff combinations, 16384 anchor searches, ambiguity, no match, budget boundaries and blind spot

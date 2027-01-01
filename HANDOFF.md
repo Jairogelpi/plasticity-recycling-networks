@@ -2,7 +2,7 @@
 
 **Última actualización:** 2027-01-01
 
-**INV-64 parcial, Lean 4.37.1.** [Informe y comandos](research/INV-64/REPORT.md). Compilación, identificación con límites por tarea, archivo con conservación, transferencia con garantía de pérdida acumulada y modelo de riesgo finito. No hay prueba de superioridad neuronal, coste completo o descubrimiento automático de la familia. La clase de umbrales admite un método directo con las mismas consultas. Mantener todos los veredictos previos.
+**INV-64 parcial, Lean 4.37.1.** Dos selectores ejecutables recuperan una red y un umbral sin recibir la clave correcta. El ejemplo de ocho redes requiere 253 o 144 etiquetas según el método. Ambos limitan el riesgo de proponer una candidata mala bajo muestreo independiente. La opción de una consulta inicial exige separación y se abstiene ante ambigüedad. La siguiente prueba debe medir cobertura y coste con donantes aprendidos y rivales con acceso equivalente. [Informe y comandos](research/INV-64/REPORT.md). Compilación, identificación con límites por tarea, archivo con conservación, transferencia con garantía de pérdida acumulada y modelo de riesgo finito. No hay prueba de superioridad neuronal, coste completo o descubrimiento automático de la familia. La clase de umbrales admite un método directo con las mismas consultas. Mantener todos los veredictos previos.
 
 **INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).
 

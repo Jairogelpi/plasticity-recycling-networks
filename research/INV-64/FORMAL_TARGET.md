@@ -52,4 +52,4 @@ G6: escalabilidad, modelos profundos, agentes reales y reproducción por dos equ
 
 ## 8. Próxima acción
 
-Ya se verificaron la obstrucción observacional y una versión finita del modelo estadístico. Falta demostrar cómo descubrir una representación útil y detectar cuándo es aplicable, con sus costes. No se declara resuelto INV-64 hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.
+Ya se verificaron la obstrucción observacional y una versión finita del modelo estadístico. Ya se selecciona una red sin conocer su índice en la familia de umbrales, con abstención, coste de etiquetas y cota de riesgo sobre una población finita. Falta descubrir la familia, aprender una representación y demostrar ventaja neta a igual acceso incluyendo sus costes. No se declara resuelto INV-64 hasta G0–G4. Este documento es una especificación de diseño, no preregistro confirmado ni prueba ejecutada.

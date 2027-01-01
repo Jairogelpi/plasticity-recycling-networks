@@ -43,3 +43,14 @@ def main : IO Unit := do
   let badRec : CPRN.SerializedCertRecord := { direct_bound := 200000, upstream_lipschitz_sum := 180000, stored_accum_bound := 380000, eps_max := 350000 }
   IO.println s!"Executable Lean4 Serialized Checker: valid={CPRN.checkSerializedCert validRec}, invalid_rejected={!CPRN.checkSerializedCert badRec}"
   IO.println "Run python3 audit64.py for the separate INV-64 kernel audit."
+  let s := CPRN.Selection.exampleTask
+  let y := CPRN.Selection.noisy
+  let validation := CPRN.Selection.holdout
+  let p := CPRN.Anchor.leanPolicy
+  let first := CPRN.Selection.screen s CPRN.Selection.policy y validation
+  let fast := CPRN.Anchor.run s p y (validation.take p.drawsNeeded)
+  let collision := CPRN.Anchor.locate CPRN.Anchor.ambiguous 2 y
+  let spent := (CPRN.Anchor.acquire s 2 y).2 + p.drawsNeeded
+  IO.println s!"INV-64 constructed test only. Full={repr first}, anchor={repr fast}, labels={spent}, ambiguous={repr collision}"
+  unless first == some (6,731) && fast == first && spent == 144 && collision == none do
+    throw <| IO.userError "Selection self-check failed"
