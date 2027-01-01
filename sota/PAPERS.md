@@ -165,3 +165,10 @@ Verificadas en la API de arXiv. **Solo se han leído los resúmenes.**
 
 - **Adaptado** · [Taskonomy: Disentangling Task Transfer Learning](https://arxiv.org/abs/1804.08328) estudia relaciones de transferencia entre tareas visuales. Aquí se ordenan donantes tabulares por error de validación cruzada de un adaptador escalar. El antecedente no prueba esa métrica en precios ni bajo un presupuesto de bytes.
 - **Adaptado** · [Few-Shot Learning via Learning the Representation, Provably](https://arxiv.org/abs/2002.09434) supone una representación común útil. Se compara seleccionar tres donantes con una media fija sin asumir identificabilidad de la representación. No se reclaman sus garantías teóricas ni originalidad.
+
+### INV-65 · Verificado el 2027-01-01
+
+- **Adaptado** · [Multi-Target Regression via Input Space Expansion: Treating Targets as Inputs](https://arxiv.org/abs/1211.6581), resumen consultado. Usa predicciones de otras salidas como entradas. INV-65 separa cronológicamente las dos etapas y acota la sustitución en un adaptador cuadrático fijo. No se reclama novedad ni se deducen garantías temporales del antecedente.
+- [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset). Los recuentos casual y registrado provienen del mismo sistema y calendario, no son muestras independientes. Se excluyen ventanas incompletas.
+- [UCI Individual Household Electric Power Consumption](https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption). Una vivienda y lecturas por minuto con faltantes. Se promedia solo en horas completas, sin inferir representatividad residencial.
+- [UCI Beijing Multi-Site Air Quality](https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data). Se usa PM2.5 horario en 12 estaciones de la misma región. Comparten condiciones ambientales y calendario. No es una muestra de 12 ciudades.

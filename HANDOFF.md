@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-01
 
+**INV-65 cerrada, solo descriptiva.** En 15 series nuevas, N resuelve 21/60 tareas nuevas y 71/120 totales a 32 ejemplos frente a 20 y 72 de L. Z resuelve tres. H1–H3 no alcanzadas. [Informe](research/INV-65/REPORT.md). [Límite de las medias](theory/inv65_composition.md). VM apagada.
+
 **INV-64 cerrada, solo descriptiva.** Tres redes seleccionadas resuelven 183/315 objetivos y la transferencia lineal global 181 a 32 ventas. Incluyendo origen, 258/450 frente a 261/450. Z3 acierta 55. H1–H3 no alcanzadas. No escalar este selector. VM apagada. [Informe](research/INV-64/REPORT.md).
 
 **INV-63 cerrada, solo descriptiva.** Con ocho ventas por producto la transferencia neuronal resuelve 144/315, la lineal 149 y la regresión desde cero 116. El control sin entrenamiento de origen acierta 2. No se confirma ventaja específica ni ahorro de cuatro veces en muestras. [Informe](research/INV-63/REPORT.md).

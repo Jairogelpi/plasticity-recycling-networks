@@ -91,3 +91,7 @@ Una cota continua sobre la media de programas con adaptador afín fijo no garant
 ## INV-64 · Selección supervisada de especialistas (2027-01-01)
 
 Certificar una ruta fija no certifica que sea óptima ni estable ante reselección. Con 32 ventas seleccionar tres redes aporta un acierto sobre la media de quince y pierde tres al contar tareas antiguas frente a transferencia lineal global. Z3 resuelve 55 objetivos. [Prueba](inv64_selection.md) e [informe](../research/INV-64/REPORT.md).
+
+## INV-65 · Medias horarias y variabilidad (2027-01-01)
+
+Las medias condicionales de una trayectoria pueden ser idénticas con picos, rangos y saltos esperados distintos. Ninguna certificación de fidelidad elimina esa ambigüedad. A 32 ejemplos N resuelve 2/30 de variabilidad, igual que XGBoost directo. Falló el control Z. [Prueba](inv65_composition.md) e [informe](../research/INV-65/REPORT.md).
