@@ -1,0 +1,114 @@
+{
+ "criterios": {
+  "H1_seleccion": false,
+  "H2_generacion": true,
+  "H3_hueco_red": false,
+  "H4_parcial": false,
+  "valido": true,
+  "entrenar_red": false
+ },
+ "familias": {
+  "electricidad": {
+   "tests": 60,
+   "optimal": 60,
+   "proved": 50,
+   "lib_proved": 198,
+   "covers_ok": true,
+   "controls": {
+    "n": 30,
+    "rejected": 30
+   },
+   "cert_kB": 544.512,
+   "unsound": 0,
+   "self_ok": 50,
+   "hit_stored": 0.016666666666666666,
+   "hit_oracle": 0.05,
+   "hit_near5": 0.05,
+   "same_solution": 0.2,
+   "hit_by_library": {
+    "25": 0.03333333333333333,
+    "50": 0.03333333333333333,
+    "100": 0.03333333333333333,
+    "200": 0.05
+   },
+   "gap_median": 0.014483699759148493,
+   "leaves_median": 705.5,
+   "solve_median_s": 0.35062235000077635,
+   "verify_median_s": 0.0032123499986482784,
+   "solve_over_verify": 102.51443024319427,
+   "oracle_speedup": 1.0410520745046024,
+   "warm_speedup": 1.0948346952903836,
+   "given_solution_speedup": 0.8736164551356753,
+   "partial_saving_oracle": -0.14347140987634543,
+   "partial_saving_near": 0.00491413615362013
+  },
+  "pedidos": {
+   "tests": 60,
+   "optimal": 60,
+   "proved": 57,
+   "lib_proved": 194,
+   "covers_ok": true,
+   "controls": {
+    "n": 30,
+    "rejected": 30
+   },
+   "cert_kB": 123.018,
+   "unsound": 0,
+   "self_ok": 57,
+   "hit_stored": 0.0,
+   "hit_oracle": 0.0,
+   "hit_near5": 0.0,
+   "same_solution": 0.0,
+   "hit_by_library": {
+    "25": 0.0,
+    "50": 0.0,
+    "100": 0.0,
+    "200": 0.0
+   },
+   "gap_median": 0.43571239160685626,
+   "leaves_median": 491.0,
+   "solve_median_s": 0.10083945000224048,
+   "verify_median_s": 0.0017759999973350205,
+   "solve_over_verify": 52.30288329941904,
+   "oracle_speedup": 1.0,
+   "warm_speedup": 0.6120412901942343,
+   "given_solution_speedup": 0.48519486001857187,
+   "partial_saving_oracle": -0.7376487481695266,
+   "partial_saving_near": -0.8154882920795599
+  },
+  "turnos": {
+   "tests": 60,
+   "optimal": 60,
+   "proved": 55,
+   "lib_proved": 183,
+   "covers_ok": true,
+   "controls": {
+    "n": 30,
+    "rejected": 30
+   },
+   "cert_kB": 0.484,
+   "unsound": 0,
+   "self_ok": 55,
+   "hit_stored": 0.2833333333333333,
+   "hit_oracle": 0.85,
+   "hit_near5": 0.65,
+   "same_solution": 0.0,
+   "hit_by_library": {
+    "25": 0.7833333333333333,
+    "50": 0.7833333333333333,
+    "100": 0.8,
+    "200": 0.85
+   },
+   "gap_median": 0.06725786081799581,
+   "leaves_median": 1.0,
+   "solve_median_s": 0.10048120000283234,
+   "verify_median_s": 0.0008535000015399419,
+   "solve_over_verify": 103.21819839423301,
+   "oracle_speedup": 4.862960388218308,
+   "warm_speedup": 1.0722812294168964,
+   "given_solution_speedup": 2.1718014732258895,
+   "partial_saving_oracle": -1.2480070859167407,
+   "partial_saving_near": -1.33392382639504
+  }
+ }
+}

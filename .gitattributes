@@ -9,3 +9,6 @@ experiments/inv71_base_showdown/** -text
 research/INV-72/** -text
 experiments/inv72_problem_screen/** -text
 research/**/PREREGISTRATION.md -text
+research/INV-73/** -text
+experiments/inv73_proof_reuse/** -text
+theory/lean/CPRN/ProofReuse.lean -text

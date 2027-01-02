@@ -65,3 +65,7 @@ Problemas que no constaban en este registro. Sin experimentos nuevos. [Detalle y
 - **INV-40:** el rival llamado Stitch ocupa menos que CPRN-X.
 - **INV-47:** un régimen lleva la ablación y la comprobación exacta escritas a mano.
 - **INV-48:** el informe no coincide con su JSON, que cumple 5 de 7 criterios.
+
+## INV-73 · 2027-01-02 · Demostraciones reutilizables, FALSIFICADA en esta forma
+
+Con elección perfecta entre 200 demostraciones guardadas se certifica el 0 %, 5 % y 85 % de los días nuevos; hacía falta el 90 % en dos familias. En la tercera, 39 de 51 aciertos no usan ninguna prueba guardada. Reutilizar en parte empeora. No se entrenó ninguna red. [Informe](INV-73/REPORT.md).

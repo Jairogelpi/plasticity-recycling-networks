@@ -24,6 +24,7 @@ Comprobado en papel: reiniciar un bloque aislado equivale a crear otro nuevo ([I
 | Transferir programas neuronales ([INV-63](research/INV-63/REPORT.md) a [INV-69](research/INV-69/REPORT.md)) | No alcanza sus metas frente a alternativas más simples |
 | Biblioteca en tres series reales ([INV-71](research/INV-71/REPORT.md)) | Entre 1,8 y 6,5 veces más coste que la mejor alternativa simple |
 | Buscar un problema que la justifique ([INV-72](research/INV-72/REPORT.md)) | 0 de 6 casos |
+| Reutilizar demostraciones para no volver a calcular ([INV-73](research/INV-73/REPORT.md)) | Ni una elección perfecta alcanza el acierto necesario |
 
 Lista completa en el [registro de fallos](research/FAILED_EXPERIMENTS_LEDGER.md).
 

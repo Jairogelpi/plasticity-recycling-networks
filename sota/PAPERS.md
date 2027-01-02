@@ -237,3 +237,14 @@ Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. N
 - **Conocido.** [Boniol et al.](https://arxiv.org/abs/2604.27008) comprimen de forma exacta las tablas certificadas de ACAS-Xu con diagramas de decisión, sin red.
 - **Datos.** [SARCOS](http://www.gaussianprocess.org/gpml/data/): 4.428 de las 4.449 filas de test aparecen en el entrenamiento, comprobado aquí. [OpenML](https://api.openml.org/d/43873) ya advierte de la fuga.
 - **Datos.** UCI [471](https://archive.ics.uci.edu/dataset/471), [294](https://archive.ics.uci.edu/dataset/294), [551](https://archive.ics.uci.edu/dataset/551), [464](https://archive.ics.uci.edu/dataset/464) y [265](https://archive.ics.uci.edu/dataset/265).
+
+## INV-73 · Demostraciones reutilizables (verificado el 2027-01-02)
+
+Título, autoría y resumen comprobados en arXiv. De los marcados con † se consultaron además fragmentos del texto completo.
+
+- **Conocido.** † [Russo et al.](https://arxiv.org/abs/2303.12152), certificados paramétricos de optimalidad predichos por una red o un bosque aleatorio. El antecedente más cercano; se centra en control predictivo.
+- **Conocido.** † [Bolusani et al.](https://arxiv.org/abs/2311.14834), competición MIPcc23 de reoptimización, y † [Patel et al.](https://arxiv.org/abs/2308.08986), que reutilizan soluciones e historial de ramificación sin red.
+- **Conocido.** [Fischer et al.](https://arxiv.org/abs/2109.00542), pruebas compartidas en verificación de redes, y † [Das et al.](https://arxiv.org/abs/2608.19351), sobre sus límites.
+- **Conocido.** [Dinitz et al.](https://arxiv.org/abs/2107.09770), duales aprendidos para emparejamientos. [Bertsimas y Stellato](https://arxiv.org/abs/1907.02206), estrategias aprendidas, y su [trabajo previo](https://arxiv.org/abs/1812.09991).
+- **Conocido.** [Demelas et al.](https://arxiv.org/abs/2310.14659), multiplicadores de Lagrange predichos. † [Clarke y Stellato](https://arxiv.org/abs/2602.01476), parada anticipada con garantía probabilística, no certificada.
+- **Datos.** UCI [352](https://archive.ics.uci.edu/dataset/352), [849](https://archive.ics.uci.edu/dataset/849) y [275](https://archive.ics.uci.edu/dataset/275).

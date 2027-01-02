@@ -131,3 +131,7 @@ Una cascada estricta conserva las colisiones de su primera representación. Las 
 ## Síntesis INV-59 a INV-72 · El certificado no puede mejorar una puntuación predictiva
 
 Si la medida depende solo de las predicciones y hay un tope de memoria, quitar los certificados conserva las predicciones y nunca ocupa más. El mejor sistema sin certificar iguala o supera al mejor certificado. [Demostración y mediciones](../research/SINTESIS_INV59_A_INV72.md).
+
+## INV-73 · Cuánto puede ahorrar reutilizar demostraciones
+
+Si cada fallo cuesta una resolución completa, acelerar 10× exige al menos un 90 % de aciertos, y con un 80 % el máximo es 5×. Un recorrido sin red encuentra una prueba válida siempre que la haya, así que elegir mejor ahorra como mucho un factor igual al tamaño de la biblioteca. [Lean](lean/CPRN/ProofReuse.lean) e [informe](../research/INV-73/REPORT.md).
