@@ -69,3 +69,9 @@ Problemas que no constaban en este registro. Sin experimentos nuevos. [Detalle y
 ## INV-73 · 2027-01-02 · Demostraciones reutilizables, FALSIFICADA en esta forma
 
 Con elección perfecta entre 200 demostraciones guardadas se certifica el 0 %, 5 % y 85 % de los días nuevos; hacía falta el 90 % en dos familias. En la tercera, 39 de 51 aciertos no usan ninguna prueba guardada. Reutilizar en parte empeora. No se entrenó ninguna red. [Informe](INV-73/REPORT.md).
+
+## INV-74 · 2027-01-02 · Componer demostraciones con piezas, FALSIFICADA con piezas reutilizadas
+
+Con la solución, la estructura y la mejor pieza regaladas, el oráculo logra 0,36×, 0,20× y 2,88× frente a HiGHS; se pedía 10× en dos familias. Cierra el 25 %, 48 % y 8 % de las hojas. No se entrenó ninguna red. [Informe](INV-74/REPORT.md).
+
+**Defecto de INV-73 corregido:** `check_cover` no exigía que las hojas estuvieran dentro del dominio. Repasadas las 737 demostraciones, todas correctas; los resultados no cambian.

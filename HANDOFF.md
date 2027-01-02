@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-02
 
+**INV-74 cerrada: componer demostraciones con piezas guardadas, descartada antes de entrenar.** Ni un oráculo llega a 10×. Usar [cover.py](experiments/inv74_proof_components/cover.py), no el verificador de INV-73, que no comprobaba la contención. [Informe](research/INV-74/REPORT.md).
+
 **INV-73 cerrada: demostraciones reutilizables, descartada antes de entrenar.** Ni un oráculo alcanza el acierto necesario. Queda sin probar una red que genere demostraciones nuevas; el antecedente es arXiv:2303.12152. [Informe](research/INV-73/REPORT.md).
 
 **INV-00 a INV-58 auditadas contra sus archivos, sin experimentos nuevos.** La mecánica se sostiene y la ventaja sobre rivales no. Falta auditar INV-18 a INV-25 y v3 a v7. [Auditoría](research/AUDITORIA_INV00_A_INV58.md).

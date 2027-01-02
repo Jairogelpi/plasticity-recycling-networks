@@ -12,3 +12,5 @@ research/**/PREREGISTRATION.md -text
 research/INV-73/** -text
 experiments/inv73_proof_reuse/** -text
 theory/lean/CPRN/ProofReuse.lean -text
+research/INV-74/** -text
+experiments/inv74_proof_components/** -text

@@ -1,0 +1,20 @@
+{
+ "pedidos": {
+  "covers": 57,
+  "ok": 57,
+  "controls": 171,
+  "rejected": 171
+ },
+ "electricidad": {
+  "covers": 50,
+  "ok": 50,
+  "controls": 150,
+  "rejected": 150
+ },
+ "turnos": {
+  "covers": 55,
+  "ok": 55,
+  "controls": 48,
+  "rejected": 48
+ }
+}

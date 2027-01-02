@@ -1,0 +1,88 @@
+{
+ "criterios": {
+  "K1_margen": false,
+  "K2_hueco_red": true,
+  "valido": true,
+  "entrenar_red": false
+ },
+ "familias": {
+  "electricidad": {
+   "tests": 45,
+   "optimal": 45,
+   "trivial": 0,
+   "nontrivial": 45,
+   "proved": 44,
+   "pool": 91987,
+   "covers": [
+    242,
+    242
+   ],
+   "controls": [
+    726,
+    726
+   ],
+   "unsound": 0,
+   "leaves": 34547,
+   "closed_oracle": 0.4779575650563001,
+   "closed_simple": 0.2635539989000492,
+   "complete_days": 0,
+   "speed_oracle": 0.19615877826762632,
+   "speed_oracle_lp10": 1.5450296815263747,
+   "speed_simple": 0.138929395023172,
+   "speed_structure_only": 0.10353981849823708,
+   "speed_perfect_proof": 6.548042649775342
+  },
+  "pedidos": {
+   "tests": 45,
+   "optimal": 45,
+   "trivial": 0,
+   "nontrivial": 45,
+   "proved": 36,
+   "pool": 85320,
+   "covers": [
+    230,
+    230
+   ],
+   "controls": [
+    690,
+    690
+   ],
+   "unsound": 0,
+   "leaves": 27822,
+   "closed_oracle": 0.25059305585507874,
+   "closed_simple": 0.03134210337143268,
+   "complete_days": 0,
+   "speed_oracle": 0.3559678045476949,
+   "speed_oracle_lp10": 3.4670988601609825,
+   "speed_simple": 0.27860799427961214,
+   "speed_structure_only": 0.2705972659722688,
+   "speed_perfect_proof": 119.97923817003192
+  },
+  "turnos": {
+   "tests": 45,
+   "optimal": 45,
+   "trivial": 24,
+   "nontrivial": 21,
+   "proved": 15,
+   "pool": 6989,
+   "covers": [
+    222,
+    222
+   ],
+   "controls": [
+    249,
+    249
+   ],
+   "unsound": 0,
+   "leaves": 521,
+   "closed_oracle": 0.08061420345489444,
+   "closed_simple": 0.0,
+   "complete_days": 2,
+   "speed_oracle": 2.875374274575635,
+   "speed_oracle_lp10": 25.04913820586262,
+   "speed_simple": 2.659370004035209,
+   "speed_structure_only": 2.659370004035209,
+   "speed_perfect_proof": 174.97976407366764
+  }
+ }
+}

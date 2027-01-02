@@ -2,6 +2,8 @@
 
 Fecha: 2027-01-02. [Preregistro](PREREGISTRATION.md) · [Resultados](results/summary.json) · [Código](../../experiments/inv73_proof_reuse/run_inv73.py) · [Lean](../../theory/lean/CPRN/ProofReuse.lean)
 
+> **Corrección posterior.** El verificador de particiones no comprobaba que las hojas estuvieran dentro del dominio. Se corrigió y se repasaron las 737 demostraciones: todas son correctas y las conclusiones no cambian. [Detalle](../INV-74/REPORT.md).
+
 ## Conclusión
 
 **La propuesta se descarta en esta forma.** Ni eligiendo siempre la mejor demostración guardada se alcanza el acierto necesario. No se entrenó ninguna red, porque no había margen que pudiera aprovechar.
