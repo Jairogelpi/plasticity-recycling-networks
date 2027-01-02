@@ -1,4 +1,4 @@
-> **Texto histórico del 2026-12-30, conservado sin cambios.** Describe resultados de INV-00 a INV-31. Varias conclusiones quedaron corregidas, rebajadas o contradichas después. El estado actual está en [README.md](README.md) y la [síntesis](research/SINTESIS_INV59_A_INV72.md).
+> **Texto histórico del 2026-12-30, conservado sin cambios.** Describe resultados de INV-00 a INV-31. Varias conclusiones quedaron corregidas, rebajadas o contradichas después. El estado actual está en [README.md](README.md) y la [síntesis](research/SINTESIS_INV59_A_INV72.md). Qué puede citarse y qué no, afirmación por afirmación, en la [auditoría](research/AUDITORIA_INV00_A_INV58.md).
 
 # Certified Plasticity-Recycling Networks (CPRN)
 

@@ -43,6 +43,7 @@ Detalles y cómo enviar una revisión externa en [REPRODUCE.md](REPRODUCE.md).
 
 - No dice nada de Transformers, texto, imágenes ni redes grandes.
 - Los resultados son del propio proyecto. **Falta una reproducción externa.**
-- El [README anterior](README_HISTORICO.md) se conserva. Sus afirmaciones de ventaja, de INV-00 a INV-31, no deben citarse sin leer antes la síntesis.
+- El [README anterior](README_HISTORICO.md) se conserva. Sus afirmaciones de ventaja no deben citarse sin leer la [auditoría de INV-00 a INV-58](research/AUDITORIA_INV00_A_INV58.md): la mecánica se sostiene, la superioridad sobre otros métodos no.
+- El [artículo de diciembre](publications/cprn_arxiv.pdf) está superado. INV-18 a INV-25 y las etapas v3 a v7 siguen sin auditar.
 
 Reglas de trabajo en [AGENTS.md](AGENTS.md) · Estado detallado en [HANDOFF.md](HANDOFF.md) · Cómo citar en [CITATION.cff](CITATION.cff)

@@ -1,5 +1,7 @@
 # Líneas Base Reproducidas (`INV-00.02`, `INV-14`, `INV-15`)
 
+> **Aviso, 2027-01-02.** Son reimplementaciones propias, no software oficial. La de Soft-WSN borra pesos de tareas anteriores, así que no sirve como rival. Ver la [auditoría](../research/AUDITORIA_INV00_A_INV58.md).
+
 Todas las líneas base compiten bajo las mismas tareas, las mismas semillas y contabilidad estricta de bytes reales ($B_{\text{total}}$) y pasos de entrenamiento ($C_{\text{total}}$):
 
 1. **Dense Sequential MLP (Adam)** — `sota/REPRODUCTIONS/run_rivals_benchmark.py` (`run_dense_sequential`).

@@ -1,5 +1,7 @@
 # Informe Científico `INV-31`: **CPRN-X** — Descubrimiento Autónomo de Abstracciones, Reorganización Retrospectiva Certificada y Coste Marginal Negativo de Memoria ($\Delta B_t < 0$)
 
+> **Aviso, 2027-01-02.** Se sostiene con matices. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-30  
 **Preregistro previo a ejecución:** [PREREGISTRATION.md](PREREGISTRATION.md)  
 **Marco teórico y demostraciones:** [theory/cprn_x_reorganization.md](../../theory/cprn_x_reorganization.md) y [theory/LIMITS.md](../../theory/LIMITS.md)  

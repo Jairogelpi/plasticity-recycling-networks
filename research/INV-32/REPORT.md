@@ -1,5 +1,7 @@
 # Informe Científico `INV-32`: Cierre Total de los 6 Hallazgos de la Auditoría Externa de `530bdbe` (CPRN-X)
 
+> **Aviso, 2027-01-02.** Se sostiene con matices: no hay mejora en tareas nuevas frente a aprender desde cero. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-30  
 **Preregistro previo:** [research/INV-32/PREREGISTRATION.md](PREREGISTRATION.md)  
 **Código corregido:** [architecture/verifier/cprn_x_verifier.py](../../architecture/verifier/cprn_x_verifier.py) y [architecture/cprn_x_engine.py](../../architecture/cprn_x_engine.py)  

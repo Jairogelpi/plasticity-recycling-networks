@@ -1,5 +1,6 @@
 cff-version: 1.2.0
-message: "If you use or reproduce Certified Plasticity-Recycling Networks (CPRN), please cite this software and technical report."
+message: "If you use or reproduce this software, please cite it. Do not cite the December 2026 report for performance advantages: see research/AUDITORIA_INV00_A_INV58.md."
+abstract: "Research code and negative result. Copying small trained networks into bounded standalone programs works, but no advantage over simpler methods was demonstrated on the real data examined. The line was closed on 2027-01-02."
 title: "Certified Plasticity-Recycling Networks (CPRN): Renewing Neural Learning Capacity via Formally Verified Consolidation"
 authors:
   - family-names: "Gelpi Moreno"

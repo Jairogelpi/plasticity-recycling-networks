@@ -1,5 +1,7 @@
 # Fase III (`INV-09` a `INV-13`) — Arquitectura y Regla de Aprendizaje Orientada a Consolidación
 
+> **Aviso, 2027-01-02.** Cifras correctas, pero el 4/20 sale por construcción y los presupuestos no son iguales. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Estado:** **COMPLETADA** (2026-12-29)  
 **Preregistro:** [experiments/PREREGISTRATION.md](../../experiments/PREREGISTRATION.md) (Experimento A)  
 **Código y resultados crudos:** [experiments/run_fase3_ablation.py](../../experiments/run_fase3_ablation.py) · [experiments/fase3_ablation_results.json](../../experiments/fase3_ablation_results.json)

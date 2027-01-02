@@ -1,5 +1,7 @@
 # INV-01 — Fundamentos Matemáticos de Consolidación, No-Interferencia y Capacidad
 
+> **Aviso, 2027-01-02.** Parte de las comprobaciones automáticas son triviales por construcción. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fase:** Fase I — Originalidad y fundamentos  
 **Estado:** **COMPLETADA** (2026-12-29; verificada simbólicamente con SymPy y Z3 SMT)
 

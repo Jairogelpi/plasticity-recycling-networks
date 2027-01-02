@@ -1,5 +1,7 @@
 # Informe Científico — `INV-38` a `INV-42`: Validación Externa Real, Solidez Racional Exacta de Extremo a Extremo y Competidores Oficiales
 
+> **Aviso, 2027-01-02.** No citar que INV-40 vence a todos en memoria: el rival llamado Stitch ocupa 311 B frente a 800 B. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-31  
 **Preregistro inmutable (redactado antes de ejecutar):** [PREREGISTRATION.md](PREREGISTRATION.md)  
 **Reproducción integral en un solo comando:** [reproduce_cprn_x.py](../../reproduce_cprn_x.py)  

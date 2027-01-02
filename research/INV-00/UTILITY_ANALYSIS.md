@@ -1,5 +1,7 @@
 # INV-00.04 — Evaluación Cuantitativa de Utilidad frente a Productos Reales
 
+> **Aviso, 2027-01-02.** Las entradas son constantes supuestas. Ninguna cifra de ahorro de este texto es una medición. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-29  
 **Código ejecutable y reproducible:** [amdahl_cost_model.py](amdahl_cost_model.py)  
 **Resultados generados:** [utility_simulation.json](utility_simulation.json)  

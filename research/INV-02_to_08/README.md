@@ -1,5 +1,7 @@
 # Fase II (`INV-02` a `INV-08`) — Descubrimiento del Mecanismo y Prototipo Mínimo Falsador
 
+> **Aviso, 2027-01-02.** El certificado compara el programa con la red, no con la verdad. La composición figura hoy como empírica. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Estado:** **COMPLETADA** (2026-12-29; `5/5` pruebas formales y funcionales en [tests/test_inv02_to_08_cprn_core.py](../../tests/test_inv02_to_08_cprn_core.py) pasando en `8.76 s`).
 
 ---

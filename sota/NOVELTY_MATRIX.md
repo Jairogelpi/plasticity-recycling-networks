@@ -1,5 +1,7 @@
 # Matriz de Originalidad y Veredicto de Factibilidad — CPRN
 
+> **Aviso, 2027-01-02.** «No encontrado» no equivale a original, y la ventaja que justificaba la aportación no se demostró. Ver la [auditoría](../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-29 *(actualizada tras lectura completa de los 4 artículos más cercanos, auditoría de 7 repositorios clonados y barrido de patentes/tesis en `INV-00.01`–`INV-00.02`)*  
 **Escala obligatoria (`AGENTS.md`):**
 - **Conocido:** ya existe publicado bajo supuestos equivalentes → **reutilizar como bloque, no vender como aportación original**.
