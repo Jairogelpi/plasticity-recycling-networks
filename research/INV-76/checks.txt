@@ -1,0 +1,14 @@
+initial scores [253, 230, 255, 235]
+100 AND 2 [25, 50, 50, 50]
+200 XOR 2 [50, 50, 50, 50]
+300 AND 2 [25, 50, 50, 50]
+400 XOR 2 [50, 50, 50, 50]
+500 AND 2 [25, 50, 50, 50]
+600 XOR 2 [50, 50, 50, 50]
+700 AND 2 [25, 50, 50, 50]
+800 XOR 2 [50, 50, 50, 50]
+900 AND 2 [25, 50, 50, 50]
+1000 XOR 2 [50, 50, 50, 50]
+1000 exact checkpoints, 27 single-bin roundtrips, overflow rejected
+bytes: 5-bit array 160 histogram 27 rank 16
+occupied states first / last: 27 2

@@ -1,0 +1,31 @@
+replaying Fixed
+'Fixed.appendByte' depends on axioms: [propext]
+'Fixed.width' depends on axioms: [propext]
+'Fixed.limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.scalar' depends on axioms: [propext]
+'Fixed.plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.partialSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.exactDot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.closed' depends on axioms: [propext, Quot.sound]
+'Fixed.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.trajectory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.future' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.nonlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.limitExceeded' does not depend on any axioms
+'Fixed.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.tied' depends on axioms: [propext, Classical.choice]
+'Fixed.permSum' depends on axioms: [propext]
+'Fixed.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.present' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.splitStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fixed.splitForever' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 2140 declarations with no errors

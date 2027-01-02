@@ -135,3 +135,7 @@ Si la medida depende solo de las predicciones y hay un tope de memoria, quitar l
 ## INV-75 · Conservar el aprendizaje
 
 [Future.minimal](../research/INV-75/Future.lean) identifica clases de comportamiento, sin fijar bytes. Un paso que solo actualiza el primer par rompe la equivalencia por permutación. Incluso dos estadísticos pueden crecer sin límite en bits. La tasa entera puede producir inestabilidad.
+
+## INV-76 · Límite y simetría
+
+[Fixed.impossible y Fixed.tied](../research/INV-76/Fixed.lean) acotan la compresión exacta y la separación de neuronas bajo actualizaciones comunes. El número de tipos crece exponencialmente con las entradas. El contrato de 27 bytes solo cubre la red cuantizada de dos entradas.

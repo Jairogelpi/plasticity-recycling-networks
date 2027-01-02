@@ -242,3 +242,7 @@ Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. N
 
 - **Adaptado.** [Catapult Dynamics and Phase Transitions in Quadratic Nets](https://arxiv.org/abs/2301.07737) estudia dinámicas cuadráticas de gradiente. Aquí se usa un bloque escalar en enteros con dos modos y adiciones de pares. Se verifica en Lean la equivalencia de trayectorias y la condición de borrado sin alegar novedad del cambio de coordenadas.
 - **Conocido.** [Neural Tangent Transfer](https://proceedings.mlr.press/v119/liu20o.html) aproxima dinámicas al podar. Nuestra equivalencia exacta se restringe a una clase mucho más estrecha de actualizaciones.
+
+## INV-76 · Agrupación exacta (2027-01-02)
+
+- **Adaptado.** [Ressi et al., Compressing neural networks via formal methods](https://www.sciencedirect.com/science/article/pii/S0893608024003356). La agrupación para preservar comportamiento tiene antecedentes. Aquí se formalizan dos dinámicas discretas sobre multiplicidades de estados ternarios con una cota fija de anchura. No se reivindica originalidad.
