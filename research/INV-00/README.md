@@ -1,5 +1,7 @@
 # INV-00 — Originalidad, Revisión Sistemática y Fundamentos de Arranque
 
+> **Aviso, 2027-01-02.** Los rivales son reimplementaciones propias y los umbrales de rentabilidad salen de constantes supuestas, no de mediciones. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fase:** Fase I — Originalidad y fundamentos  
 **Estado:** **COMPLETADA** (2026-12-29; `8/8` pruebas automatizadas pasando en `tests/`)
 

@@ -1,5 +1,7 @@
 # Rivales Científicos y Productos Reales (COMPETITORS)
 
+> **Aviso, 2027-01-02.** Los umbrales de rentabilidad de la sección 3 salen de constantes supuestas, no de mediciones. Ver la [auditoría](../research/AUDITORIA_INV00_A_INV58.md).
+
 CPRN debe evaluarse contra **dos frentes**: los mejores métodos académicos de aprendizaje continuo / neurosimbólico (`INV-14`–`INV-15`) y los sistemas/optimizaciones de producción reales (`INV-00.04` y Fase V). Nunca competir contra líneas base débiles.
 
 ---

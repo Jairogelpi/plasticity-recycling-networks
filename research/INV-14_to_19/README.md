@@ -1,5 +1,7 @@
 # Fase IV (`INV-14` a `INV-19`) — Demostración Científica, Pruebas Adversariales y Evaluación Ciega
 
+> **Aviso, 2027-01-02.** La comparación con Soft-WSN no es válida y la de PackNet usa formatos de bytes distintos. INV-18 e INV-19 no se han auditado. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Estado:** **COMPLETADA** (2026-12-29; `17/17` pruebas automatizadas pasando en `tests/`)  
 **Preregistro congelado previo a la ejecución:** [experiments/PREREGISTRATION.md](../../experiments/PREREGISTRATION.md)  
 **Código y resultados crudos:** [experiments/run_fase4_sota_benchmark.py](../../experiments/run_fase4_sota_benchmark.py) · [experiments/fase4_sota_results.json](../../experiments/fase4_sota_results.json)

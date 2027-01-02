@@ -50,3 +50,18 @@
 
 H1–H4 incumplidas. Cascada 5/40 finales y 74/200 acumulados frente a 11/40 y 88/200 de especialistas. Z obtiene 5/40 finales y O acierta una tarea de origen. Sin atribución neuronal ni escalado. [Registro completo](INV-69/REPORT.md).
 | 2027-01-02 | INV-72 | Búsqueda de un problema que justifique CPRN, 6 paneles sin usar | 0 de 6 cumplen las cuatro condiciones. La red solo gana en un simulador eléctrico de ecuaciones conocidas. El control de cero pasos falla en `nox`. | En tablas reales ganaron árboles o regresión. | **FALSIFICADO**. CPRN se cierra como arquitectura. |
+
+## Auditoría de INV-00 a INV-58 · 2027-01-02
+
+Problemas que no constaban en este registro. Sin experimentos nuevos. [Detalle y salvedades](AUDITORIA_INV00_A_INV58.md).
+
+- **v2 Feynman:** la media fuera de rango es 0,680, no 0,9995. La regresión directa obtiene 0,999.
+- **Fase 4:** el rival Soft-WSN borra pesos de tareas anteriores. La versión factorizada nunca borra el núcleo, aunque se anunció así.
+- **INV-28b e INV-29a:** la ventaja desaparece o se invierte en INV-30a con un rival INT8 recursivo y compacto.
+- **INV-29b:** 0,6265 es la mejor de cuatro tareas. La media es 0,186.
+- **INV-30c:** textos repetidos 45 veces.
+- **INV-34:** DreamCoder, Stitch y LILO son una misma función propia. La aceleración usa una constante.
+- **INV-38:** la cota entre red y programa se lee del archivo, no se vuelve a demostrar.
+- **INV-40:** el rival llamado Stitch ocupa menos que CPRN-X.
+- **INV-47:** un régimen lleva la ablación y la comprobación exacta escritas a mano.
+- **INV-48:** el informe no coincide con su JSON, que cumple 5 de 7 criterios.

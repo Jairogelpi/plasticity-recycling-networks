@@ -1,5 +1,7 @@
 # Esquema de Artículo Científico — CPRN (`publications/`)
 
+> **Aviso, 2027-01-02.** Esquema histórico. Sus conclusiones de ventaja no se sostienen. Ver la [auditoría](../research/AUDITORIA_INV00_A_INV58.md).
+
 **Título provisional:** *Certified Plasticity-Recycling Networks: Reclaiming Active Neural Capacity via Formal Program Compilation and Causal Non-Interference*
 
 > **Nota de rigor:** este documento es un esquema de trabajo para Fase IV–V. Solo se redactará un manuscrito enviando a revisión si el experimento principal de Fase IV y la evaluación ciega (`INV-19`) cumplen todos los criterios de [vision/SUCCESS_CRITERIA.md](../vision/SUCCESS_CRITERIA.md).

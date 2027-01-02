@@ -1,5 +1,7 @@
 # Fase V (`INV-20` a `INV-25`) — Aplicaciones Reales, Formalización Lean 4 y Manuscrito Científico
 
+> **Aviso, 2027-01-02.** Estas afirmaciones **no se han auditado**. No citarlas como revisadas. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Estado:** **COMPLETADA** (2026-12-29)
 
 ## 1. Aplicaciones reales implementadas y medidas (`applications/`)

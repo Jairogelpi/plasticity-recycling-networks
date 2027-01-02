@@ -36,6 +36,12 @@ Renewing Neural Learning Capacity via Formally Verified Consolidation}}
 \begin{document}
 \maketitle
 
+\begin{center}\fbox{\parbox{0.92\linewidth}{\textbf{Superseded report (notice added 2027-01-02).}
+Do not cite the advantage claims below. An internal audit found unequal byte formats, defective or mislabelled baselines and omitted averages, and the architecture was later closed with a negative result.
+Sections on stages v3--v7 and INV-18 to INV-25 have not been audited.
+See \texttt{research/AUDITORIA\_INV00\_A\_INV58.md} and \texttt{research/SINTESIS\_INV59\_A\_INV72.md} in the repository.}}\end{center}
+
+
 \begin{abstract}
 Standard continual learning architectures face a stark dichotomy: weight-isolation methods such as PackNet and Winning Subnetworks (WSN) eliminate catastrophic forgetting by freezing parameters until capacity saturates monotonically, whereas plasticity-maintenance methods such as Continual Backpropagation and ReDo recycle only dormant or low-utility neurons while forfeiting past knowledge.
 We introduce \textbf{Certified Plasticity-Recycling Networks (CPRN)}, a neuro-symbolic architecture $M_t = (N_{\theta_t}, K_t)$ that decouples active learning from permanent storage by automatically transforming learned \emph{active} neural mechanisms into standalone, mathematically certified programs $p \in K_t$ and wiping and reusing the freed neural parameters in $N_{\theta_t}$ for new tasks.

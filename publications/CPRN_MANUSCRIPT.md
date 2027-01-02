@@ -1,5 +1,7 @@
 # Certified Plasticity-Recycling Networks: Reclaiming Active Neural Capacity via Formal Program Compilation and Causal Non-Interference
 
+> **Aviso, 2027-01-02.** **Superseded manuscript, kept for the record. Do not cite its advantage claims.** An internal audit found unequal byte formats, defective or mislabelled baselines and omitted averages. The architecture was later closed with a negative result. Ver la [auditoría](../research/AUDITORIA_INV00_A_INV58.md) y la [síntesis](../research/SINTESIS_INV59_A_INV72.md).
+
 **Project:** Certified Plasticity-Recycling Networks (CPRN)  
 **Date:** 2026-12-29  
 **Verification Artifacts:** Lean 4 (`v4.37.1`, 10 theorems, 0 `sorry`), Z3 SMT (`QF_LRA`), 22 automated pytest tests, 5 publication figures (`publications/figures/`).

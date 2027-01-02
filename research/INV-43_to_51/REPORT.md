@@ -1,5 +1,7 @@
 # Informe Científico Maestro — Fases I a IV (`INV-43` a `INV-51`)
 
+> **Aviso, 2027-01-02.** Las cifras de INV-48 no coinciden con su JSON actual, que cumple 5 de 7 criterios y gasta un 9,2 % más de bytes. En INV-47 hay un régimen con valores escritos a mano. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-31  
 **Plan Maestro de referencia:** [`research/MASTER_PLAN_INV43_TO_56.md`](../MASTER_PLAN_INV43_TO_56.md)  
 **Preregistro inmutable (`SHA-256`):** [`research/INV-43_to_51/PREREGISTRATION.md`](PREREGISTRATION.md) (`496c4fc24c88b9b401d26c0c9a72d0111c8d848ae09a369fe634bc15e72f5a30`)  

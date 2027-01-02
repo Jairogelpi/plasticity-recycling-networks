@@ -1,5 +1,7 @@
 # Informe Científico Maestro — `INV-33` a `INV-37`: Cierre Integral de CPRN-X
 
+> **Aviso, 2027-01-02.** No citar INV-34 (los rivales no son DreamCoder, Stitch ni LILO), INV-36 ni INV-37. Ver la [auditoría](../../research/AUDITORIA_INV00_A_INV58.md).
+
 **Fecha:** 2026-12-31  
 **Preregistro vinculante (redactado antes de ejecutar):** [PREREGISTRATION.md](PREREGISTRATION.md)  
 **Script único de reproducción y auditoría externa:** [reproduce_cprn_x.py](../../reproduce_cprn_x.py)  
