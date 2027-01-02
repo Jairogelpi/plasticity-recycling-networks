@@ -1,0 +1,11 @@
+1000 mixed transitions agree across Lean bytes, Python full, sparse and reloaded hybrid
+d n types sparse raw selected_with_tag mode packed_dictionary_bits_rounded_to_bytes
+2 255 27 54 160 28 dense 44
+2 255 2 4 160 5 sparse 4
+8 512 512 2560 960 961 raw 1600
+32 4096 32 352 27136 265 packed 264
+128 4096 32 1120 104960 873 packed 872
+128 4096 4096 143360 104960 104961 raw 111616
+8 malformed states rejected
+400 additional roundtrips including width and dimension boundaries
+1000 INV-76 checkpoints match; final types and bytes 2 5

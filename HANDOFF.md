@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-02
 
+**INV-77, rama independiente.** [Diccionario disperso y equivalencia futura](research/INV-77/REPORT.md). La memoria del formato Lean depende de tipos presentes y dimensión. No se acredita ventaja sobre un diccionario directo. Medir diversidad en datos reales antes de escalar.
+
 **INV-76, rama independiente.** [Histograma cuantizado](research/INV-76/REPORT.md). Estado exacto de 27 bytes en una red limitada. La actualización común pierde diversidad. Mover una unidad mantiene equivalencia y permite separación. XOR queda por debajo del margen. Sin prueba competitiva.
 
 **INV-75, rama independiente.** [Arquitectura de dos modos y pruebas](research/INV-75/REPORT.md). Equivalencia exacta del entrenamiento bajo una actualización común en enteros. Sin ventaja sobre dos momentos, sin memoria fija en bits. No reabre CPRN ni modifica INV-73/74.

@@ -139,3 +139,7 @@ Si la medida depende solo de las predicciones y hay un tope de memoria, quitar l
 ## INV-76 · Límite y simetría
 
 [Fixed.impossible y Fixed.tied](../research/INV-76/Fixed.lean) acotan la compresión exacta y la separación de neuronas bajo actualizaciones comunes. El número de tipos crece exponencialmente con las entradas. El contrato de 27 bytes solo cubre la red cuantizada de dos entradas.
+
+## INV-77 · Tipos presentes
+
+[Sparse.checkpoint](../research/INV-77/Sparse.lean) acota los bytes por tipos observados, para lecturas aditivas y actualizaciones sin identidad privada. Si todas las neuronas son distintas, guardar multiplicidades puede incrementar el espacio. La lista Lean puede requerir trabajo cuadrático al reagrupar.

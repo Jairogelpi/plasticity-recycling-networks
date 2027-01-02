@@ -246,3 +246,7 @@ Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. N
 ## INV-76 · Agrupación exacta (2027-01-02)
 
 - **Adaptado.** [Ressi et al., Compressing neural networks via formal methods](https://www.sciencedirect.com/science/article/pii/S0893608024003356). La agrupación para preservar comportamiento tiene antecedentes. Aquí se formalizan dos dinámicas discretas sobre multiplicidades de estados ternarios con una cota fija de anchura. No se reivindica originalidad.
+
+## INV-77 · Representación dispersa (2027-01-02)
+
+- **Adaptado.** [Ressi et al., Compressing neural networks via formal methods](https://www.sciencedirect.com/science/article/pii/S0893608024003356) estudian agrupación formal. Aquí se representan multiplicidades observadas con recarga desde bytes para actualizaciones discretas que no observan identidades. El diccionario directo es un rival equivalente. No se reivindica originalidad.
