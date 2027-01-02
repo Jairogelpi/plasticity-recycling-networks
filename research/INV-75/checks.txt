@@ -1,0 +1,5 @@
+one-step checks 28125
+initial JSON bytes, expanded / compact / direct two-moment representation 6951 11 11
+1000 mixed steps with checkpoint reload: OK
+outside-contract mask outputs 44 4
+unstable stream compact JSON bytes [6, 11, 25, 67, 192, 568, 1695]

@@ -237,3 +237,8 @@ Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. N
 - **Conocido.** [Boniol et al.](https://arxiv.org/abs/2604.27008) comprimen de forma exacta las tablas certificadas de ACAS-Xu con diagramas de decisión, sin red.
 - **Datos.** [SARCOS](http://www.gaussianprocess.org/gpml/data/): 4.428 de las 4.449 filas de test aparecen en el entrenamiento, comprobado aquí. [OpenML](https://api.openml.org/d/43873) ya advierte de la fuga.
 - **Datos.** UCI [471](https://archive.ics.uci.edu/dataset/471), [294](https://archive.ics.uci.edu/dataset/294), [551](https://archive.ics.uci.edu/dataset/551), [464](https://archive.ics.uci.edu/dataset/464) y [265](https://archive.ics.uci.edu/dataset/265).
+
+## INV-75 · Dinámica de aprendizaje, 2027-01-02
+
+- **Adaptado.** [Catapult Dynamics and Phase Transitions in Quadratic Nets](https://arxiv.org/abs/2301.07737) estudia dinámicas cuadráticas de gradiente. Aquí se usa un bloque escalar en enteros con dos modos y adiciones de pares. Se verifica en Lean la equivalencia de trayectorias y la condición de borrado sin alegar novedad del cambio de coordenadas.
+- **Conocido.** [Neural Tangent Transfer](https://proceedings.mlr.press/v119/liu20o.html) aproxima dinámicas al podar. Nuestra equivalencia exacta se restringe a una clase mucho más estrecha de actualizaciones.

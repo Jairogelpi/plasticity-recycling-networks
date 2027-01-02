@@ -1,0 +1,25 @@
+replaying Future
+'Future.prediction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.merge' depends on axioms: [propext]
+'Future.update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.forever' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.collapse' depends on axioms: [propext, Quot.sound]
+'Future.staysSmall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.witness' does not depend on any axioms
+'Future.bank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.observable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Future.necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 3264 declarations with no errors

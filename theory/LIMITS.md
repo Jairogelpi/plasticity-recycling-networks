@@ -131,3 +131,7 @@ Una cascada estricta conserva las colisiones de su primera representación. Las 
 ## Síntesis INV-59 a INV-72 · El certificado no puede mejorar una puntuación predictiva
 
 Si la medida depende solo de las predicciones y hay un tope de memoria, quitar los certificados conserva las predicciones y nunca ocupa más. El mejor sistema sin certificar iguala o supera al mejor certificado. [Demostración y mediciones](../research/SINTESIS_INV59_A_INV72.md).
+
+## INV-75 · Conservar el aprendizaje
+
+[Future.minimal](../research/INV-75/Future.lean) identifica clases de comportamiento, sin fijar bytes. Un paso que solo actualiza el primer par rompe la equivalencia por permutación. Incluso dos estadísticos pueden crecer sin límite en bits. La tasa entera puede producir inestabilidad.

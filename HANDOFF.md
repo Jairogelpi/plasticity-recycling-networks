@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-02
 
+**INV-75, rama independiente.** [Arquitectura de dos modos y pruebas](research/INV-75/REPORT.md). Equivalencia exacta del entrenamiento bajo una actualización común en enteros. Sin ventaja sobre dos momentos, sin memoria fija en bits. No reabre CPRN ni modifica INV-73/74.
+
 **INV-00 a INV-58 auditadas contra sus archivos, sin experimentos nuevos.** La mecánica se sostiene y la ventaja sobre rivales no. Falta auditar INV-18 a INV-25 y v3 a v7. [Auditoría](research/AUDITORIA_INV00_A_INV58.md).
 
 **CPRN cerrada como arquitectura el 2027-01-02.** [Síntesis](research/SINTESIS_INV59_A_INV72.md) de INV-59 a INV-72. [INV-72](research/INV-72/REPORT.md) buscó un problema que la justificara: 0 de 6. No abrir más paneles ni variantes sin una condición nueva. Pendiente: reproducción externa y revisión bibliográfica completa antes de publicar.
