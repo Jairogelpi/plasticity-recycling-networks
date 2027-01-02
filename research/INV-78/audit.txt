@@ -1,0 +1,19 @@
+replaying Canonical
+'Canonical.ordered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.canonical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.vote' depends on axioms: [propext]
+'Canonical.continueExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.futureVote' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.sortedReplay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.orderMatters' does not depend on any axioms
+'Canonical.below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Canonical.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+axiom propext {a b : Prop} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Prop} {a b : α} : r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 1940 declarations with no errors

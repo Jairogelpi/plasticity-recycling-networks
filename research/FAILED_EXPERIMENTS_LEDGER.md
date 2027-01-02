@@ -65,3 +65,5 @@ Problemas que no constaban en este registro. Sin experimentos nuevos. [Detalle y
 - **INV-40:** el rival llamado Stitch ocupa menos que CPRN-X.
 - **INV-47:** un régimen lleva la ablación y la comprobación exacta escritas a mano.
 - **INV-48:** el informe no coincide con su JSON, que cumple 5 de 7 criterios.
+
+- **INV-78:** [Penalizar tipos](INV-78/REPORT.md) ahorró 47,02 % en lugar del 50 % y perdió 1,25 puntos. Ordenar al reanudar cambió puntuaciones en 25 de 50 cabezas. El optimizador canónico es una exploración posterior.

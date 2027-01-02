@@ -1,0 +1,78 @@
+{
+ "mean_bytes": {
+  "fixed": 204.0,
+  "types": 188.9,
+  "resume": 348.2,
+  "ordered": 384.0
+ },
+ "sizes": [
+  {
+   "fixed": 204,
+   "types": 186,
+   "resume": 340,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 189,
+   "resume": 352,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 186,
+   "resume": 346,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 192,
+   "resume": 355,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 192,
+   "resume": 356,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 190,
+   "resume": 346,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 188,
+   "resume": 343,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 188,
+   "resume": 346,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 190,
+   "resume": 356,
+   "ordered": 384
+  },
+  {
+   "fixed": 204,
+   "types": 188,
+   "resume": 342,
+   "ordered": 384
+  }
+ ],
+ "head_count": 50,
+ "test_predictions_per_format": 3640,
+ "changes_after_sort": {
+  "different_multisets": 25,
+  "different_test_scores": 25
+ },
+ "roundtrip_cases": 1920,
+ "rejected_truncations": 1920
+}

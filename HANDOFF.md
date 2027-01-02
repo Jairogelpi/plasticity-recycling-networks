@@ -2,6 +2,8 @@
 
 **Última actualización:** 2027-01-02
 
+**INV-78.** [Ensayo y exploración](research/INV-78/REPORT.md). Fallan A y B con penalización. Las repeticiones espontáneas permiten reducir la memoria del modelo con ordenación previa a 188,3 bytes en cinco tareas. Ventaja de 7,7 % ante un multiconjunto de 204 bytes. Exploratorio, sin validar en datos nuevos.
+
 **INV-77, rama independiente.** [Diccionario disperso y equivalencia futura](research/INV-77/REPORT.md). La memoria del formato Lean depende de tipos presentes y dimensión. No se acredita ventaja sobre un diccionario directo. Medir diversidad en datos reales antes de escalar.
 
 **INV-76, rama independiente.** [Histograma cuantizado](research/INV-76/REPORT.md). Estado exacto de 27 bytes en una red limitada. La actualización común pierde diversidad. Mover una unidad mantiene equivalencia y permite separación. XOR queda por debajo del margen. Sin prueba competitiva.

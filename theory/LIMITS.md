@@ -143,3 +143,7 @@ Si la medida depende solo de las predicciones y hay un tope de memoria, quitar l
 ## INV-77 · Tipos presentes
 
 [Sparse.checkpoint](../research/INV-77/Sparse.lean) acota los bytes por tipos observados, para lecturas aditivas y actualizaciones sin identidad privada. Si todas las neuronas son distintas, guardar multiplicidades puede incrementar el espacio. La lista Lean puede requerir trabajo cuadrático al reagrupar.
+
+## INV-78 · Orden y reanudación
+
+[Canonical.futureVote](../research/INV-78/Canonical.lean) requiere ordenar antes de cada ronda en ambas ramas. La equivalencia de inferencia bajo permutación no implica equivalencia del siguiente ajuste secuencial. Un optimizador con momento necesita conservar el estado adicional.

@@ -250,3 +250,8 @@ Comprobados título, autoría y resumen en arXiv, o título y DOI en Crossref. N
 ## INV-77 · Representación dispersa (2027-01-02)
 
 - **Adaptado.** [Ressi et al., Compressing neural networks via formal methods](https://www.sciencedirect.com/science/article/pii/S0893608024003356) estudian agrupación formal. Aquí se representan multiplicidades observadas con recarga desde bytes para actualizaciones discretas que no observan identidades. El diccionario directo es un rival equivalente. No se reivindica originalidad.
+
+## INV-78 · Repeticiones en una capa de votos (2027-01-02)
+
+- **Adaptado.** [Ensemble Selection from Libraries of Models](https://www.cs.cornell.edu/~alexn/papers/shotgun.icml04.revised.rev2.pdf). Selección con reemplazo sobre una colección fija. En INV-78 se reemplaza una coordenada de cada vez con votos ternarios y se estudia el coste de sus multiplicidades. No se presupone que una capa de votos supere a una colección directa.
+- **Conocido.** [Deep k-Means](https://arxiv.org/abs/1806.09228) explora compartir parámetros durante el entrenamiento. Aquí se penaliza el número de tipos enteros distintos y no se entrena un modelo convolucional.
